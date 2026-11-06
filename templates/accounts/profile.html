@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}User Profile - College ERP{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+  <div class="card">
+    <div class="card-header">
+      <h1 class="card-title" style="font-size: 1.35rem;">Institutional Profile</h1>
+      <span class="badge badge-info">{{ profile.get_role_display }}</span>
+    </div>
+
+    <div class="grid grid-cols-2" style="margin-bottom: 1.5rem;">
+      <div>
+        <label class="form-label">Full Name</label>
+        <p style="font-size: 1rem; font-weight: 600;">{{ user.get_full_name|default:"Not specified" }}</p>
+      </div>
+
+      <div>
+        <label class="form-label">Username / System ID</label>
+        <p style="font-size: 1rem; font-family: monospace;">{{ user.username }}</p>
+      </div>
+
+      <div>
+        <label class="form-label">Institutional Email</label>
+        <p style="font-size: 0.9375rem;">{{ user.email|default:"Not specified" }}</p>
+      </div>
+
+      <div>
+        <label class="form-label">Primary Role</label>
+        <p style="font-size: 0.9375rem; font-weight: 500;">{{ profile.get_role_display }}</p>
+      </div>
+
+      <div>
+        <label class="form-label">Employee ID / Student USN</label>
+        <p style="font-size: 0.9375rem; font-family: monospace;">{{ profile.employee_or_usn|default:"Pending Assignment" }}</p>
+      </div>
+
+      <div>
+        <label class="form-label">Department / Administrative Unit</label>
+        <p style="font-size: 0.9375rem;">{{ profile.department_name|default:"Institutional General" }}</p>
+      </div>
+
+      <div>
+        <label class="form-label">Affiliation Status</label>
+        <p>
+          {% if profile.is_active_in_college %}
+          <span class="badge badge-success">Active College Member</span>
+          {% else %}
+          <span class="badge badge-danger">Inactive / Archived</span>
+          {% endif %}
+        </p>
+      </div>
+
+      <div>
+        <label class="form-label">Record Created</label>
+        <p style="font-size: 0.8125rem; color: var(--text-muted);">{{ profile.created_at|date:"F d, Y" }}</p>
+      </div>
+    </div>
+  </div>
+
+  {% if user_audits %}
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title" style="font-size: 1.1rem;">My Recent Activity</h2>
+      <span style="font-size: 0.75rem; color: var(--text-muted);">Personal session security events</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Action</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ev in user_audits %}
+          <tr>
+            <td style="white-space: nowrap; font-size: 0.8125rem; color: var(--text-muted);">{{ ev.timestamp|date:"Y-m-d H:i:s" }}</td>
+            <td><span class="badge badge-neutral">{{ ev.action }}</span></td>
+            <td style="font-size: 0.8125rem;">{{ ev.details }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

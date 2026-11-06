@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - College ERP{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="font-size: 1.75rem; font-weight: 700; color: var(--primary);">
+        Welcome, {{ user.get_full_name|default:user.username }}
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.9375rem;">
+        Logged in as <strong>{{ role_display }}</strong> &bull; Department: {{ profile.department_name|default:"General Institutional" }} &bull; ID: {{ profile.employee_or_usn|default:"N/A" }}
+      </p>
+    </div>
+    <div>
+      <span class="badge badge-success" style="font-size: 0.8125rem; padding: 0.4rem 0.8rem;">
+        Local Development Mode (SQLite)
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- OBE & Scheme Versioning Coexistence Card -->
+<div class="card" style="border-left: 4px solid var(--secondary);">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title" style="margin-bottom: 0.25rem;">Outcome-Based Education (OBE) & Scheme Versioning Framework</h2>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">
+        Mandatory Coexistence Architecture per VTU Regulations & NBA Criterion 3
+      </p>
+    </div>
+    <span class="badge badge-info">Zero Fake Metrics Rule</span>
+  </div>
+  <div class="grid grid-cols-2" style="margin-top: 1rem;">
+    <div style="background-color: #f0fdfa; border: 1px solid #ccfbf1; padding: 1rem; border-radius: var(--radius-md);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+        <strong style="color: #0f766e; font-size: 0.9375rem;">VTU Pre-2025 Schemes (Legacy Cohorts)</strong>
+        <span class="badge badge-neutral">12-PO Framework</span>
+      </div>
+      <p style="font-size: 0.8125rem; color: #115e59;">
+        Supports PO1 through PO12 including historical attainment inputs, CO-to-PO mappings, and past course files. Never retroactively truncated or forced into 11 POs.
+      </p>
+    </div>
+
+    <div style="background-color: #eff6ff; border: 1px solid #dbeafe; padding: 1rem; border-radius: var(--radius-md);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+        <strong style="color: #1e40af; font-size: 0.9375rem;">VTU 2025 Scheme Onwards (New Regulations)</strong>
+        <span class="badge badge-info">11-PO Framework</span>
+      </div>
+      <p style="font-size: 0.8125rem; color: #1e3a8a;">
+        Configured specifically for the 11 Program Outcomes. Never creates a synthetic PO12. All calculations strictly adhere to verified institutional policies.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Modules & Phased Implementation Status -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">College Management Modules & Phased Rollout</h2>
+    <span style="font-size: 0.8125rem; color: var(--text-muted);">Sequential, verified milestones</span>
+  </div>
+  <div class="grid grid-cols-3">
+    <!-- Phase 1: Completed Foundation -->
+    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
+      <div>
+        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 1 (Active)</div>
+        <div class="module-title">Authentication & Security</div>
+        <div class="module-desc">Role-based access, password hashing, session management, and server-side authorization.</div>
+      </div>
+      <div style="margin-top: 0.5rem;">
+        <span class="badge badge-success">Completed & Tested</span>
+      </div>
+    </div>
+
+    <!-- Phase 2: Next -->
+    <div class="module-item">
+      <div>
+        <div class="module-phase">Phase 2</div>
+        <div class="module-title">Institution & Schemes</div>
+        <div class="module-desc">Departments, programs, academic years, cohorts, semesters, and versioned regulations.</div>
+      </div>
+      <div style="margin-top: 0.5rem;">
+        <span class="badge badge-neutral">Scheduled Next</span>
+      </div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="module-item">
+      <div>
+        <div class="module-phase">Phase 3</div>
+        <div class="module-title">Students & Faculty</div>
+        <div class="module-desc">Student records with scheme preservation, faculty profiles, and course catalog.</div>
+      </div>
+      <div style="margin-top: 0.5rem;">
+        <span class="badge badge-neutral">Upcoming</span>
+      </div>
+    </div>
+
+    <!-- Phase 4 -->
+    <div class="module-item">
+      <div>
+        <div class="module-phase">Phase 4</div>
+        <div class="module-title">Timetable & Attendance</div>
+        <div class="module-desc">Conflict detection, faculty session entry, attendance approvals, and student views.</div>
+      </div>
+      <div style="margin-top: 0.5rem;">
+        <span class="badge badge-neutral">Upcoming</span>
+      </div>
+    </div>
+
+    <!-- Phase 5 -->
+    <div class="module-item">
+      <div>
+        <div class="module-phase">Phase 5</div>
+        <div class="module-title">Assessments & Marks</div>
+        <div class="module-desc">CIE and SEE exams, moderation, publication states, and versioned score records.</div>
+      </div>
+      <div style="margin-top: 0.5rem;">
+        <span class="badge badge-neutral">Upcoming</span>
+      </div>
+    </div>
+
+    <!-- Phase 6 -->
+    <div class="module-item">
+      <div>
+        <div class="module-phase">Phase 6</div>
+        <div class="module-title">OBE & NBA Coexistence</div>
+        <div class="module-desc">11-PO &amp; 12-PO models, CO mappings, direct/indirect attainment versioned runs.</div>
+      </div>
+      <div style="margin-top: 0.5rem;">
+        <span class="badge badge-neutral">Upcoming</span>
+      </div>
+    </div>
+
+    <!-- Phase 7 -->
+    <div class="module-item">
+      <div>
+        <div class="module-phase">Phase 7</div>
+        <div class="module-title">Historical Data Migration</div>
+        <div class="module-desc">Safe XLSX/CSV dry-run importer, row validation, provenance tracking, and error downloads.</div>
+      </div>
+      <div style="margin-top: 0.5rem;">
+        <span class="badge badge-neutral">Upcoming</span>
+      </div>
+    </div>
+
+    <!-- Phase 8 -->
+    <div class="module-item">
+      <div>
+        <div class="module-phase">Phase 8</div>
+        <div class="module-title">NBA & IQAC SAR Reports</div>
+        <div class="module-desc">Criterion evidence readiness dashboards, reproducible reports, and review drafts.</div>
+      </div>
+      <div style="margin-top: 0.5rem;">
+        <span class="badge badge-neutral">Upcoming</span>
+      </div>
+    </div>
+
+    <!-- Phase 10 -->
+    <div class="module-item">
+      <div>
+        <div class="module-phase">Phase 10</div>
+        <div class="module-title">LAN Security & PostgreSQL</div>
+        <div class="module-desc">Production WSGI server, campus LAN firewall, HTTPS, and automated backup drills.</div>
+      </div>
+      <div style="margin-top: 0.5rem;">
+        <span class="badge badge-neutral">Planned Deployment</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Security Audit Trail -->
+{% if recent_audits %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Recent Security & Activity Audit Log</h2>
+    {% if user.is_superuser or user.profile.role == 'SUPER_ADMIN' or user.profile.role == 'AUDITOR' %}
+    <a href="{% url 'accounts:audit_log' %}" class="btn btn-outline btn-sm">View Full Audit Trail &rarr;</a>
+    {% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>IP Address</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in recent_audits %}
+        <tr>
+          <td style="white-space: nowrap; font-size: 0.8125rem; color: var(--text-muted);">
+            {{ event.timestamp|date:"Y-m-d H:i:s" }}
+          </td>
+          <td>
+            <strong>{{ event.username_snapshot|default:event.user.username|default:"System" }}</strong>
+          </td>
+          <td>
+            {% if event.action == 'LOGIN_SUCCESS' %}
+            <span class="badge badge-success">{{ event.action }}</span>
+            {% elif event.action == 'LOGIN_FAILED' or event.action == 'PERMISSION_DENIED' %}
+            <span class="badge badge-danger">{{ event.action }}</span>
+            {% elif event.action == 'LOGOUT' %}
+            <span class="badge badge-neutral">{{ event.action }}</span>
+            {% else %}
+            <span class="badge badge-info">{{ event.action }}</span>
+            {% endif %}
+          </td>
+          <td style="font-family: monospace; font-size: 0.8125rem;">
+            {{ event.ip_address|default:"127.0.0.1" }}
+          </td>
+          <td style="font-size: 0.8125rem;">
+            {{ event.details }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

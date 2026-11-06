@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In - College ERP{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 2rem auto;">
+  <div class="card" style="box-shadow: var(--shadow-md);">
+    <div class="card-header" style="text-align: center; display: block; border-bottom: none; padding-bottom: 0;">
+      <h1 class="card-title" style="font-size: 1.5rem; margin-bottom: 0.25rem;">College ERP Sign In</h1>
+      <p style="font-size: 0.875rem; color: var(--text-muted);">
+        Authenticate with institutional credentials
+      </p>
+    </div>
+
+    <form method="post" action="{% url 'accounts:login' %}" style="margin-top: 1.5rem;">
+      {% csrf_token %}
+
+      {% if form.errors %}
+      <div class="alert alert-danger" style="margin-bottom: 1rem;">
+        Please enter a correct username and password. Note that both fields may be case-sensitive.
+      </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="id_username" class="form-label">Username / Institutional ID</label>
+        <input type="text" name="username" autofocus autocapitalize="none" autocomplete="username" maxlength="150" required id="id_username" class="form-control" placeholder="e.g. admin or faculty_vr">
+      </div>
+
+      <div class="form-group">
+        <label for="id_password" class="form-label">Password</label>
+        <input type="password" name="password" autocomplete="current-password" required id="id_password" class="form-control" placeholder="••••••••••••">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; font-weight: 600;">
+        Sign In to Portal
+      </button>
+    </form>
+
+    <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px dashed var(--border);">
+      <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem;">
+        Local Development Quick Login (Click to fill):
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+        <button type="button" class="btn btn-outline btn-sm" data-demo-user="admin" data-demo-pass="CollegeAdmin@2026">
+          Super Admin
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" data-demo-user="principal" data-demo-pass="CollegeAdmin@2026">
+          Principal
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" data-demo-user="hod_cse" data-demo-pass="CollegeAdmin@2026">
+          HOD CSE
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" data-demo-user="faculty_vr" data-demo-pass="CollegeAdmin@2026">
+          Faculty (VR)
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" data-demo-user="exam_cell" data-demo-pass="CollegeAdmin@2026">
+          Exam Cell
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" data-demo-user="iqac_coord" data-demo-pass="CollegeAdmin@2026">
+          IQAC / NBA
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" data-demo-user="student_demo" data-demo-pass="CollegeAdmin@2026">
+          Student
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" data-demo-user="auditor" data-demo-pass="CollegeAdmin@2026">
+          Auditor
+        </button>
+      </div>
+      <div class="form-help" style="margin-top: 0.5rem;">
+        Synthetic test accounts generated via <code>python manage.py setup_initial_data</code>. Password: <code>CollegeAdmin@2026</code>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

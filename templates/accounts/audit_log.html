@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}System Audit Trail - College ERP{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h1 class="card-title" style="font-size: 1.35rem;">System & Security Audit Trail</h1>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">
+        Tamper-evident record of administrative operations, logins, permissions, and modifications.
+      </p>
+    </div>
+    <span class="badge badge-info">Auditor & Admin View</span>
+  </div>
+
+  <!-- Search & Filter Form -->
+  <form method="get" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+    <input type="text" name="q" value="{{ search_query }}" placeholder="Search by username, keyword, or IP..." class="form-control" style="flex: 1; min-width: 200px;">
+    
+    <select name="action" class="form-control" style="width: auto; min-width: 180px;">
+      <option value="">All Actions</option>
+      {% for act in action_choices %}
+      <option value="{{ act }}" {% if action_filter == act %}selected{% endif %}>{{ act }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    {% if search_query or action_filter %}
+    <a href="{% url 'accounts:audit_log' %}" class="btn btn-outline btn-sm">Clear</a>
+    {% endif %}
+  </form>
+
+  <!-- Audit Table -->
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Target Resource</th>
+          <th>IP Address</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in events %}
+        <tr>
+          <td style="white-space: nowrap; font-size: 0.8125rem; color: var(--text-muted);">
+            {{ event.timestamp|date:"Y-m-d H:i:s" }}
+          </td>
+          <td>
+            <strong>{{ event.username_snapshot|default:event.user.username|default:"System" }}</strong>
+          </td>
+          <td>
+            {% if event.action == 'LOGIN_SUCCESS' %}
+            <span class="badge badge-success">{{ event.action }}</span>
+            {% elif event.action == 'LOGIN_FAILED' or event.action == 'PERMISSION_DENIED' %}
+            <span class="badge badge-danger">{{ event.action }}</span>
+            {% elif event.action == 'LOGOUT' %}
+            <span class="badge badge-neutral">{{ event.action }}</span>
+            {% else %}
+            <span class="badge badge-info">{{ event.action }}</span>
+            {% endif %}
+          </td>
+          <td style="font-size: 0.8125rem;">
+            {% if event.resource_type %}
+            <code>{{ event.resource_type }}{% if event.resource_id %}:{{ event.resource_id }}{% endif %}</code>
+            {% else %}
+            <span style="color: var(--text-muted);">-</span>
+            {% endif %}
+          </td>
+          <td style="font-family: monospace; font-size: 0.8125rem;">
+            {{ event.ip_address|default:"127.0.0.1" }}
+          </td>
+          <td style="font-size: 0.8125rem;">
+            {{ event.details }}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+            No audit records found matching current criteria.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if is_paginated %}
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+    <span style="font-size: 0.8125rem; color: var(--text-muted);">
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ paginator.count }} total records)
+    </span>
+    <div style="display: flex; gap: 0.5rem;">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&action={{ action_filter }}" class="btn btn-outline btn-sm">&larr; Previous</a>
+      {% endif %}
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&action={{ action_filter }}" class="btn btn-outline btn-sm">Next &rarr;</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
