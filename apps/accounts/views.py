@@ -17,6 +17,8 @@ from apps.institution.models import Department, AcademicRegulationScheme, Cohort
 from apps.academics.models import Course
 from apps.faculty.models import FacultyProfile
 from apps.students.models import StudentProfile
+from apps.timetable.models import TimetableEntry, AcademicCalendarEvent
+from apps.attendance.models import ClassSession, AttendanceRecord
 
 
 class UserLoginView(LoginView):
@@ -62,6 +64,9 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context['course_count'] = Course.objects.filter(is_active=True).count()
         context['faculty_count'] = FacultyProfile.objects.filter(is_active=True).count()
         context['student_count'] = StudentProfile.objects.filter(enrollment_status='ACTIVE').count()
+        context['timetable_entry_count'] = TimetableEntry.objects.filter(is_active=True).count()
+        context['calendar_event_count'] = AcademicCalendarEvent.objects.count()
+        context['session_count'] = ClassSession.objects.count()
         context['total_users'] = UserProfile.objects.count()
 
         # Audit and system summary for administrators and auditors

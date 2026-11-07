@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edit Attendance Policy{% else %}New Attendance Policy{% endif %} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4" style="max-width: 750px; margin: 0 auto;">
+  <div style="border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+    <h2 style="margin: 0; font-size: 1.4rem; font-weight: 700;">
+      {% if object %}Edit Attendance Policy: {{ object.name }}{% else %}Define Attendance Calculation Policy{% endif %}
+    </h2>
+    <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+      Configure versioned attendance thresholds, on-duty rules, and scheme linkage.
+    </p>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger mb-4">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="form-group mb-3">
+      <label class="form-label" for="{{ form.name.id_for_label }}">Policy Title *</label>
+      {{ form.name }}
+      {% if form.name.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.name.errors }}</div>{% endif %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.scheme.id_for_label }}">Regulation Scheme (Optional)</label>
+        {{ form.scheme }}
+        <small style="color: var(--color-text-secondary);">Leave blank to serve as institution-wide default</small>
+        {% if form.scheme.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.scheme.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.effective_from.id_for_label }}">Effective Date *</label>
+        {{ form.effective_from }}
+        {% if form.effective_from.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.effective_from.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.minimum_percentage_required.id_for_label }}">Minimum Required % for Direct Eligibility *</label>
+        {{ form.minimum_percentage_required }}
+        <small style="color: var(--color-text-secondary);">VTU standard is 85.00%</small>
+        {% if form.minimum_percentage_required.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.minimum_percentage_required.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.condonation_percentage_allowed.id_for_label }}">Condonation Lower Bound % *</label>
+        {{ form.condonation_percentage_allowed }}
+        <small style="color: var(--color-text-secondary);">VTU standard is 75.00%</small>
+        {% if form.condonation_percentage_allowed.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.condonation_percentage_allowed.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-group mb-3">
+      <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+        {{ form.count_od_as_present }}
+        <span style="font-weight: 500;">Count Authorized On-Duty (OD) as Attended Hours</span>
+      </label>
+      <small style="color: var(--color-text-secondary); display: block; margin-top: 0.25rem;">
+        When checked, hours approved for institutional representation, sports, or placements are credited towards attendance.
+      </small>
+    </div>
+
+    <div class="form-group mb-4">
+      <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+        {{ form.is_active }}
+        <span style="font-weight: 500;">Active Policy Status</span>
+      </label>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+      <a href="{% url 'attendance:policy_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Attendance Policy</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

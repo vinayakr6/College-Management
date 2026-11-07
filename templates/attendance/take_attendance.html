@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Record Class Attendance - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Record Daily Class Attendance</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Log syllabus topics covered and register per-student presence, absence, or authorized institutional on-duty status.
+      </p>
+    </div>
+    <div>
+      <a href="{% url 'attendance:dashboard' %}" class="btn btn-outline">&larr; Attendance Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<!-- Step 1: Select Course Offering -->
+<div class="card mb-4" style="background: var(--color-bg-alt, #f8fafc);">
+  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+    <div style="flex: 1; min-width: 300px;">
+      <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Select Course Offering & Section</label>
+      <select name="offering" class="form-select" onchange="this.form.submit()">
+        <option value="">-- Choose Course Offering --</option>
+        {% for o in offerings %}
+        <option value="{{ o.id }}" {% if selected_offering.id == o.id %}selected{% endif %}>
+          {{ o.course.code }} - {{ o.course.title }} (Sem {{ o.semester.number }}{% if o.section %}, Sec {{ o.section.name }}{% endif %}) [{{ o.academic_year.name }}]
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary">Load Class Roll</button>
+    </div>
+  </form>
+</div>
+
+{% if selected_offering %}
+<form method="post" id="attendance-register-form">
+  {% csrf_token %}
+  <input type="hidden" name="course_offering" value="{{ selected_offering.id }}">
+
+  <!-- Session Details Card -->
+  <div class="card mb-4">
+    <h3 style="margin-top: 0; font-size: 1.15rem; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+      Session Parameters: {{ selected_offering.course.code }} (Sem {{ selected_offering.semester.number }}{% if selected_offering.section %}, Sec {{ selected_offering.section.name }}{% endif %})
+    </h3>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label">Session Date *</label>
+        <input type="date" name="session_date" class="form-control" value="{{ today }}" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Session Type *</label>
+        <select name="session_type" class="form-select" required>
+          {% for code, label in session_types %}
+          <option value="{{ code }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Instructional Hours *</label>
+        <input type="number" name="hours_conducted" class="form-control" min="1" max="4" value="1" required>
+        <small style="color: var(--color-text-secondary);">1 for theory, 2-3 for lab</small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Time Slot (Optional)</label>
+        <select name="time_slot" class="form-select">
+          <option value="">-- None / Ad-hoc --</option>
+          {% for ts in time_slots %}
+          <option value="{{ ts.id }}">{{ ts }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Topics / Practical Experiments Covered *</label>
+      <textarea name="topic_covered" class="form-control" rows="2" placeholder="e.g. Module 3: Dynamic Programming - 0/1 Knapsack algorithm and complexity analysis" required></textarea>
+    </div>
+  </div>
+
+  <!-- Student Attendance Roll -->
+  <div class="card mb-4">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem;">
+      <div>
+        <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">
+          Student Attendance Register ({{ students|length }} Enrolled Students)
+        </h3>
+        <p style="color: var(--color-text-secondary); margin: 0.2rem 0 0 0; font-size: 0.85rem;">
+          Permanent cohort scheme governance is strictly inherited for each student.
+        </p>
+      </div>
+
+      <!-- Quick Actions -->
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="markAllStatus('PRESENT')">
+          Mark All Present
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="markAllStatus('ABSENT')">
+          Mark All Absent
+        </button>
+      </div>
+    </div>
+
+    {% if students %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width: 50px;">#</th>
+            <th>USN</th>
+            <th>Student Name</th>
+            <th>Cohort & Scheme</th>
+            <th style="min-width: 320px;">Attendance Status</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td><strong><code>{{ s.usn }}</code></strong></td>
+            <td>{{ s.full_name }}</td>
+            <td>
+              <span class="badge badge-secondary" style="font-size: 0.75rem;">
+                {{ s.cohort.name }} ({{ s.cohort.regulation_scheme.outcome_framework }})
+              </span>
+            </td>
+            <td>
+              <div style="display: flex; gap: 1rem; align-items: center;">
+                <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                  <input type="radio" name="status_{{ s.id }}" value="PRESENT" checked class="status-radio-present">
+                  <span style="font-weight: 600; color: #16a34a;">Present</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                  <input type="radio" name="status_{{ s.id }}" value="ABSENT" class="status-radio-absent">
+                  <span style="font-weight: 600; color: #dc2626;">Absent</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                  <input type="radio" name="status_{{ s.id }}" value="ON_DUTY" class="status-radio-od">
+                  <span style="font-weight: 500; color: #0284c7;">On-Duty</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                  <input type="radio" name="status_{{ s.id }}" value="MEDICAL" class="status-radio-medical">
+                  <span style="font-weight: 500; color: #d97706;">Medical</span>
+                </label>
+              </div>
+            </td>
+            <td>
+              <input type="text" name="remarks_{{ s.id }}" class="form-control" placeholder="Optional notes" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem; border-top: 1px solid var(--color-border); padding-top: 1rem;">
+      <a href="{% url 'attendance:dashboard' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary" style="padding: 0.6rem 1.75rem; font-weight: 600;">
+        Submit & Finalize Session Attendance
+      </button>
+    </div>
+
+    {% else %}
+    <p style="color: var(--color-text-secondary); text-align: center; padding: 2rem 0;">
+      No enrolled students found for this course offering. Please enroll students in the Course Offerings module first.
+    </p>
+    {% endif %}
+  </div>
+</form>
+
+<script>
+function markAllStatus(status) {
+  var radios = document.querySelectorAll('input[type="radio"]');
+  radios.forEach(function(r) {
+    if (r.value === status) {
+      r.checked = true;
+    }
+  });
+}
+</script>
+{% endif %}
+
+{% endblock %}

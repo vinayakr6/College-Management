@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Review Attendance Correction - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4" style="max-width: 700px; margin: 0 auto;">
+  <div style="border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+    <h2 style="margin: 0; font-size: 1.4rem; font-weight: 700;">Departmental Review: Attendance Correction #{{ object.id }}</h2>
+    <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+      Authorization decisions update the active session register and append a signed tamper-evident entry to the institutional audit log.
+    </p>
+  </div>
+
+  <!-- Detail Summary -->
+  <div style="background: var(--color-bg-alt, #f8fafc); border: 1px solid var(--color-border); border-radius: 6px; padding: 1rem; margin-bottom: 1.5rem;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; font-size: 0.9rem;">
+      <div><strong>Student USN:</strong> <code>{{ object.attendance_record.student.usn }}</code></div>
+      <div><strong>Student Name:</strong> {{ object.attendance_record.student.full_name }}</div>
+      <div><strong>Course:</strong> {{ object.attendance_record.session.course_offering.course.code }}</div>
+      <div><strong>Session Date:</strong> {{ object.attendance_record.session.session_date|date:"d M Y" }}</div>
+      <div><strong>Current Status:</strong> <span class="badge badge-secondary">{{ object.get_original_status_display }}</span></div>
+      <div><strong>Proposed Status:</strong> <span class="badge badge-info">{{ object.get_proposed_status_display }}</span></div>
+      <div><strong>Submitted By:</strong> {{ object.requested_by.get_full_name|default:object.requested_by.username }}</div>
+      <div><strong>Submitted At:</strong> {{ object.created_at|date:"d M Y, H:i" }}</div>
+    </div>
+    <div style="margin-top: 0.75rem; border-top: 1px dashed var(--color-border); padding-top: 0.75rem;">
+      <strong style="font-size: 0.85rem; color: var(--color-text-secondary);">Faculty Justification:</strong>
+      <p style="margin: 0.25rem 0 0 0; font-size: 0.95rem; line-height: 1.4;">{{ object.reason }}</p>
+    </div>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger mb-3">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="form-group mb-3">
+      <label class="form-label" for="{{ form.status.id_for_label }}">Review Decision *</label>
+      <select name="status" class="form-select" id="{{ form.status.id_for_label }}" required>
+        <option value="">-- Choose Decision --</option>
+        <option value="APPROVED" {% if object.status == 'APPROVED' %}selected{% endif %}>Approve & Apply Correction to Register</option>
+        <option value="REJECTED" {% if object.status == 'REJECTED' %}selected{% endif %}>Reject Request</option>
+      </select>
+      {% if form.status.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.status.errors }}</div>{% endif %}
+    </div>
+
+    <div class="form-group mb-4">
+      <label class="form-label" for="{{ form.review_notes.id_for_label }}">Review Comments / Administrative Notes</label>
+      {{ form.review_notes }}
+      {% if form.review_notes.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.review_notes.errors }}</div>{% endif %}
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+      <a href="{% url 'attendance:correction_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Submit Final Authorization</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edit Timetable Entry{% else %}Schedule Class Session{% endif %} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4" style="max-width: 800px; margin: 0 auto;">
+  <div style="border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+    <h2 style="margin: 0; font-size: 1.4rem; font-weight: 700;">
+      {% if object %}Edit Timetable Entry{% else %}Schedule New Class Session{% endif %}
+    </h2>
+    <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+      Assign course offering, instructor, day/time period, and lecture room. Conflict detection validates allocations automatically.
+    </p>
+  </div>
+
+  <form method="post" id="timetable-form">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger mb-4">
+      {{ form.non_field_errors }}
+    </div>
+    {% endif %}
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.academic_year.id_for_label }}">Academic Year *</label>
+        {{ form.academic_year }}
+        {% if form.academic_year.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.academic_year.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.semester.id_for_label }}">Semester *</label>
+        {{ form.semester }}
+        {% if form.semester.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.semester.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.section.id_for_label }}">Class Section *</label>
+        {{ form.section }}
+        {% if form.section.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.section.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.course_offering.id_for_label }}">Course Offering *</label>
+        {{ form.course_offering }}
+        {% if form.course_offering.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.course_offering.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.faculty.id_for_label }}">Assigned Faculty / Instructor *</label>
+        {{ form.faculty }}
+        {% if form.faculty.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.faculty.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.room_number.id_for_label }}">Room / Lab Identifier *</label>
+        {{ form.room_number }}
+        {% if form.room_number.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.room_number.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-group mb-3">
+      <label class="form-label" for="{{ form.time_slot.id_for_label }}">Day of Week & Time Slot *</label>
+      {{ form.time_slot }}
+      {% if form.time_slot.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.time_slot.errors }}</div>{% endif %}
+    </div>
+
+    <div class="form-group mb-4">
+      <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+        {{ form.is_active }}
+        <span style="font-weight: 500;">Active Timetable Entry</span>
+      </label>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+      <a href="{% url 'timetable:grid' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">
+        {% if object %}Save Timetable Entry{% else %}Confirm & Schedule Entry{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

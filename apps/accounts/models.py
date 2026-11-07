@@ -176,3 +176,26 @@ class AuditEvent(models.Model):
             ip_address=ip_addr,
             details=details
         )
+
+
+def log_audit_event(action, user=None, request=None, model_name="", object_id="", object_repr="", details=""):
+    """
+    Standard helper to log security and administrative audit events across all apps.
+    """
+    resource_type = model_name or ""
+    final_details = details or ""
+    if object_repr:
+        if final_details:
+            final_details = f"{object_repr} - {final_details}"
+        else:
+            final_details = object_repr
+
+    return AuditEvent.log(
+        action=action,
+        user=user,
+        request=request,
+        resource_type=resource_type,
+        resource_id=object_id,
+        details=final_details
+    )
+

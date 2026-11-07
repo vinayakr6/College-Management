@@ -66,6 +66,18 @@
   </div>
 
   <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Timetable Entries</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #6366f1;">{{ timetable_entry_count|default:"0" }}</div>
+    <a href="{% url 'timetable:grid' %}" style="font-size: 0.75rem; color: #6366f1; text-decoration: none;">Weekly Grid &rarr;</a>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Class Sessions</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #059669;">{{ session_count|default:"0" }}</div>
+    <a href="{% url 'attendance:session_list' %}" style="font-size: 0.75rem; color: #059669; text-decoration: none;">Session Logs &rarr;</a>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
     <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Institutional Users</div>
     <div style="font-size: 1.75rem; font-weight: 700; color: #4b5563;">{{ total_users }}</div>
     <a href="{% url 'accounts:user_list' %}" style="font-size: 0.75rem; color: #4b5563; text-decoration: none;">User Admin &rarr;</a>
@@ -149,19 +161,19 @@
       </div>
     </div>
 
-    <!-- Phase 4: Scheduled Next -->
-    <div class="module-item">
+    <!-- Phase 4: Completed -->
+    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
       <div>
-        <div class="module-phase">Phase 4</div>
+        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 4 (Active)</div>
         <div class="module-title">Timetable & Attendance</div>
         <div class="module-desc">Conflict detection, faculty session entry, attendance approvals, and student views.</div>
       </div>
       <div style="margin-top: 0.5rem;">
-        <span class="badge badge-neutral">Scheduled Next</span>
+        <span class="badge badge-success">Completed & Tested</span>
       </div>
     </div>
 
-    <!-- Phase 5 -->
+    <!-- Phase 5: Scheduled Next -->
     <div class="module-item">
       <div>
         <div class="module-phase">Phase 5</div>
@@ -169,7 +181,7 @@
         <div class="module-desc">CIE and SEE exams, moderation, publication states, and versioned score records.</div>
       </div>
       <div style="margin-top: 0.5rem;">
-        <span class="badge badge-neutral">Upcoming</span>
+        <span class="badge badge-neutral">Scheduled Next</span>
       </div>
     </div>
 

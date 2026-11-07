@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Request Attendance Correction - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4" style="max-width: 700px; margin: 0 auto;">
+  <div style="border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+    <h2 style="margin: 0; font-size: 1.4rem; font-weight: 700;">Submit Attendance Correction Request</h2>
+    <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+      Formal audit workflow to alter a recorded attendance status. Subject to departmental review and HOD / Principal authorization.
+    </p>
+  </div>
+
+  <!-- Record Context Card -->
+  <div style="background: var(--color-bg-alt, #f8fafc); border: 1px solid var(--color-border); border-radius: 6px; padding: 1rem; margin-bottom: 1.5rem;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; font-size: 0.9rem;">
+      <div><strong>Student USN:</strong> <code>{{ record.student.usn }}</code></div>
+      <div><strong>Student Name:</strong> {{ record.student.full_name }}</div>
+      <div><strong>Course Offering:</strong> {{ record.session.course_offering.course.code }} (Sem {{ record.session.course_offering.semester.number }})</div>
+      <div><strong>Session Date:</strong> {{ record.session.session_date|date:"d M Y" }}</div>
+      <div><strong>Current Recorded Status:</strong> <span class="badge badge-secondary">{{ record.get_status_display }}</span></div>
+      <div><strong>Topic:</strong> {{ record.session.topic_covered|truncatechars:35 }}</div>
+    </div>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger mb-3">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="form-group mb-3">
+      <label class="form-label" for="{{ form.proposed_status.id_for_label }}">Proposed Corrected Status *</label>
+      {{ form.proposed_status }}
+      {% if form.proposed_status.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.proposed_status.errors }}</div>{% endif %}
+    </div>
+
+    <div class="form-group mb-4">
+      <label class="form-label" for="{{ form.reason.id_for_label }}">Detailed Academic / Official Justification *</label>
+      {{ form.reason }}
+      <small style="color: var(--color-text-secondary); display: block; margin-top: 0.25rem;">
+        Include reference to medical certificate, Dean's permission letter, or sports/placement OD notification.
+      </small>
+      {% if form.reason.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.reason.errors }}</div>{% endif %}
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+      <a href="{% url 'attendance:session_detail' record.session.pk %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Submit Correction Request</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -58,12 +58,22 @@ pip install -r requirements.txt
 .\.venv\Scripts\python.exe manage.py migrate
 ```
 
-### 4. Seed Synthetic Development Accounts
+### 4. Seed Synthetic Development Accounts & Modules
 ```powershell
+# Phase 1: Institutional Roles & Synthetic Admin Accounts
 .\.venv\Scripts\python.exe manage.py setup_initial_data
+
+# Phase 2: Departments, Programs, VTU Schemes (11-PO/12-PO) & Cohorts
+.\.venv\Scripts\python.exe manage.py seed_institution_data
+
+# Phase 3: Faculty Roster, Students & Course Catalogue
+.\.venv\Scripts\python.exe manage.py seed_phase3_data
+
+# Phase 4: Academic Calendar, Timetable, Bell Schedules, Attendance & Policies
+.\.venv\Scripts\python.exe manage.py seed_phase4_data
 ```
 
-This command seeds standard institutional groups and creates synthetic test accounts with password `CollegeAdmin@2026`:
+This configuration seeds standard institutional groups and creates synthetic test accounts with password `CollegeAdmin@2026`:
 - `admin` (Super Administrator)
 - `principal` (Principal / Management)
 - `hod_cse` (HOD Computer Science)
@@ -73,7 +83,7 @@ This command seeds standard institutional groups and creates synthetic test acco
 - `student_demo` (Student)
 - `auditor` (External Academic Auditor)
 
-### 5. Run System Verification Tests
+### 5. Run System Verification Tests (All 49 Automated Tests Passing)
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test

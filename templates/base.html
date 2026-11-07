@@ -37,6 +37,12 @@
         <a href="{% url 'academics:course_list' %}" class="nav-link {% if 'academic' in request.path %}active{% endif %}">
           Courses
         </a>
+        <a href="{% url 'timetable:grid' %}" class="nav-link {% if 'timetable' in request.path %}active{% endif %}">
+          Timetable & Calendar
+        </a>
+        <a href="{% url 'attendance:dashboard' %}" class="nav-link {% if 'attendance' in request.path %}active{% endif %}">
+          Attendance
+        </a>
         <a href="{% url 'faculty:faculty_list' %}" class="nav-link {% if 'faculty' in request.path %}active{% endif %}">
           Faculty
         </a>

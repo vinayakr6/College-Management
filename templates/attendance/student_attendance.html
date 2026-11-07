@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Student Attendance Register & SEE Eligibility - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Student Attendance Register & SEE Eligibility</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Course-wise attended hours, aggregate attendance percentages, and VTU Semester End Examination eligibility evaluation.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'attendance:dashboard' %}" class="btn btn-outline">&larr; Attendance Dashboard</a>
+      {% if user.profile.role in 'SUPER_ADMIN,PRINCIPAL,HOD,EXAM_CELL' %}
+      <a href="{% url 'attendance:shortage_report' %}" class="btn btn-outline">Shortage Report</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if students_list %}
+<!-- Staff Student Selector -->
+<div class="card mb-4" style="background: var(--color-bg-alt, #f8fafc);">
+  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+    <div style="flex: 1; min-width: 320px;">
+      <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Inspect Student Attendance Record</label>
+      <select name="student_id" class="form-select" onchange="this.form.submit()">
+        {% for st in students_list %}
+        <option value="{{ st.id }}" {% if selected_student.id == st.id %}selected{% endif %}>
+          {{ st.usn }} - {{ st.full_name }} ({{ st.program.code }}, {{ st.cohort.name }})
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary">View Student</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+{% if selected_student %}
+<!-- Student Profile & Policy Header -->
+<div class="card mb-4" style="border-left: 4px solid var(--color-primary);">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.5rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <h3 style="margin: 0; font-size: 1.35rem; font-weight: 700;">{{ selected_student.full_name }}</h3>
+        <span class="badge badge-primary"><code>{{ selected_student.usn }}</code></span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.35rem 0 0 0; font-size: 0.9rem;">
+        Program: <strong>{{ selected_student.program.name }}</strong> &bull; 
+        Section: <strong>{{ selected_student.current_section.name|default:"Not Assigned" }}</strong> &bull; 
+        Batch Cohort: <strong>{{ selected_student.cohort.name }}</strong>
+      </p>
+      <div style="margin-top: 0.5rem; font-size: 0.85rem;">
+        Governing Scheme: <strong>{{ selected_student.cohort.regulation_scheme.name }}</strong> 
+        <span class="badge badge-secondary">{{ selected_student.cohort.regulation_scheme.outcome_framework }}</span>
+        <span class="badge badge-info">{{ selected_student.cohort.regulation_scheme.po_count }} POs Framework</span>
+      </div>
+    </div>
+
+    <!-- Overall Aggregate Stat -->
+    <div style="background: var(--color-bg-alt, #f8fafc); border: 1px solid var(--color-border); border-radius: 8px; padding: 1rem 1.5rem; text-align: right;">
+      <div style="font-size: 0.8rem; color: var(--color-text-secondary); text-transform: uppercase;">Aggregate Attendance</div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--color-text-primary); margin: 0.25rem 0;">
+        {{ overall_pct }}%
+      </div>
+      <div>
+        <span class="badge {{ overall_badge_class }}">{{ overall_status_label }}</span>
+      </div>
+      <div style="font-size: 0.75rem; color: var(--color-text-secondary); margin-top: 0.35rem;">
+        {{ overall_attended_hours }} / {{ overall_total_hours }} total conducted hours
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Configurable Attendance Policy Legend -->
+<div class="card mb-4" style="background: #f0fdf4; border: 1px solid #bbf7d0;">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <strong style="color: #166534; font-size: 0.95rem;">Governing VTU Calculation Policy:</strong>
+      <span style="color: #15803d; font-size: 0.9rem;"> {{ policy.name }}</span>
+    </div>
+    <div style="display: flex; gap: 1rem; font-size: 0.85rem;">
+      <span style="color: #166534;">&bull; Direct Eligibility: &ge; <strong>{{ policy.minimum_percentage_required }}%</strong></span>
+      <span style="color: #854d0e;">&bull; Condonation Threshold: &ge; <strong>{{ policy.condonation_percentage_allowed }}%</strong></span>
+      <span style="color: #991b1b;">&bull; Critical Detention: &lt; <strong>{{ policy.condonation_percentage_allowed }}%</strong></span>
+    </div>
+  </div>
+</div>
+
+<!-- Course Summaries Table -->
+<div class="card">
+  <h3 style="margin-top: 0; font-size: 1.2rem; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+    Enrolled Courses Attendance Breakdown
+  </h3>
+
+  {% if course_summaries %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Course Code & Title</th>
+          <th>Scheme Framework</th>
+          <th>Total Hours</th>
+          <th>Attended</th>
+          <th>Absent</th>
+          <th>On-Duty</th>
+          <th>Percentage</th>
+          <th style="text-align: right;">VTU SEE Eligibility</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in course_summaries %}
+        <tr>
+          <td>
+            <strong>{{ row.course.code }}</strong> - {{ row.course.title }}
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">
+              Credits: {{ row.course.credits }} &bull; L-T-P: {{ row.course.lecture_hours }}-{{ row.course.tutorial_hours }}-{{ row.course.practical_hours }}
+            </div>
+          </td>
+          <td>
+            <span class="badge badge-secondary" style="font-size: 0.75rem;">
+              {{ row.course.scheme.name }} ({{ row.course.scheme.outcome_framework }})
+            </span>
+          </td>
+          <td><strong>{{ row.total_hours }}</strong></td>
+          <td style="color: #16a34a; font-weight: 600;">{{ row.attended_hours }}</td>
+          <td style="color: #dc2626; font-weight: 600;">{{ row.absent_hours }}</td>
+          <td style="color: #0284c7;">{{ row.od_hours }}</td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <strong>{{ row.percentage }}%</strong>
+              <div style="flex: 1; min-width: 60px; max-width: 100px; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+                <div style="height: 100%; width: {{ row.percentage }}%; background: {% if row.percentage >= 85 %}#16a34a{% elif row.percentage >= 75 %}#eab308{% else %}#dc2626{% endif %};"></div>
+              </div>
+            </div>
+          </td>
+          <td style="text-align: right;">
+            <span class="badge {{ row.badge_class }}">
+              {{ row.status_label }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color: var(--color-text-secondary); text-align: center; padding: 2rem 0;">
+    No course enrollments found for this student.
+  </p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

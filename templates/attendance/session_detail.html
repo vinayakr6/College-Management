@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Session Attendance Register - {{ session.course_offering.course.code }} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <span class="badge badge-primary" style="margin-bottom: 0.5rem;">{{ session.get_session_type_display }}</span>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">
+        {{ session.course_offering.course.code }}: {{ session.course_offering.course.title }}
+      </h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Conducted on <strong>{{ session.session_date|date:"l, d F Y" }}</strong> &bull; Duration: <strong>{{ session.hours_conducted }} hr(s)</strong> &bull; Section: <strong>{{ session.section.name }}</strong>
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'attendance:session_list' %}?offering={{ session.course_offering.pk }}" class="btn btn-outline">
+        &larr; Course Session Log
+      </a>
+      <a href="{% url 'attendance:take_attendance' %}?offering={{ session.course_offering.pk }}" class="btn btn-primary">
+        + Record Next Session
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Session Metrics Card -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;" class="mb-4">
+  <div class="card" style="text-align: center; border-left: 4px solid var(--color-primary);">
+    <div style="font-size: 0.85rem; color: var(--color-text-secondary);">Faculty Instructor</div>
+    <div style="font-size: 1.15rem; font-weight: 700; margin-top: 0.25rem;">{{ session.faculty.full_name }}</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">ID: {{ session.faculty.employee_id }}</div>
+  </div>
+
+  <div class="card" style="text-align: center; border-left: 4px solid #16a34a;">
+    <div style="font-size: 0.85rem; color: var(--color-text-secondary);">Present Students</div>
+    <div style="font-size: 1.5rem; font-weight: 700; color: #16a34a; margin-top: 0.25rem;">{{ session.present_count }}</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">Out of {{ session.total_records }} enrolled</div>
+  </div>
+
+  <div class="card" style="text-align: center; border-left: 4px solid #dc2626;">
+    <div style="font-size: 0.85rem; color: var(--color-text-secondary);">Absent Students</div>
+    <div style="font-size: 1.5rem; font-weight: 700; color: #dc2626; margin-top: 0.25rem;">{{ session.absent_count }}</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">Unexcused absences</div>
+  </div>
+
+  <div class="card" style="text-align: center; border-left: 4px solid #0284c7;">
+    <div style="font-size: 0.85rem; color: var(--color-text-secondary);">Attendance Rate</div>
+    <div style="font-size: 1.5rem; font-weight: 700; color: #0284c7; margin-top: 0.25rem;">{{ session.attendance_percentage }}%</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">Present + On-Duty</div>
+  </div>
+</div>
+
+<!-- Topic Covered Box -->
+<div class="card mb-4" style="background: var(--color-bg-alt, #f8fafc);">
+  <h4 style="margin-top: 0; font-size: 0.95rem; font-weight: 700; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">
+    Syllabus Topic / Practical Work Covered
+  </h4>
+  <p style="margin: 0; font-size: 1.05rem; line-height: 1.5; color: var(--color-text-primary);">
+    {{ session.topic_covered }}
+  </p>
+</div>
+
+<!-- Attendance Register Table -->
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700;">Student Attendance Status Register</h3>
+    <span style="font-size: 0.85rem; color: var(--color-text-secondary);">
+      Audited: Recorded by <strong>{{ records.0.recorded_by.username|default:"Staff" }}</strong> on {{ session.created_at|date:"d M Y, H:i" }}
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th style="width: 50px;">#</th>
+          <th>USN</th>
+          <th>Student Name</th>
+          <th>Cohort Scheme</th>
+          <th>Status</th>
+          <th>Remarks</th>
+          <th style="text-align: right;">Correction Workflow</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td><strong><code>{{ r.student.usn }}</code></strong></td>
+          <td>{{ r.student.full_name }}</td>
+          <td>
+            <span class="badge badge-secondary" style="font-size: 0.75rem;">
+              {{ r.student.cohort.regulation_scheme.outcome_framework }}
+            </span>
+          </td>
+          <td>
+            {% if r.status == 'PRESENT' %}
+            <span class="badge badge-success">Present</span>
+            {% elif r.status == 'ABSENT' %}
+            <span class="badge badge-danger">Absent</span>
+            {% elif r.status == 'ON_DUTY' %}
+            <span class="badge badge-info">On-Duty</span>
+            {% elif r.status == 'MEDICAL' %}
+            <span class="badge badge-warning">Medical Leave</span>
+            {% endif %}
+          </td>
+          <td>
+            <span style="color: var(--color-text-secondary); font-size: 0.85rem;">
+              {{ r.remarks|default:"-" }}
+            </span>
+          </td>
+          <td style="text-align: right; white-space: nowrap;">
+            {% if can_request_correction %}
+            <a href="{% url 'attendance:request_correction' r.pk %}" class="btn btn-outline btn-sm">
+              Request Correction
+            </a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

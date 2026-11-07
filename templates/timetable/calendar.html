@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Academic Calendar - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Academic Calendar & Term Milestones</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        VTU instructional schedule, Continuous Internal Evaluation (CIE) windows, semester-end examinations, and institutional events.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'timetable:grid' %}" class="btn btn-outline">
+        &larr; Weekly Timetable Grid
+      </a>
+      {% if user.profile.role in 'SUPER_ADMIN,PRINCIPAL,HOD' %}
+      <a href="{% url 'timetable:calendar_add' %}" class="btn btn-primary">
+        + Add Calendar Event
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="card mb-4" style="background: var(--color-bg-alt, #f8fafc);">
+  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+    <div style="flex: 1; min-width: 200px;">
+      <label class="form-label" style="font-size: 0.85rem;">Filter by Academic Year</label>
+      <select name="academic_year" class="form-select" onchange="this.form.submit()">
+        <option value="">All Academic Years</option>
+        {% for ay in academic_years %}
+        <option value="{{ ay.id }}" {% if selected_ay == ay.id|stringformat:"s" %}selected{% endif %}>
+          {{ ay.name }} {% if ay.is_current %}(Current){% endif %}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div style="flex: 1; min-width: 200px;">
+      <label class="form-label" style="font-size: 0.85rem;">Event Type</label>
+      <select name="event_type" class="form-select" onchange="this.form.submit()">
+        <option value="">All Event Types</option>
+        {% for code, label in event_types %}
+        <option value="{{ code }}" {% if selected_type == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <a href="{% url 'timetable:calendar_list' %}" class="btn btn-outline">Reset Filter</a>
+    </div>
+  </form>
+</div>
+
+<!-- Calendar Events List -->
+<div class="card">
+  {% if events %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Dates</th>
+          <th>Event Title</th>
+          <th>Category</th>
+          <th>Academic Year / Sem</th>
+          <th>Instructional Day</th>
+          <th>Circular Reference</th>
+          {% if user.profile.role in 'SUPER_ADMIN,PRINCIPAL,HOD' %}
+          <th style="text-align: right;">Actions</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in events %}
+        <tr>
+          <td style="white-space: nowrap; font-weight: 600;">
+            {{ ev.start_date|date:"d M Y" }}
+            {% if ev.start_date != ev.end_date %}
+            <br><span style="font-size: 0.8rem; color: var(--color-text-secondary); font-weight: normal;">to {{ ev.end_date|date:"d M Y" }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <strong>{{ ev.title }}</strong>
+            {% if ev.description %}
+            <div style="font-size: 0.825rem; color: var(--color-text-secondary); margin-top: 0.2rem;">
+              {{ ev.description }}
+            </div>
+            {% endif %}
+          </td>
+          <td>
+            {% if ev.event_type == 'INSTRUCTION_START' or ev.event_type == 'INSTRUCTION_END' %}
+            <span class="badge badge-primary">{{ ev.get_event_type_display }}</span>
+            {% elif 'CIE' in ev.event_type %}
+            <span class="badge badge-warning">{{ ev.get_event_type_display }}</span>
+            {% elif 'SEE' in ev.event_type %}
+            <span class="badge badge-danger">{{ ev.get_event_type_display }}</span>
+            {% elif ev.event_type == 'HOLIDAY' %}
+            <span class="badge badge-secondary">{{ ev.get_event_type_display }}</span>
+            {% else %}
+            <span class="badge badge-info">{{ ev.get_event_type_display }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {{ ev.academic_year.name }}
+            {% if ev.semester %}
+            <span style="font-size: 0.8rem; color: var(--color-text-secondary); display: block;">Sem {{ ev.semester.number }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if ev.is_instructional_day %}
+            <span class="badge badge-success">Yes (Working)</span>
+            {% else %}
+            <span class="badge badge-secondary">No (Non-Working)</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if ev.circular_number %}
+            <code>{{ ev.circular_number }}</code>
+            {% else %}
+            <span style="color: var(--color-text-secondary);">-</span>
+            {% endif %}
+          </td>
+          {% if user.profile.role in 'SUPER_ADMIN,PRINCIPAL,HOD' %}
+          <td style="text-align: right; white-space: nowrap;">
+            <a href="{% url 'timetable:calendar_edit' ev.pk %}" class="btn btn-outline btn-sm">Edit</a>
+            <a href="{% url 'timetable:calendar_delete' ev.pk %}" class="btn btn-danger btn-sm">Delete</a>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 2.5rem 1rem;">
+    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">
+      No academic calendar events found matching the selected filters.
+    </p>
+    {% if user.profile.role in 'SUPER_ADMIN,PRINCIPAL,HOD' %}
+    <a href="{% url 'timetable:calendar_add' %}" class="btn btn-primary">
+      + Add Calendar Event
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

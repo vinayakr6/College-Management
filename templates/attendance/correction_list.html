@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Correction Requests - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Attendance Correction Requests & Review Inbox</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Authorized approval workflow for modifying previously committed session registers.
+      </p>
+    </div>
+    <div>
+      <a href="{% url 'attendance:dashboard' %}" class="btn btn-outline">&larr; Attendance Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  {% if corrections %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Submitted</th>
+          <th>Student USN & Name</th>
+          <th>Course & Date</th>
+          <th>Original &rarr; Proposed</th>
+          <th>Requested By</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th style="text-align: right;">Review Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in corrections %}
+        <tr>
+          <td style="white-space: nowrap; font-size: 0.85rem;">{{ c.created_at|date:"d M Y, H:i" }}</td>
+          <td>
+            <strong><code>{{ c.attendance_record.student.usn }}</code></strong><br>
+            <span style="font-size: 0.85rem;">{{ c.attendance_record.student.full_name }}</span>
+          </td>
+          <td>
+            <strong>{{ c.attendance_record.session.course_offering.course.code }}</strong><br>
+            <span style="font-size: 0.8rem; color: var(--color-text-secondary);">{{ c.attendance_record.session.session_date|date:"d M Y" }}</span>
+          </td>
+          <td>
+            <span class="badge badge-secondary">{{ c.get_original_status_display }}</span>
+            &rarr;
+            <span class="badge badge-info">{{ c.get_proposed_status_display }}</span>
+          </td>
+          <td>{{ c.requested_by.get_full_name|default:c.requested_by.username }}</td>
+          <td style="max-width: 200px; font-size: 0.85rem;">
+            {{ c.reason|truncatechars:60 }}
+          </td>
+          <td>
+            {% if c.status == 'PENDING' %}
+            <span class="badge badge-warning">Pending Review</span>
+            {% elif c.status == 'APPROVED' %}
+            <span class="badge badge-success">Approved</span>
+            {% else %}
+            <span class="badge badge-danger">Rejected</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right; white-space: nowrap;">
+            {% if c.status == 'PENDING' %}
+            <a href="{% url 'attendance:correction_review' c.pk %}" class="btn btn-primary btn-sm">
+              Review & Authorize
+            </a>
+            {% else %}
+            <span style="font-size: 0.8rem; color: var(--color-text-secondary);">
+              Reviewed by {{ c.reviewed_by.username|default:"Admin" }}
+            </span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 2.5rem 1rem;">
+    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin: 0;">
+      No attendance correction requests submitted.
+    </p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

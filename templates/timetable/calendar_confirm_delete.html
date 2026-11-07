@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Calendar Event - College ERP{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 2rem auto; text-align: center;">
+  <h2 style="color: var(--color-danger); margin-top: 0;">Confirm Delete Event</h2>
+  <p style="font-size: 1.1rem; color: var(--color-text-primary);">
+    Are you sure you want to permanently delete the calendar event:
+  </p>
+  <div style="background: var(--color-bg-alt, #f8fafc); padding: 1rem; border-radius: 6px; margin: 1.5rem 0; text-align: left;">
+    <strong>{{ object.title }}</strong><br>
+    <span style="color: var(--color-text-secondary); font-size: 0.9rem;">
+      Dates: {{ object.start_date|date:"d M Y" }} to {{ object.end_date|date:"d M Y" }}<br>
+      Category: {{ object.get_event_type_display }} ({{ object.academic_year.name }})
+    </span>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div style="display: flex; justify-content: center; gap: 1rem;">
+      <a href="{% url 'timetable:calendar_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-danger">Yes, Delete Event</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

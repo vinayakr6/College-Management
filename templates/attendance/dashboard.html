@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Management - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Student Attendance & Teaching Log Portal</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Course session logging, daily student attendance recording, shortage detection, and VTU condonation compliance.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'attendance:student_attendance' %}" class="btn btn-outline">
+        Student Attendance View
+      </a>
+      {% if user.profile.role in 'SUPER_ADMIN,PRINCIPAL,HOD,EXAM_CELL,IQAC_COORD' %}
+      <a href="{% url 'attendance:shortage_report' %}" class="btn btn-outline">
+        Attendance Shortage Report
+      </a>
+      <a href="{% url 'attendance:correction_list' %}" class="btn btn-outline">
+        Review Corrections {% if pending_corrections_count %}<span class="badge badge-warning">{{ pending_corrections_count }}</span>{% endif %}
+      </a>
+      <a href="{% url 'attendance:policy_list' %}" class="btn btn-outline">
+        Policies
+      </a>
+      {% endif %}
+      <a href="{% url 'attendance:take_attendance' %}" class="btn btn-primary">
+        + Record Attendance
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Assigned Courses / Teaching Workload -->
+<div class="card mb-4">
+  <h3 style="margin-top: 0; font-size: 1.2rem; font-weight: 700;">
+    {% if user.profile.role == 'FACULTY' %}My Assigned Course Offerings{% else %}Active Course Offerings{% endif %}
+  </h3>
+  
+  {% if assignments %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Course Code & Title</th>
+          {% if user.profile.role != 'FACULTY' %}<th>Faculty</th>{% endif %}
+          <th>Academic Year / Sem</th>
+          <th>Section</th>
+          <th>Teaching Role</th>
+          <th>Weekly Hours</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in assignments %}
+        <tr>
+          <td>
+            <strong>{{ a.course_offering.course.code }}</strong> - {{ a.course_offering.course.title }}
+            <div style="font-size: 0.8rem; color: var(--color-text-secondary);">
+              Scheme: {{ a.course_offering.course.scheme.name }} ({{ a.course_offering.course.scheme.get_outcome_framework_display }})
+            </div>
+          </td>
+          {% if user.profile.role != 'FACULTY' %}
+          <td>{{ a.faculty.full_name }}</td>
+          {% endif %}
+          <td>{{ a.course_offering.academic_year.name }} (Sem {{ a.course_offering.semester.number }})</td>
+          <td>
+            {% if a.course_offering.section %}
+            <span class="badge badge-secondary">Sec {{ a.course_offering.section.name }}</span>
+            {% else %}
+            All Sections
+            {% endif %}
+          </td>
+          <td><span class="badge badge-info">{{ a.get_role_display }}</span></td>
+          <td><strong>{{ a.weekly_hours }} hrs/wk</strong></td>
+          <td style="text-align: right; white-space: nowrap;">
+            <a href="{% url 'attendance:take_attendance' %}?offering={{ a.course_offering.pk }}" class="btn btn-primary btn-sm">
+              Record Attendance
+            </a>
+            <a href="{% url 'attendance:session_list' %}?offering={{ a.course_offering.pk }}" class="btn btn-outline btn-sm">
+              View Log
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color: var(--color-text-secondary); margin: 1rem 0;">
+    No course offerings currently assigned.
+  </p>
+  {% endif %}
+</div>
+
+<!-- Recent Conducted Sessions -->
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700;">Recent Conducted Class Sessions</h3>
+    <a href="{% url 'attendance:session_list' %}" style="font-size: 0.875rem; color: var(--color-primary);">View All Sessions &rarr;</a>
+  </div>
+
+  {% if recent_sessions %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Course</th>
+          <th>Sec</th>
+          <th>Faculty</th>
+          <th>Type</th>
+          <th>Topic Covered</th>
+          <th>Present / Total</th>
+          <th>Rate</th>
+          <th style="text-align: right;">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in recent_sessions %}
+        <tr>
+          <td style="white-space: nowrap; font-weight: 600;">{{ s.session_date|date:"d M Y" }}</td>
+          <td><strong>{{ s.course_offering.course.code }}</strong></td>
+          <td>Sec {{ s.section.name }}</td>
+          <td>{{ s.faculty.user.first_name }}</td>
+          <td><span class="badge badge-secondary">{{ s.get_session_type_display }}</span></td>
+          <td>{{ s.topic_covered|truncatechars:40 }}</td>
+          <td>{{ s.present_count }} / {{ s.total_records }}</td>
+          <td>
+            {% if s.attendance_percentage >= 85.0 %}
+            <span class="badge badge-success">{{ s.attendance_percentage }}%</span>
+            {% elif s.attendance_percentage >= 75.0 %}
+            <span class="badge badge-warning">{{ s.attendance_percentage }}%</span>
+            {% else %}
+            <span class="badge badge-danger">{{ s.attendance_percentage }}%</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right;">
+            <a href="{% url 'attendance:session_detail' s.pk %}" class="btn btn-outline btn-sm">View Register</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color: var(--color-text-secondary); margin: 1rem 0;">No sessions recorded yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
