@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Degree Programs - College ERP{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h1 class="card-title" style="font-size: 1.35rem;">Academic Degree Programs</h1>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">
+        Undergraduate and postgraduate degree programs governed by VTU schemes.
+      </p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Program Code</th>
+          <th>Program Name</th>
+          <th>Department</th>
+          <th>Degree Level</th>
+          <th>Duration / Semesters</th>
+          <th>Active Cohorts</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for prog in programs %}
+        <tr>
+          <td><strong style="color: var(--primary);">{{ prog.code }}</strong></td>
+          <td>{{ prog.name }}</td>
+          <td>
+            <a href="{% url 'institution:department_detail' prog.department.pk %}" style="text-decoration: none; color: var(--primary); font-weight: 500;">
+              {{ prog.department.name }}
+            </a>
+          </td>
+          <td><span class="badge badge-info">{{ prog.get_degree_level_display }}</span></td>
+          <td style="font-size: 0.8125rem;">{{ prog.duration_years }} Years ({{ prog.total_semesters }} Semesters)</td>
+          <td>
+            <a href="{% url 'institution:cohort_list' %}" style="text-decoration: none; color: var(--secondary); font-weight: 600;">
+              {{ prog.cohorts.count }} Batches
+            </a>
+          </td>
+          <td>
+            <span class="badge {% if prog.is_active %}badge-success{% else %}badge-neutral{% endif %}">
+              {% if prog.is_active %}Active{% else %}Inactive{% endif %}
+            </span>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+            No programs registered.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

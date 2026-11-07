@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}User Administration - College ERP{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h1 class="card-title" style="font-size: 1.35rem;">Institutional User Administration</h1>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">
+        Manage user profiles, institutional roles, department assignments, and active affiliations.
+      </p>
+    </div>
+    <div>
+      <a href="{% url 'accounts:user_create' %}" class="btn btn-primary btn-sm">+ New User Account</a>
+    </div>
+  </div>
+
+  <!-- Search and Role / Dept Filters -->
+  <form method="get" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+    <input type="text" name="q" value="{{ search_q }}" placeholder="Search by name, username, email, USN/EMP ID..." class="form-control" style="flex: 1; min-width: 200px;">
+
+    <select name="role" class="form-control" style="width: auto; min-width: 170px;">
+      <option value="">All Institutional Roles</option>
+      {% for r_val, r_label in roles %}
+      <option value="{{ r_val }}" {% if selected_role == r_val %}selected{% endif %}>{{ r_label }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="dept" class="form-control" style="width: auto; min-width: 170px;">
+      <option value="">All Departments</option>
+      {% for d in departments %}
+      <option value="{{ d.pk }}" {% if selected_dept == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.code }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    {% if search_q or selected_role or selected_dept %}
+    <a href="{% url 'accounts:user_list' %}" class="btn btn-outline btn-sm">Clear</a>
+    {% endif %}
+  </form>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Full Name</th>
+          <th>Institutional Role</th>
+          <th>Department</th>
+          <th>ID / USN</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users_list %}
+        <tr>
+          <td>
+            <strong>{{ u.username }}</strong>
+            {% if u.is_superuser %}<span class="badge badge-danger" style="font-size: 0.65rem;">Superuser</span>{% endif %}
+          </td>
+          <td>{{ u.get_full_name|default:"-" }}</td>
+          <td>
+            <span class="badge badge-info">{{ u.profile.get_role_display }}</span>
+          </td>
+          <td>
+            {% if u.profile.department %}
+            <a href="{% url 'institution:department_detail' u.profile.department.pk %}" style="text-decoration: none; color: var(--primary); font-weight: 500;">
+              {{ u.profile.department.code }}
+            </a>
+            {% else %}
+            <span style="color: var(--text-muted);">{{ u.profile.department_name|default:"General" }}</span>
+            {% endif %}
+          </td>
+          <td style="font-family: monospace; font-size: 0.8125rem;">
+            {{ u.profile.employee_or_usn|default:"-" }}
+          </td>
+          <td>
+            {% if u.is_active and u.profile.is_active_in_college %}
+            <span class="badge badge-success">Active</span>
+            {% else %}
+            <span class="badge badge-neutral">Inactive</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'accounts:user_update' u.pk %}" class="btn btn-outline btn-sm">Edit</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+            No user accounts found matching query.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+    <span style="font-size: 0.8125rem; color: var(--text-muted);">
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ paginator.count }} total users)
+    </span>
+    <div style="display: flex; gap: 0.5rem;">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}&q={{ search_q }}&role={{ selected_role }}&dept={{ selected_dept }}" class="btn btn-outline btn-sm">&larr; Previous</a>
+      {% endif %}
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}&q={{ search_q }}&role={{ selected_role }}&dept={{ selected_dept }}" class="btn btn-outline btn-sm">Next &rarr;</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

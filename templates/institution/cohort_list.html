@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Cohorts (Batches) - College ERP{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h1 class="card-title" style="font-size: 1.35rem;">Student Cohorts &amp; Admission Batches</h1>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">
+        Every cohort is permanently tied to its admission regulation scheme. Historical schemes are never overwritten.
+      </p>
+    </div>
+    {% if can_manage_cohorts %}
+    <div>
+      <a href="{% url 'institution:cohort_create' %}" class="btn btn-primary btn-sm">+ Register New Cohort</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Filters -->
+  <form method="get" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+    <select name="academic_year" class="form-control" style="width: auto; min-width: 180px;">
+      <option value="">All Admission Years</option>
+      {% for ay in academic_years %}
+      <option value="{{ ay.pk }}" {% if selected_ay == ay.pk|stringformat:"s" %}selected{% endif %}>{{ ay.name }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="scheme" class="form-control" style="width: auto; min-width: 200px;">
+      <option value="">All Regulation Schemes</option>
+      {% for sch in schemes %}
+      <option value="{{ sch.pk }}" {% if selected_scheme == sch.pk|stringformat:"s" %}selected{% endif %}>{{ sch.name }} ({{ sch.po_count }} POs)</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    {% if selected_ay or selected_scheme %}
+    <a href="{% url 'institution:cohort_list' %}" class="btn btn-outline btn-sm">Clear</a>
+    {% endif %}
+  </form>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Cohort / Batch Name</th>
+          <th>Program</th>
+          <th>Admission Year</th>
+          <th>Regulation Scheme</th>
+          <th>Outcome Framework</th>
+          <th>Expected Graduation</th>
+          <th>Class Sections</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in cohorts %}
+        <tr>
+          <td>
+            <a href="{% url 'institution:cohort_detail' c.pk %}" style="font-weight: 600; text-decoration: none; color: var(--primary);">
+              {{ c.name }}
+            </a>
+          </td>
+          <td>{{ c.program.code }}</td>
+          <td>{{ c.admission_academic_year.name }}</td>
+          <td>
+            <a href="{% url 'institution:scheme_detail' c.regulation_scheme.pk %}" style="text-decoration: none; color: var(--text-main); font-weight: 500;">
+              {{ c.regulation_scheme.name }}
+            </a>
+          </td>
+          <td>
+            {% if c.po_count == 11 %}
+            <span class="badge badge-info" style="font-weight: 700;">11 POs (2025+)</span>
+            {% else %}
+            <span class="badge badge-neutral" style="font-weight: 700;">12 POs (&lt;2025)</span>
+            {% endif %}
+          </td>
+          <td>{{ c.expected_graduation_year }}</td>
+          <td>
+            <span class="badge badge-neutral">{{ c.sections.count }} Sections</span>
+          </td>
+          <td>
+            <span class="badge {% if c.is_active %}badge-success{% else %}badge-neutral{% endif %}">
+              {% if c.is_active %}Active{% else %}Graduated{% endif %}
+            </span>
+          </td>
+          <td>
+            <a href="{% url 'institution:cohort_detail' c.pk %}" class="btn btn-outline btn-sm">Inspect</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+            No cohorts found matching the selected criteria.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,15 +1,19 @@
 """
-Views for authentication, role-based landing dashboard, and audit trail inspection.
+Views for authentication, role-based landing dashboard, audit trail inspection,
+and institutional user administration.
 """
 
 from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import TemplateView, ListView
+from django.views.generic import TemplateView, ListView, CreateView, UpdateView
 from django.urls import reverse_lazy
 from django.contrib import messages
 from django.db.models import Q
+from django.contrib.auth.models import User
 from .models import Role, AuditEvent, UserProfile
 from .permissions import RoleRequiredMixin
+from .forms import UserCreateForm, UserUpdateForm
+from apps.institution.models import Department, AcademicRegulationScheme, Cohort, Program
 
 
 class UserLoginView(LoginView):
@@ -47,10 +51,16 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context['role'] = profile.role
         context['role_display'] = profile.get_role_display()
 
+        # Institutional Counts
+        context['dept_count'] = Department.objects.filter(is_active=True).count()
+        context['prog_count'] = Program.objects.filter(is_active=True).count()
+        context['scheme_count'] = AcademicRegulationScheme.objects.count()
+        context['cohort_count'] = Cohort.objects.filter(is_active=True).count()
+        context['total_users'] = UserProfile.objects.count()
+
         # Audit and system summary for administrators and auditors
         if profile.role in [Role.SUPER_ADMIN, Role.AUDITOR] or user.is_superuser:
             context['recent_audits'] = AuditEvent.objects.all()[:8]
-            context['total_users'] = UserProfile.objects.count()
             context['total_audits'] = AuditEvent.objects.count()
         else:
             context['recent_audits'] = AuditEvent.objects.filter(user=user)[:5]
@@ -60,6 +70,9 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             {'name': 'VTU Pre-2025 Schemes', 'po_count': 12, 'status': 'Coexisting Active'},
             {'name': 'VTU 2025 Scheme Onwards', 'po_count': 11, 'status': 'Coexisting Active'},
         ]
+
+        # Recent schemes
+        context['recent_schemes'] = AcademicRegulationScheme.objects.all()[:4]
         return context
 
 
@@ -113,4 +126,117 @@ class ProfileView(LoginRequiredMixin, TemplateView):
         profile, _ = UserProfile.objects.get_or_create(user=self.request.user)
         context['profile'] = profile
         context['user_audits'] = AuditEvent.objects.filter(user=self.request.user)[:10]
+        return context
+
+
+# =========================================================================
+# User Administration Views (Super Administrator & Principal only)
+# =========================================================================
+
+class UserListView(RoleRequiredMixin, ListView):
+    """
+    Institutional user roster, filterable by role, department, and USN/EMP ID.
+    """
+    model = User
+    template_name = 'accounts/user_list.html'
+    context_object_name = 'users_list'
+    paginate_by = 20
+    allowed_roles = (Role.SUPER_ADMIN, Role.PRINCIPAL)
+
+    def get_queryset(self):
+        qs = User.objects.select_related('profile', 'profile__department').order_by('username')
+        role_filter = self.request.GET.get('role', '').strip()
+        dept_filter = self.request.GET.get('dept', '').strip()
+        search_q = self.request.GET.get('q', '').strip()
+
+        if role_filter:
+            qs = qs.filter(profile__role=role_filter)
+        if dept_filter:
+            qs = qs.filter(profile__department_id=dept_filter)
+        if search_q:
+            qs = qs.filter(
+                Q(username__icontains=search_q) |
+                Q(first_name__icontains=search_q) |
+                Q(last_name__icontains=search_q) |
+                Q(email__icontains=search_q) |
+                Q(profile__employee_or_usn__icontains=search_q)
+            )
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['roles'] = Role.choices
+        context['departments'] = Department.objects.filter(is_active=True)
+        context['selected_role'] = self.request.GET.get('role', '')
+        context['selected_dept'] = self.request.GET.get('dept', '')
+        context['search_q'] = self.request.GET.get('q', '')
+        return context
+
+
+class UserCreateView(RoleRequiredMixin, CreateView):
+    """
+    Administrative account creation with institutional role and department assignment.
+    """
+    model = User
+    form_class = UserCreateForm
+    template_name = 'accounts/user_form.html'
+    success_url = reverse_lazy('accounts:user_list')
+    allowed_roles = (Role.SUPER_ADMIN, Role.PRINCIPAL)
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        user = self.object
+        AuditEvent.log(
+            action='USER_CREATED',
+            user=self.request.user,
+            request=self.request,
+            resource_type='auth.User',
+            resource_id=str(user.pk),
+            details=f"Created user '{user.username}' with role '{user.profile.get_role_display()}' in department '{user.profile.department_name}'."
+        )
+        messages.success(self.request, f"User account '{user.username}' created successfully.")
+        return response
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['is_create'] = True
+        return context
+
+
+class UserUpdateView(RoleRequiredMixin, UpdateView):
+    """
+    Administrative edit view for user roles, department affiliations, and active status.
+    """
+    model = User
+    form_class = UserUpdateForm
+    template_name = 'accounts/user_form.html'
+    success_url = reverse_lazy('accounts:user_list')
+    allowed_roles = (Role.SUPER_ADMIN, Role.PRINCIPAL)
+
+    def form_valid(self, form):
+        old_role = self.object.profile.role
+        response = super().form_valid(form)
+        new_role = self.object.profile.role
+
+        details = f"Updated user '{self.object.username}'."
+        action = 'USER_UPDATED'
+        if old_role != new_role:
+            action = 'ROLE_CHANGED'
+            details += f" Role changed from '{old_role}' to '{new_role}'."
+
+        AuditEvent.log(
+            action=action,
+            user=self.request.user,
+            request=self.request,
+            resource_type='auth.User',
+            resource_id=str(self.object.pk),
+            details=details
+        )
+        messages.success(self.request, f"User account '{self.object.username}' updated successfully.")
+        return response
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['is_create'] = False
+        context['target_user'] = self.object
         return context

@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}VTU Regulation Schemes (11-PO & 12-PO) - College ERP{% endblock %}
+
+{% block content %}
+<!-- Policy Notice Card -->
+<div class="card" style="border-left: 4px solid var(--secondary); background: #f8fafc;">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--primary); margin-bottom: 0.25rem;">
+        VTU Regulation Schemes & Outcome Framework Governance
+      </h2>
+      <p style="font-size: 0.8125rem; color: var(--text-muted); max-width: 850px;">
+        Per VTU official circulars and NBA accreditation guidelines:
+        <strong>Pre-2025 schemes maintain the standard 12-PO framework</strong> (including PO12), while
+        <strong>2025 schemes onwards strictly maintain the 11-PO framework</strong>.
+        Both frameworks coexist in the same database without data contamination, outcome truncation, or synthetic placeholder metrics.
+      </p>
+    </div>
+    {% if can_manage_schemes %}
+    <div>
+      <a href="{% url 'institution:scheme_create' %}" class="btn btn-primary btn-sm">+ Register New Scheme</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div style="display: flex; gap: 1.5rem; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">
+    <div style="font-size: 0.8125rem;">
+      <span class="badge badge-neutral" style="font-size: 0.8125rem;">{{ framework_12_count }} Schemes</span>
+      <span style="color: #4b5563; font-weight: 500; margin-left: 0.35rem;">Pre-2025 (12-PO Framework)</span>
+    </div>
+    <div style="font-size: 0.8125rem;">
+      <span class="badge badge-info" style="font-size: 0.8125rem;">{{ framework_11_count }} Schemes</span>
+      <span style="color: #1e3a8a; font-weight: 500; margin-left: 0.35rem;">2025 Onwards (11-PO Framework)</span>
+    </div>
+  </div>
+</div>
+
+<!-- Schemes Table -->
+<div class="card">
+  <div class="card-header">
+    <h1 class="card-title" style="font-size: 1.25rem;">Registered VTU Schemes & Regulations</h1>
+    <span style="font-size: 0.8125rem; color: var(--text-muted);">Verified against official notifications</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Scheme Name</th>
+          <th>Effective Year</th>
+          <th>Outcome Framework</th>
+          <th>Total Credits</th>
+          <th>Official Source Document</th>
+          <th>Verification Status</th>
+          <th>Linked Cohorts</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sch in schemes %}
+        <tr>
+          <td>
+            <a href="{% url 'institution:scheme_detail' sch.pk %}" style="font-weight: 600; text-decoration: none; color: var(--primary);">
+              {{ sch.name }}
+            </a>
+          </td>
+          <td>{{ sch.scheme_year }}</td>
+          <td>
+            {% if sch.outcome_framework == '11_PO' %}
+            <span class="badge badge-info" style="font-weight: 700;">11 POs (2025+)</span>
+            {% else %}
+            <span class="badge badge-neutral" style="font-weight: 700;">12 POs (&lt;2025)</span>
+            {% endif %}
+          </td>
+          <td style="font-size: 0.8125rem;">{{ sch.total_credits_required }} Credits</td>
+          <td style="font-size: 0.8125rem; max-width: 280px;">
+            <div style="font-weight: 500;">{{ sch.source_document_title|truncatechars:45 }}</div>
+            {% if sch.source_document_ref_no %}
+            <div style="font-family: monospace; font-size: 0.7rem; color: var(--text-muted);">
+              Ref: {{ sch.source_document_ref_no }}
+            </div>
+            {% endif %}
+          </td>
+          <td>
+            {% if sch.verification_status == 'VERIFIED' %}
+            <span class="badge badge-success">&#x2714; Verified Official</span>
+            {% elif sch.verification_status == 'SUPERSEDED' %}
+            <span class="badge badge-neutral">Superseded</span>
+            {% else %}
+            <span class="badge badge-warning">Draft / Pending</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge badge-neutral">{{ sch.cohorts.count }} Batches</span>
+          </td>
+          <td>
+            <div style="display: flex; gap: 0.35rem;">
+              <a href="{% url 'institution:scheme_detail' sch.pk %}" class="btn btn-outline btn-sm">Inspect</a>
+              {% if can_manage_schemes %}
+              <a href="{% url 'institution:scheme_update' sch.pk %}" class="btn btn-outline btn-sm">Edit</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+            No regulation schemes registered.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

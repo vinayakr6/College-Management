@@ -21,6 +21,33 @@
   </div>
 </div>
 
+<!-- Institutional Quick Metrics Strip -->
+<div class="grid grid-cols-4" style="margin-bottom: 1.5rem;">
+  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Departments</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: var(--primary);">{{ dept_count }}</div>
+    <a href="{% url 'institution:department_list' %}" style="font-size: 0.75rem; color: var(--primary); text-decoration: none;">View Departments &rarr;</a>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Degree Programs</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: var(--secondary);">{{ prog_count }}</div>
+    <a href="{% url 'institution:program_list' %}" style="font-size: 0.75rem; color: var(--secondary); text-decoration: none;">View Programs &rarr;</a>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">VTU Schemes</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #b45309;">{{ scheme_count }}</div>
+    <a href="{% url 'institution:scheme_list' %}" style="font-size: 0.75rem; color: #b45309; text-decoration: none;">11-PO / 12-PO Schemes &rarr;</a>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Active Cohorts</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: var(--info);">{{ cohort_count }}</div>
+    <a href="{% url 'institution:cohort_list' %}" style="font-size: 0.75rem; color: var(--info); text-decoration: none;">View Batches &rarr;</a>
+  </div>
+</div>
+
 <!-- OBE & Scheme Versioning Coexistence Card -->
 <div class="card" style="border-left: 4px solid var(--secondary);">
   <div class="card-header">
@@ -74,19 +101,19 @@
       </div>
     </div>
 
-    <!-- Phase 2: Next -->
-    <div class="module-item">
+    <!-- Phase 2: Completed -->
+    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
       <div>
-        <div class="module-phase">Phase 2</div>
+        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 2 (Active)</div>
         <div class="module-title">Institution & Schemes</div>
         <div class="module-desc">Departments, programs, academic years, cohorts, semesters, and versioned regulations.</div>
       </div>
       <div style="margin-top: 0.5rem;">
-        <span class="badge badge-neutral">Scheduled Next</span>
+        <span class="badge badge-success">Completed & Tested</span>
       </div>
     </div>
 
-    <!-- Phase 3 -->
+    <!-- Phase 3: Scheduled Next -->
     <div class="module-item">
       <div>
         <div class="module-phase">Phase 3</div>
@@ -94,7 +121,7 @@
         <div class="module-desc">Student records with scheme preservation, faculty profiles, and course catalog.</div>
       </div>
       <div style="margin-top: 0.5rem;">
-        <span class="badge badge-neutral">Upcoming</span>
+        <span class="badge badge-neutral">Scheduled Next</span>
       </div>
     </div>
 

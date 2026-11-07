@@ -44,6 +44,14 @@ class UserProfile(models.Model):
         blank=True,
         help_text=_('Associated academic department or administrative unit.')
     )
+    department = models.ForeignKey(
+        'institution.Department',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='members',
+        help_text=_('Linked institutional department.')
+    )
     phone = models.CharField(
         max_length=20,
         blank=True

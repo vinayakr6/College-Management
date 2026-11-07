@@ -25,9 +25,21 @@
         <a href="{% url 'accounts:dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
           Dashboard
         </a>
-        <a href="{% url 'accounts:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
-          My Profile
+        <a href="{% url 'institution:department_list' %}" class="nav-link {% if 'department' in request.path %}active{% endif %}">
+          Departments
         </a>
+        <a href="{% url 'institution:scheme_list' %}" class="nav-link {% if 'scheme' in request.path %}active{% endif %}">
+          VTU Schemes
+        </a>
+        <a href="{% url 'institution:cohort_list' %}" class="nav-link {% if 'cohort' in request.path %}active{% endif %}">
+          Cohorts
+        </a>
+
+        {% if user.is_superuser or user.profile.role == 'SUPER_ADMIN' or user.profile.role == 'PRINCIPAL' %}
+        <a href="{% url 'accounts:user_list' %}" class="nav-link {% if 'users' in request.path %}active{% endif %}">
+          Users
+        </a>
+        {% endif %}
 
         {% if user.is_superuser or user.profile.role == 'SUPER_ADMIN' or user.profile.role == 'AUDITOR' %}
         <a href="{% url 'accounts:audit_log' %}" class="nav-link {% if request.resolver_match.url_name == 'audit_log' %}active{% endif %}">
@@ -35,9 +47,13 @@
         </a>
         {% endif %}
 
+        <a href="{% url 'accounts:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+          Profile
+        </a>
+
         {% if user.is_staff or user.is_superuser %}
         <a href="{% url 'admin:index' %}" class="nav-link" target="_blank">
-          Django Admin
+          Admin
         </a>
         {% endif %}
       </nav>

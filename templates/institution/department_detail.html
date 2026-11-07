@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Department: {{ department.name }} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+        <span class="badge badge-info">{{ department.code }}</span>
+        <h1 class="card-title" style="font-size: 1.35rem; margin-bottom: 0;">{{ department.name }}</h1>
+      </div>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">
+        Type: {{ department.get_department_type_display }} &bull; Affiliated Institution: {{ department.institution.name }}
+      </p>
+    </div>
+    <a href="{% url 'institution:department_list' %}" class="btn btn-outline btn-sm">&larr; Back to Departments</a>
+  </div>
+
+  <div class="grid grid-cols-2" style="margin-top: 1rem;">
+    <!-- Programs Card -->
+    <div style="border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem;">
+      <h2 style="font-size: 1rem; font-weight: 600; color: var(--primary); margin-bottom: 1rem;">
+        Degree Programs Offered ({{ programs.count }})
+      </h2>
+      <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.75rem;">
+        {% for prog in programs %}
+        <li style="padding: 0.75rem; background-color: var(--bg-page); border-radius: var(--radius-sm); border: 1px solid var(--border);">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong>{{ prog.name }}</strong>
+            <span class="badge badge-neutral">{{ prog.code }}</span>
+          </div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">
+            Duration: {{ prog.duration_years }} Years ({{ prog.total_semesters }} Semesters) &bull; Cohorts: {{ prog.cohorts.count }}
+          </div>
+        </li>
+        {% empty %}
+        <li style="color: var(--text-muted); font-size: 0.875rem;">No programs registered for this department.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Assigned Staff Card -->
+    <div style="border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem;">
+      <h2 style="font-size: 1rem; font-weight: 600; color: var(--primary); margin-bottom: 1rem;">
+        Assigned Faculty & Staff ({{ faculty_members.count }})
+      </h2>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Employee ID</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for mem in faculty_members %}
+            <tr>
+              <td>
+                <strong>{{ mem.user.get_full_name|default:mem.user.username }}</strong>
+              </td>
+              <td><span class="badge badge-info">{{ mem.get_role_display }}</span></td>
+              <td style="font-family: monospace; font-size: 0.8125rem;">{{ mem.employee_or_usn|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="3" style="color: var(--text-muted); font-size: 0.8125rem; text-align: center;">
+                No faculty or staff currently linked to this department.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

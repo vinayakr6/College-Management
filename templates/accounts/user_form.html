@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_create %}Create New User{% else %}Edit User: {{ target_user.username }}{% endif %} - College ERP{% endblock %}
+
+{% block content %}
+<div style="max-width: 680px; margin: 0 auto;">
+  <div class="card">
+    <div class="card-header">
+      <h1 class="card-title" style="font-size: 1.35rem;">
+        {% if is_create %}Create Institutional User{% else %}Edit User: {{ target_user.username }}{% endif %}
+      </h1>
+      <a href="{% url 'accounts:user_list' %}" class="btn btn-outline btn-sm">&larr; Back to Users</a>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      {% if form.errors %}
+      <div class="alert alert-danger">
+        <strong>Please correct the errors below:</strong>
+        {{ form.errors }}
+      </div>
+      {% endif %}
+
+      <div class="grid grid-cols-2">
+        {% if is_create %}
+        <div class="form-group">
+          <label class="form-label" for="id_username">Username *</label>
+          {{ form.username }}
+          <div class="form-help">Unique institutional identifier or USN</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_password">Initial Password *</label>
+          {{ form.password }}
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+          <label class="form-label" for="id_first_name">First Name</label>
+          {{ form.first_name }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_last_name">Last Name</label>
+          {{ form.last_name }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_email">Email Address</label>
+          {{ form.email }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_role">Institutional Role *</label>
+          {{ form.role }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_department">Department</label>
+          {{ form.department }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_employee_or_usn">Employee ID / Student USN</label>
+          {{ form.employee_or_usn }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_phone">Contact Phone</label>
+          {{ form.phone }}
+        </div>
+
+        {% if not is_create %}
+        <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem;">
+          {{ form.is_active_in_college }}
+          <label class="form-label" for="id_is_active_in_college" style="margin-bottom: 0;">Active College Member</label>
+        </div>
+        {% endif %}
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+        <a href="{% url 'accounts:user_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+          {% if is_create %}Create User Account{% else %}Save Changes{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

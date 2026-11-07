@@ -140,3 +140,59 @@ class AccountsSecurityAndAuthTests(TestCase):
 
         group_names = [g.name for g in user.groups.all()]
         self.assertIn(Role.HOD.label, group_names)
+
+    def test_user_administration_access_control(self):
+        """Super Admin can access user roster; Student is denied (HTTP 403)."""
+        # Admin access
+        self.client.login(username='admin_test', password=self.password)
+        response = self.client.get(reverse('accounts:user_list'))
+        self.assertEqual(response.status_code, 200)
+
+        # Student blocked
+        self.client.login(username='student_test', password=self.password)
+        response = self.client.get(reverse('accounts:user_list'))
+        self.assertEqual(response.status_code, 403)
+
+    def test_admin_create_user_and_audit_event(self):
+        """Admin creating a user creates profile and logs USER_CREATED."""
+        self.client.login(username='admin_test', password=self.password)
+        response = self.client.post(reverse('accounts:user_create'), {
+            'username': 'new_faculty_emp',
+            'password': 'NewUserPass#2026',
+            'first_name': 'Dr. Rajesh',
+            'last_name': 'Varma',
+            'email': 'rajesh@college.edu',
+            'role': Role.FACULTY,
+            'employee_or_usn': 'EMP-CSE-99'
+        }, follow=True)
+        self.assertEqual(response.status_code, 200)
+
+        new_user = User.objects.filter(username='new_faculty_emp').first()
+        self.assertIsNotNone(new_user)
+        self.assertEqual(new_user.profile.role, Role.FACULTY)
+        self.assertEqual(new_user.profile.employee_or_usn, 'EMP-CSE-99')
+
+        audit = AuditEvent.objects.filter(action='USER_CREATED', resource_id=str(new_user.pk)).first()
+        self.assertIsNotNone(audit)
+        self.assertIn("new_faculty_emp", audit.details)
+
+    def test_admin_update_user_role_and_audit_event(self):
+        """Updating user role logs ROLE_CHANGED audit event."""
+        self.client.login(username='admin_test', password=self.password)
+        target = self.faculty_user
+        response = self.client.post(reverse('accounts:user_update', kwargs={'pk': target.pk}), {
+            'email': target.email,
+            'first_name': target.first_name,
+            'last_name': target.last_name,
+            'role': Role.HOD,
+            'employee_or_usn': 'EMP-CSE-HOD',
+            'is_active_in_college': True
+        }, follow=True)
+        self.assertEqual(response.status_code, 200)
+
+        target.profile.refresh_from_db()
+        self.assertEqual(target.profile.role, Role.HOD)
+
+        audit = AuditEvent.objects.filter(action='ROLE_CHANGED', resource_id=str(target.pk)).first()
+        self.assertIsNotNone(audit)
+        self.assertIn("Role changed from 'FACULTY' to 'HOD'", audit.details)

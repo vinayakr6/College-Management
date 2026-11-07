@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Configure Regulation Scheme - College ERP{% endblock %}
+
+{% block content %}
+<div style="max-width: 760px; margin: 0 auto;">
+  <div class="card">
+    <div class="card-header">
+      <h1 class="card-title" style="font-size: 1.35rem;">Configure VTU Regulation Scheme</h1>
+      <a href="{% url 'institution:scheme_list' %}" class="btn btn-outline btn-sm">&larr; Back to Schemes</a>
+    </div>
+
+    <!-- Official Policy Warning Banner -->
+    <div class="alert alert-warning" style="margin-bottom: 1.25rem;">
+      <strong>Official Policy Rule:</strong> NBA and VTU regulations must come strictly from verified official documents. Do not invent outcome frameworks, credit requirements, or grading rules.
+      <strong>2025 scheme onwards must be configured with 11 POs; pre-2025 must be 12 POs.</strong>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      {% if form.errors %}
+      <div class="alert alert-danger">
+        <strong>Please correct the validation errors below:</strong>
+        {{ form.errors }}
+      </div>
+      {% endif %}
+
+      <div class="grid grid-cols-2">
+        <div class="form-group">
+          <label class="form-label" for="id_name">Scheme Name *</label>
+          {{ form.name }}
+          <div class="form-help">e.g. VTU 2022 Scheme or VTU 2025 Scheme</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_scheme_year">Scheme Year *</label>
+          {{ form.scheme_year }}
+          <div class="form-help">Base year of admission (e.g. 2022 or 2025)</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_outcome_framework">Outcome Framework Type *</label>
+          {{ form.outcome_framework }}
+          <div class="form-help">Strict rule: 12 POs for &lt;2025, 11 POs for 2025+</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_total_credits_required">Total Degree Credits *</label>
+          {{ form.total_credits_required }}
+          <div class="form-help">Standard 160 for CBCS, 175 for 2018</div>
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label class="form-label" for="id_grading_system_summary">Grading System & Progression Policy Summary</label>
+          {{ form.grading_system_summary }}
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label class="form-label" for="id_source_document_title">Official Source Document Title *</label>
+          {{ form.source_document_title }}
+          <div class="form-help">Title of official circular or syllabus booklet</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_source_document_ref_no">Circular / Notification Ref No</label>
+          {{ form.source_document_ref_no }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_issuing_authority">Issuing Authority</label>
+          {{ form.issuing_authority }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_verification_status">Verification Status</label>
+          {{ form.verification_status }}
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem;">
+          {{ form.is_active_for_admissions }}
+          <label class="form-label" for="id_is_active_for_admissions" style="margin-bottom: 0;">Active for New Admissions</label>
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label class="form-label" for="id_verification_remarks">Verification Remarks</label>
+          {{ form.verification_remarks }}
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+        <a href="{% url 'institution:scheme_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Regulation Scheme</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

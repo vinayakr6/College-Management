@@ -1,5 +1,5 @@
 """
-URL mappings for authentication, profile, and audit trails.
+URL mappings for authentication, profile, audit trails, and user administration.
 """
 
 from django.urls import path
@@ -13,4 +13,9 @@ urlpatterns = [
     path('logout/', views.UserLogoutView.as_view(), name='logout'),
     path('profile/', views.ProfileView.as_view(), name='profile'),
     path('audit-log/', views.AuditLogListView.as_view(), name='audit_log'),
+
+    # User Administration
+    path('users/', views.UserListView.as_view(), name='user_list'),
+    path('users/new/', views.UserCreateView.as_view(), name='user_create'),
+    path('users/<int:pk>/edit/', views.UserUpdateView.as_view(), name='user_update'),
 ]
