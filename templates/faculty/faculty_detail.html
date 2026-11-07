@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Faculty: {{ faculty_member.full_name }} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+        <h1 class="card-title" style="font-size: 1.35rem; margin-bottom: 0;">{{ faculty_member.full_name }}</h1>
+        <span class="badge badge-info">{{ faculty_member.get_designation_display }}</span>
+        {% if faculty_member.is_hod %}
+        <span class="badge badge-warning">Head of Department</span>
+        {% endif %}
+      </div>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">
+        Employee ID: <strong>{{ faculty_member.employee_id }}</strong> &bull; Department: {{ faculty_member.department.name }}
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'faculty:faculty_list' %}" class="btn btn-outline btn-sm">&larr; Back to Faculty</a>
+      {% if can_manage_faculty %}
+      <a href="{% url 'faculty:faculty_update' faculty_member.pk %}" class="btn btn-primary btn-sm">Edit Profile</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2" style="margin-bottom: 1.5rem; background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem;">
+    <div>
+      <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Highest Qualification</label>
+      <p style="font-weight: 600;">{{ faculty_member.qualification }}</p>
+    </div>
+
+    <div>
+      <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Official Institutional Email</label>
+      <p style="font-family: monospace;">{{ faculty_member.email }}</p>
+    </div>
+
+    <div>
+      <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Date of Joining</label>
+      <p>{{ faculty_member.date_of_joining|date:"F d, Y" }}</p>
+    </div>
+
+    <div>
+      <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Area of Specialization</label>
+      <p>{{ faculty_member.specialization|default:"Computer Science General" }}</p>
+    </div>
+
+    <div>
+      <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Current Teaching Workload</label>
+      <p><span class="badge badge-info" style="font-size: 0.875rem;">{{ faculty_member.total_weekly_workload }} Hours / Week</span></p>
+    </div>
+
+    <div>
+      <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Affiliation Status</label>
+      <p>
+        <span class="badge {% if faculty_member.is_active %}badge-success{% else %}badge-neutral{% endif %}">
+          {% if faculty_member.is_active %}Active Faculty Member{% else %}Inactive / On Leave{% endif %}
+        </span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Teaching Assignments Card -->
+  <div style="border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h2 style="font-size: 1rem; font-weight: 600; color: var(--primary);">
+        Assigned Course Teaching Workload ({{ assignments.count }})
+      </h2>
+      {% if can_manage_faculty %}
+      <a href="{% url 'faculty:assignment_create' %}" class="btn btn-outline btn-sm">+ Assign Another Course</a>
+      {% endif %}
+    </div>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Course Code & Title</th>
+            <th>Governing Scheme</th>
+            <th>Academic Year</th>
+            <th>Semester / Section</th>
+            <th>Teaching Role</th>
+            <th>Weekly Hours</th>
+            <th>HOD Approval</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in assignments %}
+          <tr>
+            <td>
+              <strong style="color: var(--primary);">{{ a.course_offering.course.code }}</strong>:
+              {{ a.course_offering.course.title }}
+            </td>
+            <td>
+              <span class="badge {% if a.course_offering.course.po_count == 11 %}badge-info{% else %}badge-neutral{% endif %}">
+                {{ a.course_offering.course.scheme.name }} ({{ a.course_offering.course.po_count }} POs)
+              </span>
+            </td>
+            <td>{{ a.course_offering.academic_year.name }}</td>
+            <td>
+              Sem {{ a.course_offering.semester.number }}
+              {% if a.course_offering.section %}(Sec {{ a.course_offering.section.name }}){% endif %}
+            </td>
+            <td><span class="badge badge-info">{{ a.get_role_display }}</span></td>
+            <td><strong>{{ a.weekly_hours }} hrs/wk</strong></td>
+            <td>
+              <span class="badge {% if a.is_approved_by_hod %}badge-success{% else %}badge-warning{% endif %}">
+                {% if a.is_approved_by_hod %}Approved{% else %}Pending{% endif %}
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 1.5rem; font-size: 0.8125rem;">
+              No course assignments currently scheduled for this faculty member.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

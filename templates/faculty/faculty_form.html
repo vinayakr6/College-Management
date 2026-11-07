@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.pk %}Edit Faculty Profile{% else %}New Faculty Member{% endif %} - College ERP{% endblock %}
+
+{% block content %}
+<div style="max-width: 760px; margin: 0 auto;">
+  <div class="card">
+    <div class="card-header">
+      <h1 class="card-title" style="font-size: 1.35rem;">
+        {% if form.instance.pk %}Edit Faculty Profile: {{ form.instance.full_name }}{% else %}Register Faculty Profile{% endif %}
+      </h1>
+      <a href="{% url 'faculty:faculty_list' %}" class="btn btn-outline btn-sm">&larr; Back to Faculty</a>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      {% if form.errors %}
+      <div class="alert alert-danger">
+        <strong>Please correct the errors below:</strong>
+        {{ form.errors }}
+      </div>
+      {% endif %}
+
+      <div class="grid grid-cols-2">
+        <div class="form-group">
+          <label class="form-label" for="id_employee_id">Employee ID *</label>
+          {{ form.employee_id }}
+          <div class="form-help">e.g. EMP-CSE-015</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_username">System Username *</label>
+          {{ form.username }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_first_name">First Name *</label>
+          {{ form.first_name }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_last_name">Last Name *</label>
+          {{ form.last_name }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_email">Official Email *</label>
+          {{ form.email }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_department">Academic Department *</label>
+          {{ form.department }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_designation">Designation *</label>
+          {{ form.designation }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_qualification">Highest Qualification *</label>
+          {{ form.qualification }}
+          <div class="form-help">e.g. Ph.D. in Computer Science</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_date_of_joining">Date of Joining *</label>
+          {{ form.date_of_joining }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_specialization">Research / Subject Specialization</label>
+          {{ form.specialization }}
+        </div>
+
+        {% if not form.instance.pk %}
+        <div class="form-group">
+          <label class="form-label" for="id_initial_password">Account Password</label>
+          {{ form.initial_password }}
+        </div>
+        {% endif %}
+
+        <div class="form-group" style="display: flex; gap: 1.5rem; align-items: center; margin-top: 1.5rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            {{ form.is_hod }}
+            <label class="form-label" for="id_is_hod" style="margin-bottom: 0;">Head of Department</label>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            {{ form.is_active }}
+            <label class="form-label" for="id_is_active" style="margin-bottom: 0;">Active Staff</label>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+        <a href="{% url 'faculty:faculty_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Faculty Profile</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

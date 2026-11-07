@@ -34,6 +34,15 @@
         <a href="{% url 'institution:cohort_list' %}" class="nav-link {% if 'cohort' in request.path %}active{% endif %}">
           Cohorts
         </a>
+        <a href="{% url 'academics:course_list' %}" class="nav-link {% if 'academic' in request.path %}active{% endif %}">
+          Courses
+        </a>
+        <a href="{% url 'faculty:faculty_list' %}" class="nav-link {% if 'faculty' in request.path %}active{% endif %}">
+          Faculty
+        </a>
+        <a href="{% url 'students:student_list' %}" class="nav-link {% if 'student' in request.path %}active{% endif %}">
+          Students
+        </a>
 
         {% if user.is_superuser or user.profile.role == 'SUPER_ADMIN' or user.profile.role == 'PRINCIPAL' %}
         <a href="{% url 'accounts:user_list' %}" class="nav-link {% if 'users' in request.path %}active{% endif %}">

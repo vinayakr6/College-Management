@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Faculty Roster - College ERP{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h1 class="card-title" style="font-size: 1.35rem;">Academic Faculty &amp; Teaching Staff</h1>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">
+        Faculty directory, departmental workload, and course teaching allocations.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'faculty:faculty_export_csv' %}" class="btn btn-outline btn-sm">&#x21e9; Export CSV</a>
+      {% if can_manage_faculty %}
+      <a href="{% url 'faculty:assignment_create' %}" class="btn btn-secondary btn-sm">+ Assign Course</a>
+      <a href="{% url 'faculty:faculty_create' %}" class="btn btn-primary btn-sm">+ New Faculty Profile</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <form method="get" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+    <input type="text" name="q" value="{{ search_q }}" placeholder="Search by name, employee ID, specialization..." class="form-control" style="flex: 1; min-width: 180px;">
+
+    <select name="dept" class="form-control" style="width: auto; min-width: 160px;">
+      <option value="">All Departments</option>
+      {% for d in departments %}
+      <option value="{{ d.pk }}" {% if selected_dept == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.code }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="desig" class="form-control" style="width: auto; min-width: 160px;">
+      <option value="">All Designations</option>
+      {% for d_val, d_label in designations %}
+      <option value="{{ d_val }}" {% if selected_desig == d_val %}selected{% endif %}>{{ d_label }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    {% if search_q or selected_dept or selected_desig %}
+    <a href="{% url 'faculty:faculty_list' %}" class="btn btn-outline btn-sm">Clear</a>
+    {% endif %}
+  </form>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Employee ID</th>
+          <th>Faculty Name</th>
+          <th>Department</th>
+          <th>Designation</th>
+          <th>Qualification</th>
+          <th>Weekly Workload</th>
+          <th>Active Courses</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in faculty_list %}
+        <tr>
+          <td style="font-family: monospace; font-size: 0.8125rem;">
+            <strong>{{ f.employee_id }}</strong>
+          </td>
+          <td>
+            <a href="{% url 'faculty:faculty_detail' f.pk %}" style="text-decoration: none; font-weight: 600; color: var(--primary);">
+              {{ f.full_name }}
+            </a>
+            {% if f.is_hod %}
+            <span class="badge badge-warning" style="font-size: 0.65rem;">HOD</span>
+            {% endif %}
+          </td>
+          <td><span class="badge badge-neutral">{{ f.department.code }}</span></td>
+          <td style="font-size: 0.8125rem;">{{ f.get_designation_display }}</td>
+          <td style="font-size: 0.8125rem;">{{ f.qualification }}</td>
+          <td>
+            <span class="badge {% if f.total_weekly_workload > 16 %}badge-warning{% else %}badge-info{% endif %}">
+              {{ f.total_weekly_workload }} hrs/wk
+            </span>
+          </td>
+          <td style="font-size: 0.8125rem;">{{ f.assignments.count }} Courses</td>
+          <td>
+            <span class="badge {% if f.is_active %}badge-success{% else %}badge-neutral{% endif %}">
+              {% if f.is_active %}Active{% else %}Inactive{% endif %}
+            </span>
+          </td>
+          <td>
+            <div style="display: flex; gap: 0.35rem;">
+              <a href="{% url 'faculty:faculty_detail' f.pk %}" class="btn btn-outline btn-sm">Profile</a>
+              {% if can_manage_faculty %}
+              <a href="{% url 'faculty:faculty_update' f.pk %}" class="btn btn-outline btn-sm">Edit</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+            No faculty members found matching search criteria.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+    <span style="font-size: 0.8125rem; color: var(--text-muted);">
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ paginator.count }} faculty members)
+    </span>
+    <div style="display: flex; gap: 0.5rem;">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}&q={{ search_q }}&dept={{ selected_dept }}&desig={{ selected_desig }}" class="btn btn-outline btn-sm">&larr; Previous</a>
+      {% endif %}
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}&q={{ search_q }}&dept={{ selected_dept }}&desig={{ selected_desig }}" class="btn btn-outline btn-sm">Next &rarr;</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

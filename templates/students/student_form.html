@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.pk %}Edit Student: {{ form.instance.usn }}{% else %}Register Student{% endif %} - College ERP{% endblock %}
+
+{% block content %}
+<div style="max-width: 760px; margin: 0 auto;">
+  <div class="card">
+    <div class="card-header">
+      <h1 class="card-title" style="font-size: 1.35rem;">
+        {% if form.instance.pk %}Edit Student Record: {{ form.instance.usn }}{% else %}Register Student Profile{% endif %}
+      </h1>
+      <a href="{% url 'students:student_list' %}" class="btn btn-outline btn-sm">&larr; Back to Students</a>
+    </div>
+
+    <!-- Scheme Warning Banner -->
+    <div class="alert alert-info" style="margin-bottom: 1.25rem;">
+      <strong>Cohort Linkage Rule:</strong> Selecting the student's admission cohort permanently fixes their governing regulation scheme (11 POs for 2025+ cohorts, 12 POs for pre-2025 cohorts).
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      {% if form.errors %}
+      <div class="alert alert-danger">
+        <strong>Please correct the errors below:</strong>
+        {{ form.errors }}
+      </div>
+      {% endif %}
+
+      <div class="grid grid-cols-2">
+        <div class="form-group">
+          <label class="form-label" for="id_usn">University Seat Number (USN) *</label>
+          {{ form.usn }}
+          <div class="form-help">e.g. 1VA22CS045</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_username">System Username *</label>
+          {{ form.username }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_first_name">First Name *</label>
+          {{ form.first_name }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_last_name">Last Name *</label>
+          {{ form.last_name }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_email">Student Email *</label>
+          {{ form.email }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_program">Degree Program *</label>
+          {{ form.program }}
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label class="form-label" for="id_cohort">Admission Cohort (Batch) *</label>
+          {{ form.cohort }}
+          <div class="form-help">Determines applicable VTU scheme and outcome framework</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_current_section">Current Classroom Section</label>
+          {{ form.current_section }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_admission_quota">Admission Quota *</label>
+          {{ form.admission_quota }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_admission_date">Admission Date *</label>
+          {{ form.admission_date }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_enrollment_status">Enrollment Status *</label>
+          {{ form.enrollment_status }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_parent_name">Parent / Guardian Name</label>
+          {{ form.parent_name }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_parent_phone">Parent Phone</label>
+          {{ form.parent_phone }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_blood_group">Blood Group</label>
+          {{ form.blood_group }}
+        </div>
+
+        {% if not form.instance.pk %}
+        <div class="form-group">
+          <label class="form-label" for="id_initial_password">Account Password</label>
+          {{ form.initial_password }}
+        </div>
+        {% endif %}
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+        <a href="{% url 'students:student_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Student Record</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

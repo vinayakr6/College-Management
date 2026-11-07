@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Course Offering - College ERP{% endblock %}
+
+{% block content %}
+<div style="max-width: 680px; margin: 0 auto;">
+  <div class="card">
+    <div class="card-header">
+      <h1 class="card-title" style="font-size: 1.35rem;">Create Course Teaching Offering</h1>
+      <a href="{% url 'academics:offering_list' %}" class="btn btn-outline btn-sm">&larr; Back to Offerings</a>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      {% if form.errors %}
+      <div class="alert alert-danger">
+        <strong>Please correct the errors below:</strong>
+        {{ form.errors }}
+      </div>
+      {% endif %}
+
+      <div class="grid grid-cols-2">
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label class="form-label" for="id_course">Curriculum Course *</label>
+          {{ form.course }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_academic_year">Academic Session *</label>
+          {{ form.academic_year }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_semester">Semester *</label>
+          {{ form.semester }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_section">Class Section</label>
+          {{ form.section }}
+          <div class="form-help">Leave empty if common across all sections</div>
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem;">
+          {{ form.is_active }}
+          <label class="form-label" for="id_is_active" style="margin-bottom: 0;">Active Offering</label>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+        <a href="{% url 'academics:offering_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Create Offering</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

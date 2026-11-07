@@ -42,6 +42,9 @@ INSTALLED_APPS = [
     # Core ERP Apps
     'apps.accounts.apps.AccountsConfig',
     'apps.institution.apps.InstitutionConfig',
+    'apps.academics.apps.AcademicsConfig',
+    'apps.faculty.apps.FacultyConfig',
+    'apps.students.apps.StudentsConfig',
 ]
 
 MIDDLEWARE = [

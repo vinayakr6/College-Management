@@ -11,6 +11,9 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('apps.accounts.urls', namespace='accounts')),
     path('institution/', include('apps.institution.urls', namespace='institution')),
+    path('academics/', include('apps.academics.urls', namespace='academics')),
+    path('faculty/', include('apps.faculty.urls', namespace='faculty')),
+    path('students/', include('apps.students.urls', namespace='students')),
 ]
 
 if settings.DEBUG:

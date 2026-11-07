@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Roster - College ERP{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h1 class="card-title" style="font-size: 1.35rem;">Student Academic Records &amp; Enrollment</h1>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">
+        Every student is permanently bound to their admission cohort and governing VTU scheme (11 POs vs 12 POs).
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'students:student_export_csv' %}" class="btn btn-outline btn-sm">&#x21e9; Export CSV</a>
+      {% if can_manage_students %}
+      <a href="{% url 'students:student_import_csv' %}" class="btn btn-secondary btn-sm">&#x21e7; Import CSV</a>
+      <a href="{% url 'students:student_create' %}" class="btn btn-primary btn-sm">+ Add Student</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <form method="get" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+    <input type="text" name="q" value="{{ search_q }}" placeholder="Search by USN, name, or email..." class="form-control" style="flex: 1; min-width: 180px;">
+
+    <select name="program" class="form-control" style="width: auto; min-width: 160px;">
+      <option value="">All Programs</option>
+      {% for p in programs %}
+      <option value="{{ p.pk }}" {% if selected_prog == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.code }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="cohort" class="form-control" style="width: auto; min-width: 180px;">
+      <option value="">All Admission Batches</option>
+      {% for c in cohorts %}
+      <option value="{{ c.pk }}" {% if selected_cohort == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }} ({{ c.po_count }} POs)</option>
+      {% endfor %}
+    </select>
+
+    <select name="quota" class="form-control" style="width: auto; min-width: 150px;">
+      <option value="">All Quotas</option>
+      {% for q_val, q_label in quotas %}
+      <option value="{{ q_val }}" {% if selected_quota == q_val %}selected{% endif %}>{{ q_label }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="status" class="form-control" style="width: auto; min-width: 150px;">
+      <option value="">All Statuses</option>
+      {% for s_val, s_label in statuses %}
+      <option value="{{ s_val }}" {% if selected_status == s_val %}selected{% endif %}>{{ s_label }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    {% if search_q or selected_prog or selected_cohort or selected_quota or selected_status %}
+    <a href="{% url 'students:student_list' %}" class="btn btn-outline btn-sm">Clear</a>
+    {% endif %}
+  </form>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>USN</th>
+          <th>Student Name</th>
+          <th>Program</th>
+          <th>Admission Batch (Cohort)</th>
+          <th>Governing Scheme</th>
+          <th>Outcome Framework</th>
+          <th>Section</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td style="font-family: monospace; font-size: 0.8125rem;">
+            <strong>{{ s.usn }}</strong>
+          </td>
+          <td>
+            <a href="{% url 'students:student_detail' s.pk %}" style="text-decoration: none; font-weight: 600; color: var(--primary);">
+              {{ s.full_name }}
+            </a>
+          </td>
+          <td><span class="badge badge-neutral">{{ s.program.code }}</span></td>
+          <td>
+            <a href="{% url 'institution:cohort_detail' s.cohort.pk %}" style="text-decoration: none; color: inherit; font-size: 0.8125rem;">
+              {{ s.cohort.name }}
+            </a>
+          </td>
+          <td style="font-size: 0.8125rem;">{{ s.regulation_scheme.name }}</td>
+          <td>
+            {% if s.po_count == 11 %}
+            <span class="badge badge-info" style="font-weight: 700;">11 POs (2025+)</span>
+            {% else %}
+            <span class="badge badge-neutral" style="font-weight: 700;">12 POs (&lt;2025)</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if s.current_section %}
+            <span class="badge badge-neutral">Sec {{ s.current_section.name }}</span>
+            {% else %}
+            <span style="color: var(--text-muted);">-</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if s.enrollment_status == 'ACTIVE' %}
+            <span class="badge badge-success">Active</span>
+            {% elif s.enrollment_status == 'GRADUATED' %}
+            <span class="badge badge-info">Graduated</span>
+            {% else %}
+            <span class="badge badge-warning">{{ s.get_enrollment_status_display }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display: flex; gap: 0.35rem;">
+              <a href="{% url 'students:student_detail' s.pk %}" class="btn btn-outline btn-sm">Inspect</a>
+              {% if can_manage_students %}
+              <a href="{% url 'students:student_update' s.pk %}" class="btn btn-outline btn-sm">Edit</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+            No student records found matching search filters.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+    <span style="font-size: 0.8125rem; color: var(--text-muted);">
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ paginator.count }} students)
+    </span>
+    <div style="display: flex; gap: 0.5rem;">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}&q={{ search_q }}&program={{ selected_prog }}&cohort={{ selected_cohort }}&quota={{ selected_quota }}&status={{ selected_status }}" class="btn btn-outline btn-sm">&larr; Previous</a>
+      {% endif %}
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}&q={{ search_q }}&program={{ selected_prog }}&cohort={{ selected_cohort }}&quota={{ selected_quota }}&status={{ selected_status }}" class="btn btn-outline btn-sm">Next &rarr;</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

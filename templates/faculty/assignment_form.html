@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Assign Course Teaching Workload - College ERP{% endblock %}
+
+{% block content %}
+<div style="max-width: 680px; margin: 0 auto;">
+  <div class="card">
+    <div class="card-header">
+      <h1 class="card-title" style="font-size: 1.35rem;">Allocate Faculty Course Teaching Workload</h1>
+      <a href="{% url 'faculty:faculty_list' %}" class="btn btn-outline btn-sm">&larr; Back to Faculty</a>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      {% if form.errors %}
+      <div class="alert alert-danger">
+        <strong>Please correct the errors below:</strong>
+        {{ form.errors }}
+      </div>
+      {% endif %}
+
+      <div class="grid grid-cols-2">
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label class="form-label" for="id_faculty">Faculty Member *</label>
+          {{ form.faculty }}
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label class="form-label" for="id_course_offering">Course Teaching Offering *</label>
+          {{ form.course_offering }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_role">Teaching Role *</label>
+          {{ form.role }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="id_weekly_hours">Assigned Weekly Hours *</label>
+          {{ form.weekly_hours }}
+          <div class="form-help">Contact hours per week</div>
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem;">
+          {{ form.is_approved_by_hod }}
+          <label class="form-label" for="id_is_approved_by_hod" style="margin-bottom: 0;">Approved by HOD</label>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+        <a href="{% url 'faculty:faculty_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Allocate Assignment</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

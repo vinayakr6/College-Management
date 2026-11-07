@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Course: {{ course.code }} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+        <span class="badge badge-neutral" style="font-size: 0.875rem;">{{ course.code }}</span>
+        <h1 class="card-title" style="font-size: 1.35rem; margin-bottom: 0;">{{ course.title }}</h1>
+        {% if course.po_count == 11 %}
+        <span class="badge badge-info">11-PO Framework (2025+)</span>
+        {% else %}
+        <span class="badge badge-neutral">12-PO Framework (Pre-2025)</span>
+        {% endif %}
+      </div>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">
+        Department: {{ course.department.name }} &bull; Governing Scheme: {{ course.scheme.name }} &bull; Type: {{ course.get_course_type_display }}
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'academics:course_list' %}" class="btn btn-outline btn-sm">&larr; Back to Catalogue</a>
+      {% if can_manage_courses %}
+      <a href="{% url 'academics:course_update' course.pk %}" class="btn btn-primary btn-sm">Edit Course</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-4" style="margin-bottom: 1.5rem;">
+    <div style="background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Credits</div>
+      <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ course.credits }}</div>
+      <div style="font-size: 0.7rem; color: var(--text-muted);">L-T-P: {{ course.lecture_hours }}-{{ course.tutorial_hours }}-{{ course.practical_hours }}</div>
+    </div>
+
+    <div style="background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">CIE Max Marks</div>
+      <div style="font-size: 1.5rem; font-weight: 700; color: var(--secondary);">{{ course.total_cie_marks }}</div>
+      <div style="font-size: 0.7rem; color: var(--text-muted);">Internal Evaluation</div>
+    </div>
+
+    <div style="background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">SEE Max Marks</div>
+      <div style="font-size: 1.5rem; font-weight: 700; color: #b45309;">{{ course.total_see_marks }}</div>
+      <div style="font-size: 0.7rem; color: var(--text-muted);">Semester End Exam</div>
+    </div>
+
+    <div style="background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem;">
+      <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Total Marks</div>
+      <div style="font-size: 1.5rem; font-weight: 700; color: var(--text-main);">{{ course.total_marks }}</div>
+      <div style="font-size: 0.7rem; color: var(--text-muted);">Passing threshold per VTU</div>
+    </div>
+  </div>
+
+  {% if course.syllabus_summary %}
+  <div style="border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+    <h2 style="font-size: 1rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Syllabus Module Overview</h2>
+    <p style="font-size: 0.875rem; color: var(--text-main);">{{ course.syllabus_summary|linebreaksbr }}</p>
+  </div>
+  {% endif %}
+
+  <!-- Active Course Offerings -->
+  <div style="border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem;">
+    <h2 style="font-size: 1rem; font-weight: 600; color: var(--primary); margin-bottom: 1rem;">
+      Course Teaching Offerings ({{ offerings.count }})
+    </h2>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Academic Year</th>
+            <th>Semester Stage</th>
+            <th>Class Section</th>
+            <th>Assigned Faculty</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for off in offerings %}
+          <tr>
+            <td><strong>{{ off.academic_year.name }}</strong></td>
+            <td>{{ off.semester.name }} ({{ off.semester.get_term_display }})</td>
+            <td>
+              {% if off.section %}
+              <span class="badge badge-neutral">Section {{ off.section.name }}</span>
+              {% else %}
+              <span style="color: var(--text-muted);">All Sections</span>
+              {% endif %}
+            </td>
+            <td>
+              {% for assign in off.faculty_assignments.all %}
+              <span class="badge badge-info" style="margin-right: 0.25rem;">
+                {{ assign.faculty.full_name }} ({{ assign.get_role_display }})
+              </span>
+              {% empty %}
+              <span style="color: var(--text-muted); font-size: 0.8125rem;">Unassigned</span>
+              {% endfor %}
+            </td>
+            <td>
+              <span class="badge {% if off.is_active %}badge-success{% else %}badge-neutral{% endif %}">
+                {% if off.is_active %}Active Offering{% else %}Archived{% endif %}
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem; font-size: 0.8125rem;">
+              No offerings currently created for this course.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

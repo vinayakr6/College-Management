@@ -14,6 +14,9 @@ from .models import Role, AuditEvent, UserProfile
 from .permissions import RoleRequiredMixin
 from .forms import UserCreateForm, UserUpdateForm
 from apps.institution.models import Department, AcademicRegulationScheme, Cohort, Program
+from apps.academics.models import Course
+from apps.faculty.models import FacultyProfile
+from apps.students.models import StudentProfile
 
 
 class UserLoginView(LoginView):
@@ -56,6 +59,9 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context['prog_count'] = Program.objects.filter(is_active=True).count()
         context['scheme_count'] = AcademicRegulationScheme.objects.count()
         context['cohort_count'] = Cohort.objects.filter(is_active=True).count()
+        context['course_count'] = Course.objects.filter(is_active=True).count()
+        context['faculty_count'] = FacultyProfile.objects.filter(is_active=True).count()
+        context['student_count'] = StudentProfile.objects.filter(enrollment_status='ACTIVE').count()
         context['total_users'] = UserProfile.objects.count()
 
         # Audit and system summary for administrators and auditors

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Course Offerings - College ERP{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h1 class="card-title" style="font-size: 1.35rem;">Course Teaching Offerings</h1>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">
+        Active courses scheduled in academic sessions, semesters, and sections.
+      </p>
+    </div>
+    {% if can_manage_offerings %}
+    <div>
+      <a href="{% url 'academics:offering_create' %}" class="btn btn-primary btn-sm">+ New Course Offering</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Course Code</th>
+          <th>Course Title</th>
+          <th>Academic Session</th>
+          <th>Semester</th>
+          <th>Section</th>
+          <th>Governing Scheme</th>
+          <th>Assigned Faculty</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for off in offerings %}
+        <tr>
+          <td><strong style="color: var(--primary);">{{ off.course.code }}</strong></td>
+          <td>
+            <a href="{% url 'academics:course_detail' off.course.pk %}" style="text-decoration: none; color: inherit; font-weight: 500;">
+              {{ off.course.title }}
+            </a>
+          </td>
+          <td>{{ off.academic_year.name }}</td>
+          <td>{{ off.semester.name }}</td>
+          <td>
+            {% if off.section %}
+            <span class="badge badge-neutral">Section {{ off.section.name }}</span>
+            {% else %}
+            <span style="color: var(--text-muted);">All Sections</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge {% if off.course.po_count == 11 %}badge-info{% else %}badge-neutral{% endif %}">
+              {{ off.course.scheme.name }} ({{ off.course.po_count }} POs)
+            </span>
+          </td>
+          <td>
+            {% for assign in off.faculty_assignments.all %}
+            <span class="badge badge-info" style="margin-right: 0.25rem;">
+              {{ assign.faculty.full_name }}
+            </span>
+            {% empty %}
+            <span style="color: var(--text-muted); font-size: 0.8125rem;">Unassigned</span>
+            {% endfor %}
+          </td>
+          <td>
+            <span class="badge {% if off.is_active %}badge-success{% else %}badge-neutral{% endif %}">
+              {% if off.is_active %}Active{% else %}Archived{% endif %}
+            </span>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+            No course offerings found.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Student: {{ student.usn }} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+        <span class="badge badge-neutral" style="font-family: monospace; font-size: 0.875rem;">{{ student.usn }}</span>
+        <h1 class="card-title" style="font-size: 1.35rem; margin-bottom: 0;">{{ student.full_name }}</h1>
+        {% if student.po_count == 11 %}
+        <span class="badge badge-info">11-PO Framework (2025+)</span>
+        {% else %}
+        <span class="badge badge-neutral">12-PO Framework (Pre-2025)</span>
+        {% endif %}
+      </div>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">
+        Program: {{ student.program.name }} &bull; Admission Batch: {{ student.cohort.name }} &bull; Governing Scheme: <strong>{{ student.regulation_scheme.name }}</strong>
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'students:student_list' %}" class="btn btn-outline btn-sm">&larr; Back to Students</a>
+      {% if can_manage_students %}
+      <a href="{% url 'students:student_update' student.pk %}" class="btn btn-primary btn-sm">Edit Record</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2" style="margin-bottom: 1.5rem; background: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem;">
+    <div>
+      <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">University Seat Number (USN)</label>
+      <p style="font-family: monospace; font-size: 1rem; font-weight: 700;">{{ student.usn }}</p>
+    </div>
+
+    <div>
+      <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Institutional Email</label>
+      <p style="font-family: monospace;">{{ student.email }}</p>
+    </div>
+
+    <div>
+      <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Admission Cohort &amp; Regulation Scheme</label>
+      <p>
+        <strong>{{ student.cohort.name }}</strong> &bull;
+        <span class="badge badge-neutral">{{ student.regulation_scheme.name }} ({{ student.po_count }} POs)</span>
+      </p>
+    </div>
+
+    <div>
+      <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Current Classroom Section</label>
+      <p>
+        {% if student.current_section %}
+        <span class="badge badge-info">Section {{ student.current_section.name }}</span> ({{ student.current_section.semester.name }})
+        {% else %}
+        <span style="color: var(--text-muted);">Unassigned</span>
+        {% endif %}
+      </p>
+    </div>
+
+    <div>
+      <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Admission Quota &amp; Date</label>
+      <p>{{ student.get_admission_quota_display }} &bull; Admitted on {{ student.admission_date|date:"F d, Y" }}</p>
+    </div>
+
+    <div>
+      <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Enrollment Status</label>
+      <p>
+        {% if student.enrollment_status == 'ACTIVE' %}
+        <span class="badge badge-success">Active Enrolled</span>
+        {% elif student.enrollment_status == 'GRADUATED' %}
+        <span class="badge badge-info">Graduated / Degree Awarded</span>
+        {% else %}
+        <span class="badge badge-warning">{{ student.get_enrollment_status_display }}</span>
+        {% endif %}
+      </p>
+    </div>
+
+    {% if student.parent_name %}
+    <div>
+      <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Parent / Guardian</label>
+      <p>{{ student.parent_name }} {% if student.parent_phone %}(Tel: {{ student.parent_phone }}){% endif %}</p>
+    </div>
+    {% endif %}
+
+    {% if student.blood_group %}
+    <div>
+      <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Blood Group</label>
+      <p>{{ student.blood_group }}</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Course Enrollments Card -->
+  <div style="border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h2 style="font-size: 1rem; font-weight: 600; color: var(--primary);">
+        Registered Course Enrollments ({{ enrollments.count }})
+      </h2>
+      {% if can_manage_students %}
+      <a href="{% url 'students:enrollment_create' %}" class="btn btn-outline btn-sm">+ Enroll in Course</a>
+      {% endif %}
+    </div>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Course Code & Title</th>
+            <th>Academic Session</th>
+            <th>Semester</th>
+            <th>Type</th>
+            <th>Credits</th>
+            <th>Governing Scheme</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for enr in enrollments %}
+          <tr>
+            <td>
+              <strong style="color: var(--primary);">{{ enr.course_offering.course.code }}</strong>:
+              {{ enr.course_offering.course.title }}
+            </td>
+            <td>{{ enr.course_offering.academic_year.name }}</td>
+            <td>{{ enr.course_offering.semester.name }}</td>
+            <td><span class="badge badge-neutral">{{ enr.get_enrollment_type_display }}</span></td>
+            <td>{{ enr.course_offering.course.credits }}</td>
+            <td>
+              <span class="badge {% if enr.course_offering.course.po_count == 11 %}badge-info{% else %}badge-neutral{% endif %}">
+                {{ enr.course_offering.course.scheme.name }} ({{ enr.course_offering.course.po_count }} POs)
+              </span>
+            </td>
+            <td>
+              <span class="badge {% if enr.is_active %}badge-success{% else %}badge-neutral{% endif %}">
+                {% if enr.is_active %}Enrolled{% else %}Dropped{% endif %}
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 1.5rem; font-size: 0.8125rem;">
+              No course enrollments recorded for this student.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

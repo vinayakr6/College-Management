@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Bulk Student CSV Import - College ERP{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h1 class="card-title" style="font-size: 1.35rem;">Bulk Student CSV Import</h1>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">
+        Safe data ingestion engine with dry-run validation, duplicate USN checks, and cohort scheme verification.
+      </p>
+    </div>
+    <a href="{% url 'students:student_list' %}" class="btn btn-outline btn-sm">&larr; Back to Students</a>
+  </div>
+
+  <div class="grid grid-cols-2" style="margin-bottom: 1.5rem;">
+    <!-- Instructions & Required Format -->
+    <div style="background-color: var(--bg-page); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem;">
+      <h2 style="font-size: 0.9375rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">
+        Expected CSV Column Headers
+      </h2>
+      <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+        Ensure your CSV file contains the following column names in the first row:
+      </p>
+      <pre style="background: #ffffff; padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.75rem; overflow-x: auto;">USN,First Name,Last Name,Email,Program Code,Cohort Batch,Admission Date
+1VA22CS090,Pooja,Rao,pooja.rao@vtu-college.edu,BE-CSE,BE-CSE 2022-2026 Batch,2022-09-15
+1VA25CS015,Deepak,Hegde,deepak.h@vtu-college.edu,BE-CSE,BE-CSE 2025-2029 Batch,2025-08-20</pre>
+      <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">
+        <strong>Safety Note:</strong> Students are automatically linked to the specified Cohort and permanently inherit its 11-PO or 12-PO scheme.
+      </div>
+    </div>
+
+    <!-- Upload Form -->
+    <div style="border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem;">
+      <h2 style="font-size: 0.9375rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">
+        Upload CSV File
+      </h2>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.errors %}
+        <div class="alert alert-danger">
+          {{ form.errors }}
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+          {{ form.csv_file }}
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem;">
+          {{ form.dry_run }}
+          <label class="form-label" for="id_dry_run" style="margin-bottom: 0; font-size: 0.8125rem;">
+            <strong>Dry-Run Mode</strong> (Preview validation results without committing to database)
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+          Upload &amp; Process CSV
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Results Report -->
+  {% if results %}
+  <div style="margin-top: 1.5rem; border-top: 2px solid var(--border); padding-top: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--primary);">
+        {% if results.dry_run %}Dry-Run Validation Preview{% else %}Import Execution Results{% endif %}
+      </h2>
+      <div style="display: flex; gap: 0.75rem;">
+        <span class="badge badge-neutral">{{ results.total_rows }} Processed</span>
+        <span class="badge badge-success">{{ results.valid_count }} Valid</span>
+        {% if results.error_count > 0 %}
+        <span class="badge badge-danger">{{ results.error_count }} Errors</span>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if results.dry_run and results.error_count == 0 and results.valid_count > 0 %}
+    <div class="alert alert-success">
+      &#x2714; All {{ results.valid_count }} rows passed validation! Uncheck 'Dry-Run Mode' and submit again to commit records to the database.
+    </div>
+    {% endif %}
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Row</th>
+            <th>USN</th>
+            <th>Student Name</th>
+            <th>Status</th>
+            <th>Details &amp; Scheme Verification</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in results.rows_report %}
+          <tr {% if r.status == 'Error' %}style="background-color: #fef2f2;"{% endif %}>
+            <td>{{ r.row_idx }}</td>
+            <td style="font-family: monospace; font-weight: 600;">{{ r.usn|default:"-" }}</td>
+            <td>{{ r.name }}</td>
+            <td>
+              {% if r.status == 'Valid' or r.status == 'Imported' %}
+              <span class="badge badge-success">{{ r.status }}</span>
+              {% else %}
+              <span class="badge badge-danger">{{ r.status }}</span>
+              {% endif %}
+            </td>
+            <td style="font-size: 0.8125rem;">
+              {% for msg in r.messages %}
+              <div>{{ msg }}</div>
+              {% endfor %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
