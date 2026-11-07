@@ -139,9 +139,16 @@ class AuditEvent(models.Model):
         verbose_name = _('Audit Event')
         verbose_name_plural = _('Audit Events')
 
+    @property
+    def actor_name(self):
+        if self.username_snapshot:
+            return self.username_snapshot
+        if self.user:
+            return self.user.get_full_name() or self.user.username
+        return 'System'
+
     def __str__(self):
-        actor = self.username_snapshot or (self.user.username if self.user else 'System/Anonymous')
-        return f"[{self.timestamp.strftime('%Y-%m-%d %H:%M:%S')}] {actor} - {self.action}"
+        return f"[{self.timestamp.strftime('%Y-%m-%d %H:%M:%S')}] {self.actor_name} - {self.action}"
 
     @classmethod
     def log(cls, action, user=None, request=None, resource_type="", resource_id="", details=""):

@@ -51,7 +51,7 @@
             {{ event.timestamp|date:"Y-m-d H:i:s" }}
           </td>
           <td>
-            <strong>{{ event.username_snapshot|default:event.user.username|default:"System" }}</strong>
+            <strong>{{ event.actor_name }}</strong>
           </td>
           <td>
             {% if event.action == 'LOGIN_SUCCESS' %}

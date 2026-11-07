@@ -63,7 +63,7 @@
         <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Verification Sign-off</label>
         <p>
           {% if scheme.verified_by %}
-          Verified by <strong>{{ scheme.verified_by.get_full_name|default:scheme.verified_by.username }}</strong> on {{ scheme.verification_date|date:"F d, Y" }}
+          Verified by <strong>{{ scheme.verified_by.get_full_name|default:scheme.verified_by }}</strong> on {{ scheme.verification_date|date:"F d, Y" }}
           {% else %}
           <span style="color: var(--text-muted);">Awaiting official institutional sign-off</span>
           {% endif %}
