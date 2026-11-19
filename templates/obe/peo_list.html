@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Program Educational Objectives (PEO) - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Program Educational Objectives (PEO)</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Broad statements describing career and professional achievements that the program prepares graduates to achieve within a few years of graduation.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'obe:dashboard' %}" class="btn btn-outline">&larr; OBE Dashboard</a>
+      <a href="{% url 'obe:peo_add' %}" class="btn btn-primary">+ Define PEO</a>
+    </div>
+  </div>
+</div>
+
+<!-- Program Filter -->
+<div class="card mb-4" style="background-color: var(--color-surface);">
+  <form method="get" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 250px;">
+      <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Filter by Academic Program</label>
+      <select name="program" class="form-select" onchange="this.form.submit()">
+        <option value="">All Academic Programs</option>
+        {% for p in programs %}
+        <option value="{{ p.pk }}" {% if selected_program|stringformat:"s" == p.pk|stringformat:"s" %}selected{% endif %}>
+          {{ p.code }} &ndash; {{ p.name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{% url 'obe:peo_list' %}" class="btn btn-outline">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  {% if peos %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Program</th>
+          <th>Title</th>
+          <th>Statement</th>
+          <th>Order</th>
+          <th>Status</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for peo in peos %}
+        <tr>
+          <td><span class="badge badge-info"><strong>{{ peo.code }}</strong></span></td>
+          <td><strong>{{ peo.program.code }}</strong></td>
+          <td><strong>{{ peo.title }}</strong></td>
+          <td style="max-width: 450px;">{{ peo.description }}</td>
+          <td>{{ peo.order }}</td>
+          <td>
+            {% if peo.is_active %}
+            <span class="badge badge-success">Active</span>
+            {% else %}
+            <span class="badge badge-secondary">Inactive</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right;">
+            <a href="{% url 'obe:peo_edit' peo.pk %}" class="btn btn-outline btn-sm">Edit</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 2.5rem 1rem;">
+    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">
+      No Program Educational Objectives defined yet.
+    </p>
+    <a href="{% url 'obe:peo_add' %}" class="btn btn-primary">+ Define First PEO</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

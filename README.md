@@ -74,6 +74,9 @@ pip install -r requirements.txt
 
 # Phase 5: CIE Assessments, Tests, AAT, Grade Policies, Exam Sessions & SEE Results
 .\.venv\Scripts\python.exe manage.py seed_phase5_data
+
+# Phase 6: PEOs, PSOs, 11-PO/12-PO Frameworks, CO-PO Matrices, Attainment & NBA Evidence
+.\.venv\Scripts\python.exe manage.py seed_phase6_data
 ```
 
 This configuration seeds standard institutional groups and creates synthetic test accounts with password `CollegeAdmin@2026`:
@@ -86,7 +89,7 @@ This configuration seeds standard institutional groups and creates synthetic tes
 - `student_demo` (Student)
 - `auditor` (External Academic Auditor)
 
-### 5. Run System Verification Tests (All 67 Automated Tests Passing)
+### 5. Run System Verification Tests (All 78 Automated Tests Passing)
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test
@@ -126,6 +129,38 @@ Phase 5 delivers end-to-end evaluation management with rigorous regulatory compl
 - **Student Grade Cards & Institutional Gazette:**
   - Official Semester Grade Card displaying published results, credit points, and real-time SGPA calculation.
   - Institutional Marks Ledger and Result Gazette with multi-parameter filtering and full CSV export.
+
+---
+
+## Phase 6: Outcome-Based Education (OBE) & NBA Accreditation Foundation
+
+Phase 6 implements a comprehensive, audit-ready OBE attainment engine and NBA Criterion 3 evidence vault:
+- **11-PO / 12-PO Framework Coexistence:**
+  - Full regulatory support for pre-2025 schemes (12 POs, including PO12 Life-long Learning) and 2025+ schemes (11 POs).
+  - Strict model validation preventing PO12 assignment to 11-PO programs or course outcomes.
+  - Side-by-side PO directory and framework viewer with scheme provenance.
+- **PEO, PSO, and Bloom's Taxonomy Course Outcomes (CO):**
+  - Program Educational Objectives (PEOs) and Program Specific Outcomes (PSOs) for accredited engineering programs.
+  - Course Outcomes linked to Bloom's Revised Taxonomy (L1 Remember to L6 Create) with baseline target percentages (default 60%) and NBA target levels (2.5 / 3.0).
+- **CO-to-PO/PSO Articulation Matrix:**
+  - Mapping matrix supporting correlation levels 1 (Slight/Low), 2 (Moderate/Medium), and 3 (Substantial/High).
+  - Enforced pedagogical justification for every outcome correlation.
+  - Interactive matrix editing workspace with real-time row averages and regulatory validation.
+- **Configurable Attainment Policies & Assessment Target Mapping:**
+  - Configurable attainment policy: default 80:20 Direct/Indirect split and 50:50 CIE/SEE direct component split.
+  - NBA 3-point rubric thresholds (Level 1: &ge;50%, Level 2: &ge;60%, Level 3: &ge;70% students reaching target).
+  - `AssessmentCOTarget` bridging Phase 5 CIE assessment components directly to specific Course Outcomes.
+- **Course Attainment Engine & Weighted PO Matrix:**
+  - Automated direct attainment calculation from CIE marks and normalized SEE results combined with indirect course exit surveys.
+  - Mathematically sound PO attainment projection:
+    $$\text{PO}_j = \frac{\sum_i (\text{CO}_i \times \text{Mapping}_{ij})}{\sum_i \text{Mapping}_{ij}}$$
+  - Versioned, immutable calculation runs (`CourseAttainmentRun`) with peer review and HOD/IQAC approval workflows.
+  - Tabular report view and instant CSV export for SAR documentation.
+- **NBA Self-Assessment Report (SAR) Criterion 3 Evidence Vault:**
+  - Evidence records mapped to NBA Criterion 3 sub-criteria with file upload, ownership, peer review remarks, and approval states.
+- **Seed Command & Automated Tests:**
+  - Seed command `seed_phase6_data` populates official POs, PEOs, PSOs, COs, matrices, policies, attainment runs, and evidence.
+  - Comprehensive unit test suite covering framework coexistence, boundary validations, matrix formulas, immutability, and role-based access.
 
 ---
 

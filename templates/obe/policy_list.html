@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}OBE Attainment Policies - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">OBE Attainment Calculation Policies</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Configurable Direct/Indirect attainment weightings, CIE/SEE splits, and 3-point NBA rubric thresholds linked to schemes.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'obe:dashboard' %}" class="btn btn-outline">&larr; OBE Dashboard</a>
+      <a href="{% url 'obe:policy_add' %}" class="btn btn-primary">+ Define Attainment Policy</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  {% if policies %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Policy Name</th>
+          <th>Regulation Scheme</th>
+          <th>Direct / Indirect Split</th>
+          <th>CIE / SEE Direct Split</th>
+          <th>Rubric Thresholds (L1 / L2 / L3)</th>
+          <th>Version</th>
+          <th>Status</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in policies %}
+        <tr>
+          <td><strong>{{ p.name }}</strong></td>
+          <td>
+            {% if p.scheme %}
+            <span class="badge badge-info">{{ p.scheme.name }} ({{ p.scheme.outcome_framework }})</span>
+            {% else %}
+            <span class="badge badge-secondary">Global Fallback Default</span>
+            {% endif %}
+          </td>
+          <td><strong style="color: #0284c7;">{{ p.direct_weight }}%</strong> : <strong style="color: #7c3aed;">{{ p.indirect_weight }}%</strong></td>
+          <td>{{ p.cie_direct_weight }}% : {{ p.see_direct_weight }}%</td>
+          <td>
+            &ge; {{ p.level1_threshold_pct }}% &rarr; <strong>L1</strong> |
+            &ge; {{ p.level2_threshold_pct }}% &rarr; <strong>L2</strong> |
+            &ge; {{ p.level3_threshold_pct }}% &rarr; <strong>L3</strong>
+          </td>
+          <td><span class="badge badge-secondary">v{{ p.version }}</span></td>
+          <td>
+            {% if p.is_active %}
+            <span class="badge badge-success">Active</span>
+            {% else %}
+            <span class="badge badge-secondary">Inactive</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right;">
+            <a href="{% url 'obe:policy_edit' p.pk %}" class="btn btn-outline btn-sm">Edit Policy</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 2.5rem 1rem;">
+    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">
+      No attainment calculation policies defined yet.
+    </p>
+    <a href="{% url 'obe:policy_add' %}" class="btn btn-primary">+ Define Default 80:20 Policy</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

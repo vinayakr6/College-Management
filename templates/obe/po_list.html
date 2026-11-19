@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Program Outcomes (PO) - 11-PO & 12-PO Coexistence - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Graduate Attributes & Program Outcomes (PO)</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Mandatory Coexistence: 12-PO Framework for Pre-2025 Schemes and 11-PO Framework for 2025 Scheme Onwards.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'obe:dashboard' %}" class="btn btn-outline">&larr; OBE Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<!-- Tabs / Side-by-Side Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 1.5rem;">
+
+  <!-- 12-PO Framework Column -->
+  <div class="card" style="border-top: 4px solid #0f766e;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+      <div>
+        <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700; color: #0f766e;">
+          VTU Pre-2025 Schemes (12-PO Framework)
+        </h3>
+        <p style="font-size: 0.825rem; color: var(--color-text-secondary); margin: 0.2rem 0 0 0;">
+          Applicable to 2018, 2021, and 2022 Schemes. Includes PO1 through PO12.
+        </p>
+      </div>
+      <span class="badge badge-info">{{ pos_12|length }} POs</span>
+    </div>
+
+    {% if pos_12 %}
+    <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+      {% for po in pos_12 %}
+      <div style="border: 1px solid var(--color-border); border-radius: var(--border-radius); padding: 0.85rem; background-color: var(--color-surface);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+          <strong style="font-size: 0.95rem; color: #0f766e;">{{ po.code }}: {{ po.title }}</strong>
+          {% if po.number == 12 %}
+          <span class="badge badge-warning" style="font-size: 0.75rem;">PO12 (Legacy Retained)</span>
+          {% else %}
+          <span class="badge badge-secondary" style="font-size: 0.75rem;">Outcome {{ po.number }}</span>
+          {% endif %}
+        </div>
+        <p style="font-size: 0.825rem; color: var(--color-text-secondary); margin: 0; line-height: 1.45;">
+          {{ po.description }}
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="color: var(--color-text-secondary); text-align: center; padding: 2rem 0;">No 12-PO outcomes seeded yet.</p>
+    {% endif %}
+  </div>
+
+  <!-- 11-PO Framework Column -->
+  <div class="card" style="border-top: 4px solid #1e40af;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+      <div>
+        <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700; color: #1e40af;">
+          VTU 2025 Scheme Onwards (11-PO Framework)
+        </h3>
+        <p style="font-size: 0.825rem; color: var(--color-text-secondary); margin: 0.2rem 0 0 0;">
+          Strictly 11 Program Outcomes. PO12 is never synthesized or mapped.
+        </p>
+      </div>
+      <span class="badge badge-info">{{ pos_11|length }} POs</span>
+    </div>
+
+    {% if pos_11 %}
+    <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+      {% for po in pos_11 %}
+      <div style="border: 1px solid var(--color-border); border-radius: var(--border-radius); padding: 0.85rem; background-color: var(--color-surface);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+          <strong style="font-size: 0.95rem; color: #1e40af;">{{ po.code }}: {{ po.title }}</strong>
+          <span class="badge badge-secondary" style="font-size: 0.75rem;">Outcome {{ po.number }}</span>
+        </div>
+        <p style="font-size: 0.825rem; color: var(--color-text-secondary); margin: 0; line-height: 1.45;">
+          {{ po.description }}
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="color: var(--color-text-secondary); text-align: center; padding: 2rem 0;">No 11-PO outcomes seeded yet.</p>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

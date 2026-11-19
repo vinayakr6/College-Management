@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'apps.attendance.apps.AttendanceConfig',
     'apps.assessment.apps.AssessmentConfig',
     'apps.examinations.apps.ExaminationsConfig',
+    'apps.obe.apps.ObeConfig',
 ]
 
 MIDDLEWARE = [

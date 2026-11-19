@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edit Evidence{% else %}Log Evidence{% endif %} - NBA SAR - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4" style="max-width: 800px; margin: 0 auto;">
+  <div style="border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+    <h2 style="margin: 0; font-size: 1.4rem; font-weight: 700;">
+      {% if object %}Edit Evidence: {{ object.title }}{% else %}Log NBA Accreditation Evidence Artifact{% endif %}
+    </h2>
+    <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+      Link course outcomes, assessment instruments, survey results, or committee files to specific NBA SAR criteria.
+    </p>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger mb-4">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.criterion_number.id_for_label }}">NBA Criterion *</label>
+        {{ form.criterion_number }}
+        {% if form.criterion_number.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.criterion_number.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.sub_criterion.id_for_label }}">Sub-Criterion</label>
+        {{ form.sub_criterion }}
+        {% if form.sub_criterion.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.sub_criterion.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.program.id_for_label }}">Academic Program *</label>
+        {{ form.program }}
+        {% if form.program.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.program.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.scheme.id_for_label }}">Regulation Scheme *</label>
+        {{ form.scheme }}
+        {% if form.scheme.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.scheme.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.cohort.id_for_label }}">Student Cohort (Optional)</label>
+        {{ form.cohort }}
+        {% if form.cohort.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.cohort.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.course_offering.id_for_label }}">Course Offering (Optional)</label>
+        {{ form.course_offering }}
+        {% if form.course_offering.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.course_offering.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-group mb-3">
+      <label class="form-label" for="{{ form.title.id_for_label }}">Evidence Title *</label>
+      {{ form.title }}
+      {% if form.title.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.title.errors }}</div>{% endif %}
+    </div>
+
+    <div class="form-group mb-3">
+      <label class="form-label" for="{{ form.description.id_for_label }}">Description & Contextual Verification Notes *</label>
+      {{ form.description }}
+      {% if form.description.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.description.errors }}</div>{% endif %}
+    </div>
+
+    <div class="form-group mb-4">
+      <label class="form-label" for="{{ form.document_url.id_for_label }}">Document URL or Internal Vault Identifier</label>
+      {{ form.document_url }}
+      {% if form.document_url.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.document_url.errors }}</div>{% endif %}
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+      <a href="{% url 'obe:evidence_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Evidence Record</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

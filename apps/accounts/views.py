@@ -21,6 +21,7 @@ from apps.timetable.models import TimetableEntry, AcademicCalendarEvent
 from apps.attendance.models import ClassSession, AttendanceRecord
 from apps.assessment.models import CourseCIEConsolidation
 from apps.examinations.models import ExaminationSession, CourseExamResult, ResultPublicationState
+from apps.obe.models import CourseAttainmentRun, NBAEvidenceRecord, CourseOutcome
 
 
 class UserLoginView(LoginView):
@@ -72,6 +73,9 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context['cie_records_count'] = CourseCIEConsolidation.objects.count()
         context['exam_session_count'] = ExaminationSession.objects.count()
         context['published_result_count'] = CourseExamResult.objects.filter(is_latest=True, status=ResultPublicationState.PUBLISHED).count()
+        context['attainment_runs_count'] = CourseAttainmentRun.objects.filter(is_latest=True).count()
+        context['nba_evidence_count'] = NBAEvidenceRecord.objects.count()
+        context['course_outcomes_count'] = CourseOutcome.objects.count()
         context['total_users'] = UserProfile.objects.count()
 
         # Audit and system summary for administrators and auditors

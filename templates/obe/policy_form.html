@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edit Attainment Policy{% else %}New Attainment Policy{% endif %} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4" style="max-width: 750px; margin: 0 auto;">
+  <div style="border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+    <h2 style="margin: 0; font-size: 1.4rem; font-weight: 700;">
+      {% if object %}Edit Attainment Policy: {{ object.name }}{% else %}Define OBE Attainment Calculation Policy{% endif %}
+    </h2>
+    <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+      Configure versioned direct/indirect assessment ratios, internal/external exam weights, and NBA 3-point attainment levels.
+    </p>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger mb-4">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="form-group mb-3">
+      <label class="form-label" for="{{ form.name.id_for_label }}">Policy Title *</label>
+      {{ form.name }}
+      {% if form.name.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.name.errors }}</div>{% endif %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.scheme.id_for_label }}">Regulation Scheme (Optional)</label>
+        {{ form.scheme }}
+        <small style="color: var(--color-text-secondary);">Leave blank to serve as global institution-wide fallback</small>
+        {% if form.scheme.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.scheme.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.version.id_for_label }}">Version *</label>
+        {{ form.version }}
+        {% if form.version.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.version.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.direct_weight.id_for_label }}">Direct Attainment Weight % *</label>
+        {{ form.direct_weight }}
+        <small style="color: var(--color-text-secondary);">Standard NBA: 80.00%</small>
+        {% if form.direct_weight.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.direct_weight.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.indirect_weight.id_for_label }}">Indirect Attainment Weight % *</label>
+        {{ form.indirect_weight }}
+        <small style="color: var(--color-text-secondary);">Standard NBA: 20.00% (Sum = 100%)</small>
+        {% if form.indirect_weight.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.indirect_weight.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.cie_direct_weight.id_for_label }}">CIE Internal Weight % *</label>
+        {{ form.cie_direct_weight }}
+        <small style="color: var(--color-text-secondary);">Standard VTU: 50.00%</small>
+        {% if form.cie_direct_weight.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.cie_direct_weight.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.see_direct_weight.id_for_label }}">SEE External Weight % *</label>
+        {{ form.see_direct_weight }}
+        <small style="color: var(--color-text-secondary);">Standard VTU: 50.00% (Sum = 100%)</small>
+        {% if form.see_direct_weight.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.see_direct_weight.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;" class="mb-4">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.level1_threshold_pct.id_for_label }}">Level 1 Threshold % *</label>
+        {{ form.level1_threshold_pct }}
+        <small style="color: var(--color-text-secondary);">&ge; % students attaining (50%)</small>
+        {% if form.level1_threshold_pct.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.level1_threshold_pct.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.level2_threshold_pct.id_for_label }}">Level 2 Threshold % *</label>
+        {{ form.level2_threshold_pct }}
+        <small style="color: var(--color-text-secondary);">&ge; % students attaining (60%)</small>
+        {% if form.level2_threshold_pct.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.level2_threshold_pct.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.level3_threshold_pct.id_for_label }}">Level 3 Threshold % *</label>
+        {{ form.level3_threshold_pct }}
+        <small style="color: var(--color-text-secondary);">&ge; % students attaining (70%)</small>
+        {% if form.level3_threshold_pct.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.level3_threshold_pct.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-group mb-4">
+      <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+        {{ form.is_active }}
+        <span style="font-weight: 500;">Active Policy Status</span>
+      </label>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+      <a href="{% url 'obe:policy_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Attainment Policy</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

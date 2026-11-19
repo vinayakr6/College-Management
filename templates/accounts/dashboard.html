@@ -90,6 +90,18 @@
   </div>
 
   <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">OBE Attainment Runs</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #16a34a;">{{ attainment_runs_count|default:"0" }}</div>
+    <a href="{% url 'obe:attainment_list' %}" style="font-size: 0.75rem; color: #16a34a; text-decoration: none;">Attainment Runs &rarr;</a>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">NBA Evidence</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #d97706;">{{ nba_evidence_count|default:"0" }}</div>
+    <a href="{% url 'obe:evidence_list' %}" style="font-size: 0.75rem; color: #d97706; text-decoration: none;">Evidence Vault &rarr;</a>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
     <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Institutional Users</div>
     <div style="font-size: 1.75rem; font-weight: 700; color: #4b5563;">{{ total_users }}</div>
     <a href="{% url 'accounts:user_list' %}" style="font-size: 0.75rem; color: #4b5563; text-decoration: none;">User Admin &rarr;</a>
@@ -197,19 +209,19 @@
       </div>
     </div>
 
-    <!-- Phase 6: Scheduled Next -->
-    <div class="module-item">
+    <!-- Phase 6: Completed -->
+    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
       <div>
-        <div class="module-phase">Phase 6</div>
+        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 6 (Active)</div>
         <div class="module-title">OBE & NBA Coexistence</div>
         <div class="module-desc">11-PO &amp; 12-PO models, CO mappings, direct/indirect attainment versioned runs.</div>
       </div>
       <div style="margin-top: 0.5rem;">
-        <span class="badge badge-neutral">Scheduled Next</span>
+        <span class="badge badge-success">Completed & Tested</span>
       </div>
     </div>
 
-    <!-- Phase 7 -->
+    <!-- Phase 7: Scheduled Next -->
     <div class="module-item">
       <div>
         <div class="module-phase">Phase 7</div>
@@ -217,7 +229,7 @@
         <div class="module-desc">Safe XLSX/CSV dry-run importer, row validation, provenance tracking, and error downloads.</div>
       </div>
       <div style="margin-top: 0.5rem;">
-        <span class="badge badge-neutral">Upcoming</span>
+        <span class="badge badge-neutral">Scheduled Next</span>
       </div>
     </div>
 

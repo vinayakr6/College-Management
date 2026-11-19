@@ -18,6 +18,7 @@ urlpatterns = [
     path('attendance/', include('apps.attendance.urls', namespace='attendance')),
     path('assessment/', include('apps.assessment.urls', namespace='assessment')),
     path('examinations/', include('apps.examinations.urls', namespace='examinations')),
+    path('obe/', include('apps.obe.urls', namespace='obe')),
 ]
 
 if settings.DEBUG:

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edit PEO{% else %}New PEO{% endif %} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4" style="max-width: 750px; margin: 0 auto;">
+  <div style="border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+    <h2 style="margin: 0; font-size: 1.4rem; font-weight: 700;">
+      {% if object %}Edit PEO: {{ object.code }}{% else %}Define Program Educational Objective (PEO){% endif %}
+    </h2>
+    <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+      Configure career achievements and attributes expected from graduates per NBA guidelines.
+    </p>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger mb-4">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.program.id_for_label }}">Academic Program *</label>
+        {{ form.program }}
+        {% if form.program.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.program.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.code.id_for_label }}">PEO Code *</label>
+        {{ form.code }}
+        {% if form.code.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.code.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-group mb-3">
+      <label class="form-label" for="{{ form.title.id_for_label }}">Objective Title *</label>
+      {{ form.title }}
+      {% if form.title.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.title.errors }}</div>{% endif %}
+    </div>
+
+    <div class="form-group mb-3">
+      <label class="form-label" for="{{ form.description.id_for_label }}">Detailed Statement *</label>
+      {{ form.description }}
+      {% if form.description.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.description.errors }}</div>{% endif %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-4">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.order.id_for_label }}">Display Sequence *</label>
+        {{ form.order }}
+        {% if form.order.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.order.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group" style="display: flex; align-items: center; padding-top: 1.8rem;">
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+          {{ form.is_active }}
+          <span style="font-weight: 500;">Active Status</span>
+        </label>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+      <a href="{% url 'obe:peo_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save PEO</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

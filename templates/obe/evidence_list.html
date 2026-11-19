@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}NBA SAR Evidence Vault - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">NBA Self-Assessment Report (SAR) Evidence Vault</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Traceable curricular evidence, course files, assessment artifacts, and attainment records linked to NBA criteria with peer review.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'obe:dashboard' %}" class="btn btn-outline">&larr; OBE Dashboard</a>
+      <a href="{% url 'obe:evidence_add' %}" class="btn btn-primary">+ Log Evidence Artifact</a>
+    </div>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="card mb-4" style="background-color: var(--color-surface);">
+  <form method="get" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 220px;">
+      <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Academic Program</label>
+      <select name="program" class="form-select" onchange="this.form.submit()">
+        <option value="">All Programs</option>
+        {% for p in programs %}
+        <option value="{{ p.pk }}" {% if selected_program|stringformat:"s" == p.pk|stringformat:"s" %}selected{% endif %}>
+          {{ p.code }} &ndash; {{ p.name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div style="flex: 1; min-width: 200px;">
+      <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Review Status</label>
+      <select name="status" class="form-select" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        <option value="DRAFT" {% if selected_status == 'DRAFT' %}selected{% endif %}>Draft Preparation</option>
+        <option value="UNDER_REVIEW" {% if selected_status == 'UNDER_REVIEW' %}selected{% endif %}>Submitted for IQAC Review</option>
+        <option value="APPROVED" {% if selected_status == 'APPROVED' %}selected{% endif %}>Verified & Approved for SAR</option>
+        <option value="REVISION_REQUIRED" {% if selected_status == 'REVISION_REQUIRED' %}selected{% endif %}>Revision Requested</option>
+      </select>
+    </div>
+
+    <div style="display: flex; gap: 0.5rem;">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{% url 'obe:evidence_list' %}" class="btn btn-outline">Reset</a>
+    </div>
+  </form>
+</div>
+
+<!-- Evidence Table -->
+<div class="card">
+  {% if records %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Criterion</th>
+          <th>Evidence Title</th>
+          <th>Program / Scheme</th>
+          <th>Owner</th>
+          <th>Reviewer</th>
+          <th>Status</th>
+          <th style="text-align: right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in records %}
+        <tr>
+          <td>
+            <strong>{{ ev.criterion_number }}</strong>
+            {% if ev.sub_criterion %}
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ ev.sub_criterion }}</div>
+            {% endif %}
+          </td>
+          <td>
+            <strong>{{ ev.title }}</strong>
+            <div style="font-size: 0.8rem; color: var(--color-text-secondary);">{{ ev.description|truncatewords:10 }}</div>
+            {% if ev.document_url %}
+            <a href="{{ ev.document_url }}" target="_blank" style="font-size: 0.75rem; color: var(--color-primary); text-decoration: none;">
+              &#128279; View Document / File
+            </a>
+            {% endif %}
+          </td>
+          <td>
+            {{ ev.program.code }}
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ ev.scheme.name }}</div>
+          </td>
+          <td>{{ ev.owner.username }}</td>
+          <td>
+            {% if ev.reviewer %}
+            {{ ev.reviewer.username }}
+            {% else %}
+            <span style="color: var(--color-text-secondary);">&ndash;</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge {% if ev.status == 'APPROVED' %}badge-success{% elif ev.status == 'UNDER_REVIEW' %}badge-info{% elif ev.status == 'REVISION_REQUIRED' %}badge-danger{% else %}badge-secondary{% endif %}">
+              {{ ev.get_status_display }}
+            </span>
+          </td>
+          <td style="text-align: right;">
+            <div style="display: inline-flex; gap: 0.35rem;">
+              <a href="{% url 'obe:evidence_edit' ev.pk %}" class="btn btn-outline btn-sm">Edit</a>
+              <a href="{% url 'obe:evidence_review' ev.pk %}" class="btn btn-primary btn-sm">Review</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 2.5rem 1rem;">
+    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">
+      No NBA evidence records match the selected filter.
+    </p>
+    <a href="{% url 'obe:evidence_add' %}" class="btn btn-primary">+ Log First Evidence Record</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

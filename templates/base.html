@@ -49,6 +49,9 @@
         <a href="{% url 'examinations:session_list' %}" class="nav-link {% if 'examinations' in request.path %}active{% endif %}">
           Examinations
         </a>
+        <a href="{% url 'obe:dashboard' %}" class="nav-link {% if 'obe' in request.path %}active{% endif %}">
+          OBE & NBA
+        </a>
         <a href="{% url 'faculty:faculty_list' %}" class="nav-link {% if 'faculty' in request.path %}active{% endif %}">
           Faculty
         </a>

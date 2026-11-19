@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edit CO{% else %}New CO{% endif %} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4" style="max-width: 750px; margin: 0 auto;">
+  <div style="border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+    <h2 style="margin: 0; font-size: 1.4rem; font-weight: 700;">
+      {% if object %}Edit Course Outcome: {{ object.code }}{% else %}Define Course Outcome (CO){% endif %}
+    </h2>
+    <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+      Specify observable, measurable student learning outcomes with Bloom's taxonomy mapping.
+    </p>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger mb-4">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.course.id_for_label }}">Course *</label>
+        {{ form.course }}
+        {% if form.course.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.course.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.code.id_for_label }}">CO Code *</label>
+        {{ form.code }}
+        {% if form.code.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.code.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-group mb-3">
+      <label class="form-label" for="{{ form.statement.id_for_label }}">Outcome Statement *</label>
+      {{ form.statement }}
+      <small style="color: var(--color-text-secondary);">Start with measurable action verb e.g., 'Apply', 'Design', 'Analyze', 'Evaluate'.</small>
+      {% if form.statement.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.statement.errors }}</div>{% endif %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.bloom_level.id_for_label }}">Bloom's Level *</label>
+        {{ form.bloom_level }}
+        {% if form.bloom_level.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.bloom_level.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.target_percentage.id_for_label }}">Target Marks % *</label>
+        {{ form.target_percentage }}
+        <small style="color: var(--color-text-secondary);">Standard: 60.00%</small>
+        {% if form.target_percentage.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.target_percentage.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.target_level.id_for_label }}">Target Rubric Level *</label>
+        {{ form.target_level }}
+        <small style="color: var(--color-text-secondary);">Standard: 2.50 / 3.0</small>
+        {% if form.target_level.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.target_level.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-4">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.number.id_for_label }}">Sequential Number *</label>
+        {{ form.number }}
+        {% if form.number.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.number.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group" style="display: flex; align-items: center; padding-top: 1.8rem;">
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+          {{ form.is_active }}
+          <span style="font-weight: 500;">Active Status</span>
+        </label>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+      <a href="{% if object %}{% url 'obe:co_list' object.course.pk %}{% else %}{% url 'academics:course_list' %}{% endif %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Course Outcome</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

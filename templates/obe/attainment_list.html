@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Course Attainment Runs - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Course Attainment Calculation Runs</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Traceable, immutable calculation runs linking student assessments, direct scores, indirect surveys, and the PO/PSO matrix.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'obe:dashboard' %}" class="btn btn-outline">&larr; OBE Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<!-- Trigger New Calculation Card -->
+<div class="card mb-4" style="background-color: var(--color-surface);">
+  <h3 style="margin: 0 0 0.75rem 0; font-size: 1.1rem; font-weight: 700;">Calculate Attainment for Course Offering</h3>
+  <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+    {% for o in offerings %}
+    <div style="background: white; border: 1px solid var(--color-border); border-radius: var(--border-radius); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center; flex: 1; min-width: 320px;">
+      <div>
+        <strong>{{ o.course.code }}</strong> &ndash; {{ o.course.title|truncatewords:4 }}
+        <div style="font-size: 0.8rem; color: var(--color-text-secondary);">
+          Sec {{ o.section.name|default:"All" }} | {{ o.course.scheme.name }} ({{ o.course.scheme.outcome_framework }})
+        </div>
+      </div>
+      <form method="post" action="{% url 'obe:calculate_attainment' o.pk %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary btn-sm">&#9654; Calculate</button>
+      </form>
+    </div>
+    {% empty %}
+    <p style="color: var(--color-text-secondary); margin: 0;">No active course offerings found.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- History of Runs Table -->
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">Calculation History & Audit Roster</h3>
+  </div>
+
+  {% if runs %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Course</th>
+          <th>Offering / Section</th>
+          <th>Scheme / Framework</th>
+          <th>Policy Applied</th>
+          <th>Version</th>
+          <th>Calculated Date</th>
+          <th>Calculated By</th>
+          <th>Status</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in runs %}
+        <tr>
+          <td>
+            <strong>{{ r.course_offering.course.code }}</strong>
+            <div style="font-size: 0.8rem; color: var(--color-text-secondary);">{{ r.course_offering.course.title }}</div>
+          </td>
+          <td>Sec {{ r.course_offering.section.name|default:"All" }} ({{ r.course_offering.semester.name }})</td>
+          <td>
+            <span class="badge badge-info">{{ r.course_offering.course.scheme.name }} ({{ r.course_offering.course.scheme.outcome_framework }})</span>
+          </td>
+          <td>{{ r.policy.name }}</td>
+          <td><span class="badge badge-secondary">v{{ r.version }}</span></td>
+          <td>{{ r.calculated_at|date:"d M Y H:i" }}</td>
+          <td>{{ r.calculated_by.username }}</td>
+          <td>
+            <span class="badge {% if r.status == 'APPROVED' or r.status == 'FROZEN' %}badge-success{% elif r.status == 'REVIEWED' %}badge-info{% else %}badge-warning{% endif %}">
+              {{ r.get_status_display }}
+            </span>
+          </td>
+          <td style="text-align: right;">
+            <a href="{% url 'obe:attainment_detail' r.pk %}" class="btn btn-outline btn-sm">Inspect & Export</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 2.5rem 1rem;">
+    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 0.5rem;">
+      No attainment calculation runs recorded yet.
+    </p>
+    <p style="font-size: 0.85rem; color: var(--color-text-secondary);">
+      Use the action buttons above to compute formal OBE attainment for active course offerings.
+    </p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
