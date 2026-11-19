@@ -19,6 +19,8 @@ from apps.faculty.models import FacultyProfile
 from apps.students.models import StudentProfile
 from apps.timetable.models import TimetableEntry, AcademicCalendarEvent
 from apps.attendance.models import ClassSession, AttendanceRecord
+from apps.assessment.models import CourseCIEConsolidation
+from apps.examinations.models import ExaminationSession, CourseExamResult, ResultPublicationState
 
 
 class UserLoginView(LoginView):
@@ -67,6 +69,9 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context['timetable_entry_count'] = TimetableEntry.objects.filter(is_active=True).count()
         context['calendar_event_count'] = AcademicCalendarEvent.objects.count()
         context['session_count'] = ClassSession.objects.count()
+        context['cie_records_count'] = CourseCIEConsolidation.objects.count()
+        context['exam_session_count'] = ExaminationSession.objects.count()
+        context['published_result_count'] = CourseExamResult.objects.filter(is_latest=True, status=ResultPublicationState.PUBLISHED).count()
         context['total_users'] = UserProfile.objects.count()
 
         # Audit and system summary for administrators and auditors

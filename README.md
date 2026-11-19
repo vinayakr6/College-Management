@@ -71,6 +71,9 @@ pip install -r requirements.txt
 
 # Phase 4: Academic Calendar, Timetable, Bell Schedules, Attendance & Policies
 .\.venv\Scripts\python.exe manage.py seed_phase4_data
+
+# Phase 5: CIE Assessments, Tests, AAT, Grade Policies, Exam Sessions & SEE Results
+.\.venv\Scripts\python.exe manage.py seed_phase5_data
 ```
 
 This configuration seeds standard institutional groups and creates synthetic test accounts with password `CollegeAdmin@2026`:
@@ -83,7 +86,7 @@ This configuration seeds standard institutional groups and creates synthetic tes
 - `student_demo` (Student)
 - `auditor` (External Academic Auditor)
 
-### 5. Run System Verification Tests (All 49 Automated Tests Passing)
+### 5. Run System Verification Tests (All 67 Automated Tests Passing)
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test
@@ -95,6 +98,34 @@ This configuration seeds standard institutional groups and creates synthetic tes
 ```
 
 Open your browser at: **`http://127.0.0.1:8000/`**
+
+---
+
+## Phase 5: Continuous Internal Evaluation (CIE), Examinations & VTU Grading
+
+Phase 5 delivers end-to-end evaluation management with rigorous regulatory compliance:
+- **Versioned CIE Policies (`AssessmentSchemePolicy`):**
+  - VTU standard 50 marks CIE (30 marks Tests + 20 marks AAT, min 20 to pass).
+  - Configurable aggregation rules: `BEST_2_OF_3`, `ALL_TESTS_AVG`, and `WEIGHTED_SUM`.
+  - Scheme-linked versioning coexisting across 11-PO (2025+) and 12-PO (pre-2025) regulations.
+- **Faculty CIE Workspace & Batch Marks Entry:**
+  - Component management (IA-1, IA-2, IA-3, AAT Assignments, Labs, Seminars).
+  - Rapid tabular marks entry with absent student handling and boundary validations (0 <= mark <= max_marks).
+  - Component locking prevents post-approval tampering.
+- **Automated SEE Eligibility Verification:**
+  - Dynamic cross-check joining Phase 4 Attendance compliance (>= 75% condoned) with Phase 5 CIE passing thresholds (>= 20/50).
+  - Flags detained students (`DETAINED_ATTENDANCE` or `DETAINED_CIE` / Grade `NE`).
+  - Hall Ticket Eligibility Roster with filtering and instant CSV export.
+- **Semester End Examinations (SEE) & VTU 10-Point Absolute Grading:**
+  - Session schedules (Regular, Supplementary, Fast-Track) with publication state machine: `DRAFT` &rarr; `SUBMITTED` &rarr; `MODERATED` &rarr; `APPROVED` &rarr; `PUBLISHED` &rarr; `LOCKED`.
+  - Absolute 10-point scale: O (10), A+ (9), A (8), B+ (7), B (6), C (5), P (4), F (0), NE (0), AB (0).
+  - Raw-to-scaled paper normalization (100 raw &rarr; 50 scaled).
+- **Departmental Moderation & Immutable Audit Logs:**
+  - Moderation adjustments increment version number (`version=2`, `is_latest=True`, archiving previous record with `is_latest=False`).
+  - `ResultRevisionLog` permanently records pre/post totals, old/new letter grades, regulatory justification, and authorizing committee member.
+- **Student Grade Cards & Institutional Gazette:**
+  - Official Semester Grade Card displaying published results, credit points, and real-time SGPA calculation.
+  - Institutional Marks Ledger and Result Gazette with multi-parameter filtering and full CSV export.
 
 ---
 

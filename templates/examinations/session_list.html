@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Examination Sessions - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Semester Examination Sessions</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Manage official regular, supplementary, and fast-track examination session cycles and publication states.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'examinations:marks_ledger' %}" class="btn btn-outline">Marks Ledger</a>
+      <a href="{% url 'examinations:eligibility_roster' %}" class="btn btn-outline">SEE Eligibility Roster</a>
+      <a href="{% url 'examinations:session_add' %}" class="btn btn-primary">+ Create Exam Session</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  {% if exam_sessions %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Session Code</th>
+          <th>Session Name</th>
+          <th>Academic Year</th>
+          <th>Exam Type</th>
+          <th>Schedule Dates</th>
+          <th>Results Published</th>
+          <th>Status</th>
+          <th style="text-align: right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in exam_sessions %}
+        <tr>
+          <td><code>{{ s.session_code }}</code></td>
+          <td><strong>{{ s.name }}</strong></td>
+          <td>{{ s.academic_year.name }}</td>
+          <td><span class="badge badge-info">{{ s.get_exam_type_display }}</span></td>
+          <td>{{ s.start_date|date:"d M Y" }} &ndash; {{ s.end_date|date:"d M Y" }}</td>
+          <td>
+            {% if s.is_results_published %}
+            <span class="badge badge-success">&#10003; Published</span>
+            {% else %}
+            <span class="badge badge-warning">Unpublished</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if s.is_active %}
+            <span class="badge badge-success">Active</span>
+            {% else %}
+            <span class="badge badge-secondary">Archived</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right;">
+            <div style="display: inline-flex; gap: 0.35rem;">
+              <a href="{% url 'examinations:session_edit' s.pk %}" class="btn btn-outline btn-sm">Edit</a>
+              {% if not s.is_results_published %}
+              <form method="post" action="{% url 'examinations:publish_results' s.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to officially publish approved results to all students for {{ s.session_code }}? This action is audited.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-sm">Publish Results</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 2.5rem 1rem;">
+    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">
+      No examination sessions recorded yet.
+    </p>
+    <a href="{% url 'examinations:session_add' %}" class="btn btn-primary">+ Create First Session</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

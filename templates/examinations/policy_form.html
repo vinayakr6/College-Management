@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edit Grading Policy{% else %}New Grading Policy{% endif %} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4" style="max-width: 750px; margin: 0 auto;">
+  <div style="border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+    <h2 style="margin: 0; font-size: 1.4rem; font-weight: 700;">
+      {% if object %}Edit Grading Policy: {{ object.name }}{% else %}Define Grading Policy{% endif %}
+    </h2>
+    <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+      Configure minimum passing thresholds for SEE paper and overall aggregate percentage linked to regulation schemes.
+    </p>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger mb-4">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="form-group mb-3">
+      <label class="form-label" for="{{ form.name.id_for_label }}">Policy Title *</label>
+      {{ form.name }}
+      {% if form.name.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.name.errors }}</div>{% endif %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.scheme.id_for_label }}">Regulation Scheme (Optional)</label>
+        {{ form.scheme }}
+        <small style="color: var(--color-text-secondary);">Leave blank to serve as global institution-wide default</small>
+        {% if form.scheme.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.scheme.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.effective_from.id_for_label }}">Effective Date *</label>
+        {{ form.effective_from }}
+        {% if form.effective_from.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.effective_from.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.min_see_passing_percentage.id_for_label }}">Minimum SEE Passing % *</label>
+        {{ form.min_see_passing_percentage }}
+        <small style="color: var(--color-text-secondary);">VTU standard is 35.00% (18/50 or 35/100)</small>
+        {% if form.min_see_passing_percentage.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.min_see_passing_percentage.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.min_total_passing_percentage.id_for_label }}">Minimum Total Aggregate Passing % *</label>
+        {{ form.min_total_passing_percentage }}
+        <small style="color: var(--color-text-secondary);">VTU standard is 40.00% (40/100 aggregate)</small>
+        {% if form.min_total_passing_percentage.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.min_total_passing_percentage.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-4">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.version.id_for_label }}">Version Number *</label>
+        {{ form.version }}
+        {% if form.version.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.version.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group" style="display: flex; align-items: center; padding-top: 1.8rem;">
+        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+          {{ form.is_active }}
+          <span style="font-weight: 500;">Active Policy Status</span>
+        </label>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+      <a href="{% url 'examinations:policy_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Grading Policy</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

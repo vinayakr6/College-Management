@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Assessment Activity - College ERP{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 2rem auto; text-align: center;">
+  <h2 style="color: var(--color-danger); margin-top: 0;">Confirm Activity Removal</h2>
+  <p style="font-size: 1.1rem; color: var(--color-text-primary);">
+    Are you sure you want to permanently delete this assessment activity?
+  </p>
+  <div style="background: var(--color-bg-alt, #f8fafc); padding: 1rem; border-radius: 6px; margin: 1.5rem 0; text-align: left;">
+    <strong>{{ object.name }}</strong> ({{ object.get_component_type_display }})<br>
+    <span style="color: var(--color-text-secondary); font-size: 0.9rem;">
+      Course: {{ object.course_offering.course.code }} &bull; Max Marks: {{ object.max_marks }}<br>
+      Student Marks Recorded: {{ object.student_marks.count }}
+    </span>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div style="display: flex; justify-content: center; gap: 1rem;">
+      <a href="{% url 'assessment:component_list' object.course_offering.pk %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-danger">Yes, Delete Activity</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

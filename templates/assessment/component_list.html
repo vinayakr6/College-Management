@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}CIE Assessment Components - {{ offering.course.code }} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <span class="badge badge-secondary" style="margin-bottom: 0.5rem;">
+        Scheme: {{ offering.course.scheme.name }} ({{ offering.course.scheme.outcome_framework }})
+      </span>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">
+        {{ offering.course.code }}: {{ offering.course.title }}
+      </h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Term: <strong>{{ offering.academic_year.name }} (Sem {{ offering.semester.number }})</strong> &bull; 
+        Section: <strong>{% if offering.section %}Sec {{ offering.section.name }}{% else %}All Sections{% endif %}</strong> &bull;
+        Max CIE: <strong>{{ offering.course.total_cie_marks }}</strong> / Max SEE: <strong>{{ offering.course.total_see_marks }}</strong>
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'assessment:workspace' %}" class="btn btn-outline">&larr; CIE Workspace</a>
+      {% if can_edit %}
+      <a href="{% url 'assessment:component_add' offering.pk %}" class="btn btn-primary">+ Add Assessment Activity</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Governing Calculation Policy Card -->
+<div class="card mb-4" style="background: #f0fdf4; border: 1px solid #bbf7d0;">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <strong style="color: #166534; font-size: 0.95rem;">Governing VTU CIE Policy:</strong>
+      <span style="color: #15803d; font-size: 0.9rem;"> {{ policy.name }}</span>
+    </div>
+    <div style="display: flex; gap: 1rem; font-size: 0.85rem;">
+      <span style="color: #166534;">&bull; Tests Component: <strong>{{ policy.max_test_component_marks }} Marks</strong> ({{ policy.get_test_aggregation_rule_display }})</span>
+      <span style="color: #15803d;">&bull; AAT / Assignment: <strong>{{ policy.max_aat_component_marks }} Marks</strong></span>
+      <span style="color: #166534;">&bull; Min Pass: <strong>&ge; {{ policy.min_cie_passing_marks }} Marks</strong></span>
+    </div>
+  </div>
+</div>
+
+<!-- Configured Assessment Activities / Components -->
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700;">Configured Assessment Activities</h3>
+    <span style="font-size: 0.85rem; color: var(--color-text-secondary);">
+      {{ components|length }} activity component(s)
+    </span>
+  </div>
+
+  {% if components %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Activity Name</th>
+          <th>Type</th>
+          <th>Max Paper Marks</th>
+          <th>Conducted Date</th>
+          <th>Entries</th>
+          <th>Class Average</th>
+          <th>Status</th>
+          <th style="text-align: right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in components %}
+        <tr>
+          <td><strong>{{ c.name }}</strong></td>
+          <td>
+            {% if c.component_type == 'TEST' %}
+            <span class="badge badge-primary">Theory Test</span>
+            {% elif c.component_type == 'AAT' %}
+            <span class="badge badge-info">AAT / Assignment</span>
+            {% elif c.component_type == 'LAB' %}
+            <span class="badge badge-warning">Lab Assessment</span>
+            {% else %}
+            <span class="badge badge-secondary">Project / Seminar</span>
+            {% endif %}
+          </td>
+          <td><strong>{{ c.max_marks }}</strong></td>
+          <td>{{ c.conducted_date|default:"-" }}</td>
+          <td>{{ c.total_entries }} students</td>
+          <td>
+            <strong>{{ c.average_marks }}</strong> / {{ c.max_marks }}
+          </td>
+          <td>
+            {% if c.is_locked %}
+            <span class="badge badge-secondary">Locked</span>
+            {% else %}
+            <span class="badge badge-success">Open for Entry</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right; white-space: nowrap;">
+            <a href="{% url 'assessment:enter_marks' c.pk %}" class="btn btn-primary btn-sm">
+              Enter Marks &rarr;
+            </a>
+            {% if can_edit %}
+            <a href="{% url 'assessment:component_edit' c.pk %}" class="btn btn-outline btn-sm">Edit</a>
+            <a href="{% url 'assessment:component_delete' c.pk %}" class="btn btn-danger btn-sm">&times;</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 2rem 0;">
+    <p style="color: var(--color-text-secondary); margin-bottom: 1rem;">
+      No assessment components configured yet. Add Internal Tests (IA-1, IA-2, IA-3) and AAT assignments.
+    </p>
+    {% if can_edit %}
+    <a href="{% url 'assessment:component_add' offering.pk %}" class="btn btn-primary">+ Add First Component</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- Consolidated CIE Calculations Card -->
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+    <div>
+      <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700;">Consolidated Continuous Internal Evaluation (CIE) Record</h3>
+      <p style="color: var(--color-text-secondary); margin: 0.2rem 0 0 0; font-size: 0.85rem;">
+        Aggregated per-student CIE scaled marks (out of 50) and verified SEE eligibility.
+      </p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <form method="post" action="{% url 'assessment:calculate_cie' offering.pk %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline btn-sm">
+          &circlearrowright; Recalculate CIE Scores
+        </button>
+      </form>
+
+      {% if cie_records %}
+        {% if cie_records.0.status == 'DRAFT' and can_edit %}
+        <form method="post" action="{% url 'assessment:submit_cie' offering.pk %}" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-warning btn-sm">
+            Submit CIE to HOD
+          </button>
+        </form>
+        {% endif %}
+
+        {% if user.profile.role in 'SUPER_ADMIN,PRINCIPAL,HOD' and cie_records.0.status != 'APPROVED' %}
+        <form method="post" action="{% url 'assessment:approve_cie' offering.pk %}" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary btn-sm">
+            &check; Approve CIE Marks
+          </button>
+        </form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  {% if cie_records %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>USN</th>
+          <th>Student Name</th>
+          <th>IA Tests Scaled (Max: {{ policy.max_test_component_marks }})</th>
+          <th>AAT / Assignments (Max: {{ policy.max_aat_component_marks }})</th>
+          <th>Total CIE (Max: {{ policy.max_cie_marks }})</th>
+          <th>CIE Pass</th>
+          <th>SEE Eligible</th>
+          <th>Approval Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in cie_records %}
+        <tr>
+          <td><strong><code>{{ r.student.usn }}</code></strong></td>
+          <td>{{ r.student.full_name }}</td>
+          <td><strong>{{ r.tests_scaled_mark }}</strong></td>
+          <td><strong>{{ r.aat_scaled_mark }}</strong></td>
+          <td>
+            <strong style="font-size: 1.05rem; color: {% if r.total_cie_mark >= policy.min_cie_passing_marks %}#16a34a{% else %}#dc2626{% endif %};">
+              {{ r.total_cie_mark }} / {{ policy.max_cie_marks }}
+            </strong>
+          </td>
+          <td>
+            {% if r.total_cie_mark >= policy.min_cie_passing_marks %}
+            <span class="badge badge-success">Passed</span>
+            {% else %}
+            <span class="badge badge-danger">Failed (&lt; 20)</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r.is_eligible_for_see %}
+            <span class="badge badge-success">&check; Eligible</span>
+            {% else %}
+            <span class="badge badge-danger">&times; Ineligible</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r.status == 'APPROVED' %}
+            <span class="badge badge-success">Approved by HOD</span>
+            {% elif r.status == 'SUBMITTED' %}
+            <span class="badge badge-warning">Submitted to HOD</span>
+            {% else %}
+            <span class="badge badge-info">Draft</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 2rem 0;">
+    <p style="color: var(--color-text-secondary); margin-bottom: 1rem;">
+      CIE has not yet been consolidated for this course. Ensure marks are entered for assessment components above, then click Recalculate CIE Scores.
+    </p>
+    <form method="post" action="{% url 'assessment:calculate_cie' offering.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">Calculate CIE Consolidation</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

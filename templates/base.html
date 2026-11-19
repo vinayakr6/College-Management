@@ -43,6 +43,12 @@
         <a href="{% url 'attendance:dashboard' %}" class="nav-link {% if 'attendance' in request.path %}active{% endif %}">
           Attendance
         </a>
+        <a href="{% url 'assessment:workspace' %}" class="nav-link {% if 'assessment' in request.path %}active{% endif %}">
+          CIE & Marks
+        </a>
+        <a href="{% url 'examinations:session_list' %}" class="nav-link {% if 'examinations' in request.path %}active{% endif %}">
+          Examinations
+        </a>
         <a href="{% url 'faculty:faculty_list' %}" class="nav-link {% if 'faculty' in request.path %}active{% endif %}">
           Faculty
         </a>

@@ -47,6 +47,8 @@ INSTALLED_APPS = [
     'apps.students.apps.StudentsConfig',
     'apps.timetable.apps.TimetableConfig',
     'apps.attendance.apps.AttendanceConfig',
+    'apps.assessment.apps.AssessmentConfig',
+    'apps.examinations.apps.ExaminationsConfig',
 ]
 
 MIDDLEWARE = [

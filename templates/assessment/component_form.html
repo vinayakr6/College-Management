@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Edit Assessment Activity{% else %}New Assessment Activity{% endif %} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4" style="max-width: 700px; margin: 0 auto;">
+  <div style="border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+    <h2 style="margin: 0; font-size: 1.4rem; font-weight: 700;">
+      {% if object %}Edit Activity: {{ object.name }}{% else %}Configure Assessment Activity{% endif %}
+    </h2>
+    <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+      Define test or alternate evaluation parameters, maximum achievable marks, and activity category.
+    </p>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger mb-4">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="form-group mb-3">
+      <label class="form-label" for="{{ form.course_offering.id_for_label }}">Course Offering *</label>
+      {{ form.course_offering }}
+      {% if form.course_offering.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.course_offering.errors }}</div>{% endif %}
+    </div>
+
+    <div class="form-group mb-3">
+      <label class="form-label" for="{{ form.name.id_for_label }}">Activity Name *</label>
+      {{ form.name }}
+      <small style="color: var(--color-text-secondary);">e.g. Internal Assessment Test 1 (IA-1), Assignment 1 (AAT-1), Mini Project</small>
+      {% if form.name.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.name.errors }}</div>{% endif %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.component_type.id_for_label }}">Activity Category *</label>
+        {{ form.component_type }}
+        {% if form.component_type.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.component_type.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.conducted_date.id_for_label }}">Conducted Date</label>
+        {{ form.conducted_date }}
+        {% if form.conducted_date.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.conducted_date.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.max_marks.id_for_label }}">Maximum Paper Marks *</label>
+        {{ form.max_marks }}
+        <small style="color: var(--color-text-secondary);">e.g. 50.00 for full paper or 20.00 for assignment</small>
+        {% if form.max_marks.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.max_marks.errors }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.weightage.id_for_label }}">Weight Multiplier *</label>
+        {{ form.weightage }}
+        <small style="color: var(--color-text-secondary);">Standard 1.00</small>
+        {% if form.weightage.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.weightage.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-group mb-4">
+      <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+        {{ form.is_locked }}
+        <span style="font-weight: 500;">Lock Activity (Freezes marks from editing)</span>
+      </label>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+      <a href="javascript:history.back()" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Assessment Activity</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

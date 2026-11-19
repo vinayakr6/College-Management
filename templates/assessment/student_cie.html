@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Continuous Internal Evaluation (CIE) Record - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Student Continuous Internal Evaluation (CIE) Report</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Course-wise internal test scores, alternate assessment tools (AAT), scaled marks, and SEE examination eligibility.
+      </p>
+    </div>
+    <div>
+      <a href="{% url 'examinations:student_grade_card' %}" class="btn btn-outline">
+        Official Grade Card & SEE Results &rarr;
+      </a>
+    </div>
+  </div>
+</div>
+
+{% if students_list %}
+<!-- Staff Student Selector -->
+<div class="card mb-4" style="background: var(--color-bg-alt, #f8fafc);">
+  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+    <div style="flex: 1; min-width: 320px;">
+      <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Inspect Student CIE Scores</label>
+      <select name="student_id" class="form-select" onchange="this.form.submit()">
+        {% for st in students_list %}
+        <option value="{{ st.id }}" {% if selected_student.id == st.id %}selected{% endif %}>
+          {{ st.usn }} - {{ st.full_name }} ({{ st.program.code }}, {{ st.cohort.name }})
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary">View Student</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+{% if selected_student %}
+<!-- Student Profile Card -->
+<div class="card mb-4" style="border-left: 4px solid var(--color-primary);">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <h3 style="margin: 0; font-size: 1.35rem; font-weight: 700;">{{ selected_student.full_name }}</h3>
+        <span class="badge badge-primary"><code>{{ selected_student.usn }}</code></span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.35rem 0 0 0; font-size: 0.9rem;">
+        Program: <strong>{{ selected_student.program.name }}</strong> &bull; 
+        Section: <strong>{{ selected_student.current_section.name|default:"Not Assigned" }}</strong> &bull; 
+        Cohort: <strong>{{ selected_student.cohort.name }}</strong>
+      </p>
+    </div>
+    <div>
+      <span class="badge badge-secondary" style="font-size: 0.85rem;">
+        {{ selected_student.cohort.regulation_scheme.name }} ({{ selected_student.cohort.regulation_scheme.outcome_framework }})
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Course CIE Summaries -->
+{% for item in course_cie_list %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+    <div>
+      <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700;">
+        {{ item.course.code }}: {{ item.course.title }}
+      </h3>
+      <span style="font-size: 0.85rem; color: var(--color-text-secondary);">
+        Credits: {{ item.course.credits }} &bull; Term: {{ item.offering.academic_year.name }} (Sem {{ item.offering.semester.number }})
+      </span>
+    </div>
+
+    <!-- Final CIE Score Badge -->
+    <div style="text-align: right;">
+      {% if item.cie_record %}
+        <div style="font-size: 1.5rem; font-weight: 800; color: {% if item.cie_record.total_cie_mark >= item.cie_record.policy.min_cie_passing_marks %}#16a34a{% else %}#dc2626{% endif %};">
+          {{ item.cie_record.total_cie_mark }} / {{ item.cie_record.policy.max_cie_marks }}
+        </div>
+        <div>
+          {% if item.cie_record.is_eligible_for_see %}
+          <span class="badge badge-success">SEE Eligible</span>
+          {% else %}
+          <span class="badge badge-danger">Not Eligible for SEE</span>
+          {% endif %}
+          <span class="badge badge-secondary">{{ item.cie_record.get_status_display }}</span>
+        </div>
+      {% else %}
+        <span class="badge badge-secondary">CIE In Progress</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Component Activities Table -->
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Assessment Activity</th>
+          <th>Type</th>
+          <th>Conducted Date</th>
+          <th>Max Marks</th>
+          <th>Marks Scored</th>
+          <th>Percentage</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for comp_row in item.components %}
+        <tr>
+          <td><strong>{{ comp_row.component.name }}</strong></td>
+          <td>
+            {% if comp_row.component.component_type == 'TEST' %}
+            <span class="badge badge-primary">Theory Test</span>
+            {% else %}
+            <span class="badge badge-info">AAT / Assignment</span>
+            {% endif %}
+          </td>
+          <td>{{ comp_row.component.conducted_date|default:"-" }}</td>
+          <td>{{ comp_row.component.max_marks }}</td>
+          <td>
+            {% if comp_row.mark %}
+              {% if comp_row.mark.is_absent %}
+              <strong style="color: #dc2626;">Absent</strong>
+              {% else %}
+              <strong>{{ comp_row.mark.marks_obtained|default:"0.00" }}</strong>
+              {% endif %}
+            {% else %}
+            <span style="color: var(--color-text-secondary);">-</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if comp_row.mark and not comp_row.mark.is_absent and comp_row.mark.marks_obtained is not None %}
+              {% widthratio comp_row.mark.marks_obtained comp_row.component.max_marks 100 %}%
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td>
+            {% if comp_row.component.is_locked %}
+            <span class="badge badge-secondary">Finalized</span>
+            {% else %}
+            <span class="badge badge-info">Provisional</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" style="text-align: center; color: var(--color-text-secondary); padding: 1.5rem;">
+            No assessment components configured for this course yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% empty %}
+<div class="card" style="text-align: center; padding: 3rem 1rem;">
+  <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin: 0;">
+    No course enrollments found for this student.
+  </p>
+</div>
+{% endfor %}
+
+{% endif %}
+
+{% endblock %}

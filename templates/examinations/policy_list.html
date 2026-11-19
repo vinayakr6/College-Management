@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Grading Policies - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Institutional Grading Policies</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Versioned grading scales, 10-point credit grade point conversions, and minimum passing thresholds linked to regulation schemes.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'examinations:marks_ledger' %}" class="btn btn-outline">&larr; Marks Ledger</a>
+      <a href="{% url 'examinations:policy_add' %}" class="btn btn-primary">+ Define Grading Policy</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  {% if grading_policies %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Policy Name</th>
+          <th>Regulation Scheme</th>
+          <th>Effective Date</th>
+          <th>SEE Pass % (Min)</th>
+          <th>Total Pass % (Min)</th>
+          <th>Scale</th>
+          <th>Version</th>
+          <th>Status</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in grading_policies %}
+        <tr>
+          <td><strong>{{ p.name }}</strong></td>
+          <td>
+            {% if p.scheme %}
+            <span class="badge badge-info">{{ p.scheme.name }} ({{ p.scheme.outcome_framework }})</span>
+            {% else %}
+            <span class="badge badge-secondary">Global Default (VTU Standard)</span>
+            {% endif %}
+          </td>
+          <td>{{ p.effective_from|date:"d M Y" }}</td>
+          <td><strong style="color: #16a34a;">&ge; {{ p.min_see_passing_percentage }}%</strong></td>
+          <td><strong style="color: #16a34a;">&ge; {{ p.min_total_passing_percentage }}%</strong></td>
+          <td><span class="badge badge-secondary">10-Point Letter Scale</span></td>
+          <td>v{{ p.version }}</td>
+          <td>
+            {% if p.is_active %}
+            <span class="badge badge-success">Active</span>
+            {% else %}
+            <span class="badge badge-secondary">Inactive</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right;">
+            <a href="{% url 'examinations:policy_edit' p.pk %}" class="btn btn-outline btn-sm">Edit Policy</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 2.5rem 1rem;">
+    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">
+      No grading policies defined yet.
+    </p>
+    <a href="{% url 'examinations:policy_add' %}" class="btn btn-primary">+ Define Grading Policy</a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Reference Scale Card -->
+<div class="card mt-4">
+  <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem;">VTU 10-Point Grade Reference Scale</h3>
+  <div class="table-responsive">
+    <table class="table table-sm" style="font-size: 0.9rem;">
+      <thead>
+        <tr>
+          <th>Grade</th>
+          <th>Description</th>
+          <th>Grade Point</th>
+          <th>Aggregate Marks Range</th>
+          <th>Result Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="badge badge-success">O</span></td><td>Outstanding</td><td><strong>10</strong></td><td>90 &ndash; 100%</td><td>PASS</td></tr>
+        <tr><td><span class="badge badge-success">A+</span></td><td>Excellent</td><td><strong>9</strong></td><td>80 &ndash; 89%</td><td>PASS</td></tr>
+        <tr><td><span class="badge badge-success">A</span></td><td>Very Good</td><td><strong>8</strong></td><td>70 &ndash; 79%</td><td>PASS</td></tr>
+        <tr><td><span class="badge badge-info">B+</span></td><td>Good</td><td><strong>7</strong></td><td>60 &ndash; 69%</td><td>PASS</td></tr>
+        <tr><td><span class="badge badge-info">B</span></td><td>Above Average</td><td><strong>6</strong></td><td>55 &ndash; 59%</td><td>PASS</td></tr>
+        <tr><td><span class="badge badge-secondary">C</span></td><td>Average</td><td><strong>5</strong></td><td>50 &ndash; 54%</td><td>PASS</td></tr>
+        <tr><td><span class="badge badge-warning">P</span></td><td>Pass</td><td><strong>4</strong></td><td>40 &ndash; 49%</td><td>PASS</td></tr>
+        <tr><td><span class="badge badge-danger">F</span></td><td>Fail</td><td><strong>0</strong></td><td>&lt; 40% (or SEE &lt; 35%)</td><td>FAIL</td></tr>
+        <tr><td><span class="badge badge-danger">AB</span></td><td>Absent in SEE</td><td><strong>0</strong></td><td>N/A</td><td>ABSENT</td></tr>
+        <tr><td><span class="badge badge-danger">NE</span></td><td>Not Eligible (Detained)</td><td><strong>0</strong></td><td>Attendance &lt; 75% or CIE &lt; 20</td><td>NOT ELIGIBLE</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

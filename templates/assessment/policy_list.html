@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}CIE Assessment Policies - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Continuous Internal Evaluation (CIE) Policies</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Versioned CIE calculation rules, component weightages, and passing thresholds linked to VTU regulation schemes.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'assessment:workspace' %}" class="btn btn-outline">&larr; CIE Workspace</a>
+      <a href="{% url 'assessment:policy_add' %}" class="btn btn-primary">+ Define CIE Policy</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  {% if policies %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Policy Name</th>
+          <th>Applicable Scheme</th>
+          <th>Effective Date</th>
+          <th>Max CIE</th>
+          <th>Min Passing</th>
+          <th>Test Rule</th>
+          <th>Test / AAT Split</th>
+          <th>Version</th>
+          <th>Status</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in policies %}
+        <tr>
+          <td><strong>{{ p.name }}</strong></td>
+          <td>
+            {% if p.scheme %}
+            <span class="badge badge-info">{{ p.scheme.name }} ({{ p.scheme.outcome_framework }})</span>
+            {% else %}
+            <span class="badge badge-secondary">Global Fallback Default</span>
+            {% endif %}
+          </td>
+          <td>{{ p.effective_from|date:"d M Y" }}</td>
+          <td><strong>{{ p.max_cie_marks }}</strong></td>
+          <td><strong style="color: #16a34a;">&ge; {{ p.min_cie_passing_marks }}</strong></td>
+          <td><span class="badge badge-secondary">{{ p.get_test_aggregation_rule_display }}</span></td>
+          <td>{{ p.max_test_component_marks }} / {{ p.max_aat_component_marks }}</td>
+          <td>v{{ p.version }}</td>
+          <td>
+            {% if p.is_active %}
+            <span class="badge badge-success">Active</span>
+            {% else %}
+            <span class="badge badge-secondary">Inactive</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right;">
+            <a href="{% url 'assessment:policy_edit' p.pk %}" class="btn btn-outline btn-sm">Edit Policy</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 2.5rem 1rem;">
+    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">
+      No assessment CIE policies configured yet.
+    </p>
+    <a href="{% url 'assessment:policy_add' %}" class="btn btn-primary">+ Define Assessment Policy</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

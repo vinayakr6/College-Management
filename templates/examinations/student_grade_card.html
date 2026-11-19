@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Official Student Grade Card - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Official Semester Grade Card & Transcript</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        VTU 10-point absolute grading scale, course credit earnings, and Semester Grade Point Average (SGPA).
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'assessment:student_cie' %}" class="btn btn-outline">View CIE Details</a>
+      <button onclick="window.print()" class="btn btn-primary">&#128438; Print Grade Card</button>
+    </div>
+  </div>
+</div>
+
+<!-- Non-student role switcher -->
+{% if students_list %}
+<div class="card mb-4" style="background-color: var(--color-surface);">
+  <form method="get" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 250px;">
+      <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Select Student to View Grade Card</label>
+      <select name="student_id" class="form-select" onchange="this.form.submit()">
+        {% for s in students_list %}
+        <option value="{{ s.pk }}" {% if selected_student.pk == s.pk %}selected{% endif %}>
+          {{ s.usn }} &ndash; {{ s.full_name }} ({{ s.program.code }})
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Load Grade Card</button>
+  </form>
+</div>
+{% endif %}
+
+{% if selected_student %}
+<!-- Student Header Information Card -->
+<div class="card mb-4" style="border: 1px solid var(--color-border); border-top: 4px solid var(--color-primary);">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem;">
+    <div>
+      <div style="font-size: 0.8rem; color: var(--color-text-secondary); text-transform: uppercase;">University Seat Number</div>
+      <div style="font-size: 1.25rem; font-weight: 700; color: var(--color-primary); margin-top: 0.2rem;">{{ selected_student.usn }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.8rem; color: var(--color-text-secondary); text-transform: uppercase;">Student Full Name</div>
+      <div style="font-size: 1.15rem; font-weight: 600; margin-top: 0.2rem;">{{ selected_student.full_name }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.8rem; color: var(--color-text-secondary); text-transform: uppercase;">Program / Branch</div>
+      <div style="font-size: 1.05rem; font-weight: 600; margin-top: 0.2rem;">{{ selected_student.program.name }} ({{ selected_student.program.code }})</div>
+    </div>
+    <div>
+      <div style="font-size: 0.8rem; color: var(--color-text-secondary); text-transform: uppercase;">Regulation Scheme</div>
+      <div style="margin-top: 0.2rem;">
+        {% if selected_student.cohort and selected_student.cohort.regulation_scheme %}
+        <span class="badge badge-info">{{ selected_student.cohort.regulation_scheme.name }} ({{ selected_student.cohort.regulation_scheme.outcome_framework }})</span>
+        {% else %}
+        <span class="badge badge-secondary">Standard Scheme</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Academic Results Table -->
+<div class="card mb-4">
+  <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.5rem;">
+    Published Course Results
+  </h3>
+
+  {% if results %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Course Code</th>
+          <th>Course Title</th>
+          <th style="text-align: center;">Credits</th>
+          <th style="text-align: center;">CIE (50)</th>
+          <th style="text-align: center;">SEE (50)</th>
+          <th style="text-align: center;">Total (100)</th>
+          <th style="text-align: center;">Letter Grade</th>
+          <th style="text-align: center;">Grade Point</th>
+          <th style="text-align: center;">Credits Earned</th>
+          <th style="text-align: center;">Result Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td><code>{{ r.course_offering.course.code }}</code></td>
+          <td><strong>{{ r.course_offering.course.title }}</strong></td>
+          <td style="text-align: center;">{{ r.course_offering.course.credits }}</td>
+          <td style="text-align: center;">{{ r.cie_marks }}</td>
+          <td style="text-align: center;">{{ r.see_scaled_marks|default:"-" }}</td>
+          <td style="text-align: center;"><strong>{{ r.total_marks|default:"-" }}</strong></td>
+          <td style="text-align: center;">
+            <span class="badge {% if r.letter_grade == 'F' or r.letter_grade == 'AB' or r.letter_grade == 'NE' %}badge-danger{% else %}badge-success{% endif %}" style="font-size: 0.95rem;">
+              {{ r.letter_grade }}
+            </span>
+          </td>
+          <td style="text-align: center;"><strong>{{ r.grade_point }}</strong></td>
+          <td style="text-align: center;">{{ r.credits_earned }}</td>
+          <td style="text-align: center;">
+            {% if r.result_status == 'PASS' %}
+            <span class="badge badge-success">&#10003; PASS</span>
+            {% elif r.result_status == 'FAIL' %}
+            <span class="badge badge-danger">&#10007; FAIL</span>
+            {% elif r.result_status == 'AB' %}
+            <span class="badge badge-warning">ABSENT</span>
+            {% else %}
+            <span class="badge badge-danger">NOT ELIGIBLE</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Performance Summary Card -->
+  <div style="background-color: var(--color-surface); padding: 1.25rem; border-radius: var(--border-radius); margin-top: 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; text-align: center; border: 1px solid var(--color-border);">
+    <div>
+      <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--color-text-secondary);">Registered Credits</div>
+      <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem;">{{ total_credits_registered }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--color-text-secondary);">Earned Credits</div>
+      <div style="font-size: 1.5rem; font-weight: 700; margin-top: 0.25rem; color: #16a34a;">{{ total_credits_earned }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--color-text-secondary);">SGPA (Semester GPA)</div>
+      <div style="font-size: 1.8rem; font-weight: 800; margin-top: 0.25rem; color: var(--color-primary);">{{ sgpa }} <span style="font-size: 0.9rem; font-weight: normal; color: var(--color-text-secondary);">/ 10.00</span></div>
+    </div>
+  </div>
+
+  {% else %}
+  <div style="text-align: center; padding: 2.5rem 1rem;">
+    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 0.5rem;">
+      No published examination results are available for this student at this time.
+    </p>
+    <p style="font-size: 0.85rem; color: var(--color-text-secondary);">
+      Results are visible once approved by the departmental committee and officially published by the Examination Cell.
+    </p>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

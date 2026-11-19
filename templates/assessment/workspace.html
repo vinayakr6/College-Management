@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Continuous Internal Evaluation (CIE) - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Continuous Internal Evaluation (CIE) Workspace</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Internal assessment tests, alternate assessment tools (AAT), versioned policy calculation, and HOD approval workflows.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'assessment:student_cie' %}" class="btn btn-outline">
+        Student CIE View
+      </a>
+      {% if can_manage_policy %}
+      <a href="{% url 'assessment:policy_list' %}" class="btn btn-outline">
+        CIE Policies
+      </a>
+      {% endif %}
+      <a href="{% url 'examinations:session_list' %}" class="btn btn-primary">
+        Examinations & Grades &rarr;
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Courses / Offerings Table -->
+<div class="card">
+  <h3 style="margin-top: 0; font-size: 1.2rem; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+    Course Offerings Assessment Management
+  </h3>
+
+  {% if offering_summaries %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Course Code & Title</th>
+          <th>Scheme Framework</th>
+          <th>Academic Term</th>
+          <th>Section</th>
+          <th>Configured Activities</th>
+          <th>Enrolled</th>
+          <th>CIE Status</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in offering_summaries %}
+        <tr>
+          <td>
+            <strong>{{ row.offering.course.code }}</strong> - {{ row.offering.course.title }}
+            <div style="font-size: 0.8rem; color: var(--color-text-secondary);">
+              Credits: {{ row.offering.course.credits }} &bull; CIE Max: {{ row.offering.course.total_cie_marks }}
+            </div>
+          </td>
+          <td>
+            <span class="badge badge-secondary" style="font-size: 0.75rem;">
+              {{ row.offering.course.scheme.name }} ({{ row.offering.course.scheme.outcome_framework }})
+            </span>
+          </td>
+          <td>{{ row.offering.academic_year.name }} (Sem {{ row.offering.semester.number }})</td>
+          <td>
+            {% if row.offering.section %}
+            <span class="badge badge-secondary">Sec {{ row.offering.section.name }}</span>
+            {% else %}
+            All Sections
+            {% endif %}
+          </td>
+          <td>
+            <strong>{{ row.components_count }}</strong> component(s)
+          </td>
+          <td>{{ row.total_enrolled }} student(s)</td>
+          <td>
+            {% if row.cie_status == 'APPROVED' %}
+            <span class="badge badge-success">Approved by HOD</span>
+            {% elif row.cie_status == 'SUBMITTED' %}
+            <span class="badge badge-warning">Submitted to HOD</span>
+            {% elif row.cie_status == 'DRAFT' %}
+            <span class="badge badge-info">Draft Computed</span>
+            {% else %}
+            <span class="badge badge-secondary">Not Computed</span>
+            {% endif %}
+          </td>
+          <td style="text-align: right; white-space: nowrap;">
+            <a href="{% url 'assessment:component_list' row.offering.pk %}" class="btn btn-primary btn-sm">
+              Manage Components & Marks &rarr;
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color: var(--color-text-secondary); text-align: center; padding: 2rem 0;">
+    No course offerings found.
+  </p>
+  {% endif %}
+</div>
+{% endblock %}

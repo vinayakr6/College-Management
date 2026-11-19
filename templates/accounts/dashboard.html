@@ -78,6 +78,18 @@
   </div>
 
   <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">CIE Consolidations</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #0284c7;">{{ cie_records_count|default:"0" }}</div>
+    <a href="{% url 'assessment:workspace' %}" style="font-size: 0.75rem; color: #0284c7; text-decoration: none;">CIE Workspace &rarr;</a>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Exam Sessions</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #7c3aed;">{{ exam_session_count|default:"0" }}</div>
+    <a href="{% url 'examinations:marks_ledger' %}" style="font-size: 0.75rem; color: #7c3aed; text-decoration: none;">Marks Ledger &rarr;</a>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
     <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Institutional Users</div>
     <div style="font-size: 1.75rem; font-weight: 700; color: #4b5563;">{{ total_users }}</div>
     <a href="{% url 'accounts:user_list' %}" style="font-size: 0.75rem; color: #4b5563; text-decoration: none;">User Admin &rarr;</a>
@@ -173,19 +185,19 @@
       </div>
     </div>
 
-    <!-- Phase 5: Scheduled Next -->
-    <div class="module-item">
+    <!-- Phase 5: Completed -->
+    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
       <div>
-        <div class="module-phase">Phase 5</div>
+        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 5 (Active)</div>
         <div class="module-title">Assessments & Marks</div>
         <div class="module-desc">CIE and SEE exams, moderation, publication states, and versioned score records.</div>
       </div>
       <div style="margin-top: 0.5rem;">
-        <span class="badge badge-neutral">Scheduled Next</span>
+        <span class="badge badge-success">Completed & Tested</span>
       </div>
     </div>
 
-    <!-- Phase 6 -->
+    <!-- Phase 6: Scheduled Next -->
     <div class="module-item">
       <div>
         <div class="module-phase">Phase 6</div>
@@ -193,7 +205,7 @@
         <div class="module-desc">11-PO &amp; 12-PO models, CO mappings, direct/indirect attainment versioned runs.</div>
       </div>
       <div style="margin-top: 0.5rem;">
-        <span class="badge badge-neutral">Upcoming</span>
+        <span class="badge badge-neutral">Scheduled Next</span>
       </div>
     </div>
 

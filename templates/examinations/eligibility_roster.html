@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}SEE Hall Ticket & Eligibility Roster - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">SEE Hall Ticket & Eligibility Roster</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Automated regulatory verification: combines Phase 4 Attendance compliance (&ge; 75% condoned) with Phase 5 CIE passing thresholds (&ge; 20/50).
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'examinations:marks_ledger' %}" class="btn btn-outline">Marks Ledger</a>
+      <a href="?{% if selected_dept %}department={{ selected_dept }}&{% endif %}{% if selected_offering %}offering={{ selected_offering }}&{% endif %}export=csv" class="btn btn-outline">&#128190; Export Roster (CSV)</a>
+    </div>
+  </div>
+</div>
+
+<!-- Metrics summary cards -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;" class="mb-4">
+  <div class="card" style="border-left: 4px solid var(--color-primary);">
+    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Total Evaluated Records</div>
+    <div style="font-size: 1.8rem; font-weight: 700; margin-top: 0.25rem;">{{ roster_rows|length }}</div>
+  </div>
+  <div class="card" style="border-left: 4px solid #16a34a;">
+    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Eligible for Hall Ticket</div>
+    <div style="font-size: 1.8rem; font-weight: 700; margin-top: 0.25rem; color: #16a34a;">{{ eligible_count }}</div>
+  </div>
+  <div class="card" style="border-left: 4px solid var(--color-danger);">
+    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Detained / Ineligible</div>
+    <div style="font-size: 1.8rem; font-weight: 700; margin-top: 0.25rem; color: var(--color-danger);">{{ detained_count }}</div>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="card mb-4" style="background-color: var(--color-surface);">
+  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+    <div style="flex: 1; min-width: 200px;">
+      <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Department</label>
+      <select name="department" class="form-select" onchange="this.form.submit()">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+        <option value="{{ d.pk }}" {% if selected_dept|stringformat:"s" == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }} ({{ d.code }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div style="flex: 2; min-width: 250px;">
+      <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Course Offering</label>
+      <select name="offering" class="form-select" onchange="this.form.submit()">
+        <option value="">All Course Offerings</option>
+        {% for o in offerings %}
+        <option value="{{ o.pk }}" {% if selected_offering|stringformat:"s" == o.pk|stringformat:"s" %}selected{% endif %}>
+          {{ o.course.code }} - {{ o.course.title }} (Sec {{ o.section.name|default:"All" }})
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div style="display: flex; gap: 0.5rem;">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{% url 'examinations:eligibility_roster' %}" class="btn btn-outline">Reset</a>
+    </div>
+  </form>
+</div>
+
+<!-- Roster Table -->
+<div class="card">
+  {% if roster_rows %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>USN</th>
+          <th>Student Name</th>
+          <th>Course</th>
+          <th>Section</th>
+          <th>Attendance %</th>
+          <th>CIE Marks</th>
+          <th>CIE Status</th>
+          <th>SEE Hall Ticket Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in roster_rows %}
+        <tr>
+          <td><code>{{ r.usn }}</code></td>
+          <td><strong>{{ r.name }}</strong></td>
+          <td>
+            <strong>{{ r.course_code }}</strong>
+            <div style="font-size: 0.8rem; color: var(--color-text-secondary);">{{ r.course_title }}</div>
+          </td>
+          <td>{{ r.section }}</td>
+          <td>
+            {% if r.attendance_pct >= 85 %}
+            <span style="color: #16a34a; font-weight: 600;">{{ r.attendance_pct }}%</span>
+            {% elif r.attendance_pct >= 75 %}
+            <span style="color: #d97706; font-weight: 600;">{{ r.attendance_pct }}% (Condoned)</span>
+            {% else %}
+            <span style="color: var(--color-danger); font-weight: 700;">{{ r.attendance_pct }}% (Detained)</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r.cie_marks >= 20 %}
+            <strong style="color: #16a34a;">{{ r.cie_marks }} / 50</strong>
+            {% else %}
+            <strong style="color: var(--color-danger);">{{ r.cie_marks }} / 50 (Fail)</strong>
+            {% endif %}
+          </td>
+          <td><span class="badge badge-info">{{ r.cie_status }}</span></td>
+          <td>
+            <span class="badge {{ r.badge }}">{{ r.status_label }}</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align: center; padding: 2.5rem 1rem;">
+    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 0.5rem;">
+      No student records found matching the selected filters.
+    </p>
+    <p style="font-size: 0.9rem; color: var(--color-text-secondary);">
+      Ensure course offerings have active student enrollments and consolidated CIE records.
+    </p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

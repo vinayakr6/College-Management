@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Enter Marks - {{ component.name }} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <span class="badge badge-primary" style="margin-bottom: 0.5rem;">{{ component.get_component_type_display }}</span>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">
+        {{ component.name }}: Marks Entry Sheet
+      </h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Course: <strong>{{ offering.course.code }} - {{ offering.course.title }}</strong> &bull; 
+        Max Achievable Marks: <strong style="color: var(--color-primary); font-size: 1.1rem;">{{ component.max_marks }}</strong> &bull;
+        Section: <strong>{% if offering.section %}Sec {{ offering.section.name }}{% else %}All Sections{% endif %}</strong>
+      </p>
+    </div>
+    <div>
+      <a href="{% url 'assessment:component_list' offering.pk %}" class="btn btn-outline">&larr; Back to Components</a>
+    </div>
+  </div>
+</div>
+
+{% if component.is_locked %}
+<div class="alert alert-warning mb-4">
+  <strong>Activity Locked:</strong> Marks for this assessment component have been frozen. Modifications are disabled.
+</div>
+{% endif %}
+
+<form method="post">
+  {% csrf_token %}
+
+  <div class="card mb-4">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem;">
+      <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">
+        Enrolled Class Roll ({{ student_rows|length }} Students)
+      </h3>
+      <span style="font-size: 0.85rem; color: var(--color-text-secondary);">
+        Valid marks range: 0.00 to {{ component.max_marks }}
+      </span>
+    </div>
+
+    {% if student_rows %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width: 50px;">#</th>
+            <th>USN</th>
+            <th>Student Name</th>
+            <th>Cohort</th>
+            <th style="width: 180px;">Marks Obtained (Max: {{ component.max_marks }})</th>
+            <th style="width: 120px; text-align: center;">Absent</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in student_rows %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td><strong><code>{{ row.student.usn }}</code></strong></td>
+            <td>{{ row.student.full_name }}</td>
+            <td>
+              <span class="badge badge-secondary" style="font-size: 0.75rem;">
+                {{ row.student.cohort.regulation_scheme.outcome_framework }}
+              </span>
+            </td>
+            <td>
+              <input type="number" 
+                     name="marks_{{ row.student.id }}" 
+                     id="marks_input_{{ row.student.id }}"
+                     class="form-control" 
+                     step="0.01" 
+                     min="0" 
+                     max="{{ component.max_marks }}" 
+                     value="{{ row.marks_obtained }}"
+                     placeholder="0.00 - {{ component.max_marks }}"
+                     {% if component.is_locked or row.is_absent %}disabled{% endif %}
+                     style="font-weight: 600;">
+            </td>
+            <td style="text-align: center;">
+              <input type="checkbox" 
+                     name="absent_{{ row.student.id }}" 
+                     id="absent_check_{{ row.student.id }}"
+                     class="form-check-input"
+                     {% if row.is_absent %}checked{% endif %}
+                     {% if component.is_locked %}disabled{% endif %}
+                     onchange="toggleAbsent(this, 'marks_input_{{ row.student.id }}')">
+            </td>
+            <td>
+              <input type="text" 
+                     name="remarks_{{ row.student.id }}" 
+                     class="form-control" 
+                     value="{{ row.remarks }}" 
+                     placeholder="Optional notes"
+                     {% if component.is_locked %}disabled{% endif %}
+                     style="padding: 0.25rem 0.5rem; font-size: 0.85rem;">
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if not component.is_locked %}
+    <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem; border-top: 1px solid var(--color-border); padding-top: 1rem;">
+      <a href="{% url 'assessment:component_list' offering.pk %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary" style="padding: 0.6rem 2rem; font-weight: 600;">
+        Save Marks Sheet
+      </button>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <p style="color: var(--color-text-secondary); text-align: center; padding: 2rem 0;">
+      No enrolled students found for this course offering.
+    </p>
+    {% endif %}
+  </div>
+</form>
+
+<script>
+function toggleAbsent(checkbox, inputId) {
+  var input = document.getElementById(inputId);
+  if (checkbox.checked) {
+    input.value = "0.00";
+    input.disabled = true;
+  } else {
+    input.disabled = false;
+  }
+}
+</script>
+{% endblock %}
