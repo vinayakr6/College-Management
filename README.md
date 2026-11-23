@@ -80,6 +80,9 @@ pip install -r requirements.txt
 
 # Phase 7: Historical CSV/XLSX Migration, 11/12-PO Preservation, Dry-Run & Provenance
 .\.venv\Scripts\python.exe manage.py seed_phase7_data
+
+# Phase 8: NBA Accreditation, 10 Criteria Readiness Matrix, SAR Criterion 3 Snapshots
+.\.venv\Scripts\python.exe manage.py seed_phase8_data
 ```
 
 This configuration seeds standard institutional groups and creates synthetic test accounts with password `CollegeAdmin@2026`:
@@ -92,7 +95,7 @@ This configuration seeds standard institutional groups and creates synthetic tes
 - `student_demo` (Student)
 - `auditor` (External Academic Auditor)
 
-### 5. Run System Verification Tests (All 78 Automated Tests Passing)
+### 5. Run System Verification Tests (All 97 Automated Tests Passing)
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test
@@ -188,6 +191,40 @@ Phase 7 delivers a dedicated historical ingestion and audit engine with regulato
   - Atomic transactions with support for safe partial commits (committing valid rows while isolating rejected rows).
   - Immutable `HistoricalProvenanceRecord` created for every imported entity, capturing source filename, row number, and verbatim input snapshot.
   - Section 5.10 Authorized Manual Entry interface for exceptional historical records with mandatory institutional justification.
+
+---
+
+## Phase 8: NBA Accreditation, Evidence Readiness & SAR Reporting
+
+Phase 8 delivers an accredited institutional control center for Self-Assessment Reports and evidence auditing:
+- **Official 10 NBA Criteria & Sub-criteria:**
+  - Tier-II (Affiliated Colleges) and Tier-I (Autonomous) criteria structures with official point allocations.
+  - Sub-criteria modeling: 3.1 (CO-PO correlations, 20 marks), 3.2 (CO attainment, 50 marks), and 3.3 (PO/PSO attainment, 50 marks).
+- **Evidence Readiness Matrix & Audit Dashboard:**
+  - Discrete checklist checkpoints for every sub-criterion with readiness status (`MISSING`, `IN_PROGRESS`, `SUBMITTED`, `VERIFIED`).
+  - Mathematical readiness meter: $\text{Readiness \%} = (\text{Verified Checkpoints} / \text{Total Required}) \times 100$.
+  - Visual status progress bars and actionable deficiency reports.
+- **Automated NBA SAR Criterion 3 Generation:**
+  - **Table B.3.1.1**: Course Outcomes with Revised Bloom's Taxonomy cognitive levels and targets.
+  - **Table B.3.1.2**: Articulation Matrix with correlation levels (1, 2, 3) and mandatory pedagogical justifications.
+  - **Table B.3.1.3**: Program Articulation Matrix (All Courses across curriculum &times; all POs/PSOs).
+  - **Table B.3.2.2**: Course Outcomes Attainment Record for all courses in CAY session.
+  - **Table B.3.3.2**: Program Outcomes and PSOs Evaluation Summary Matrix with Direct (80%), Indirect (20%), and Target Benchmark Gaps.
+- **Strict 11-PO / 12-PO Framework Coexistence in SAR Reports:**
+  - Pre-2025 schemes strictly display 12 PO columns (PO1 through PO12).
+  - 2025+ schemes strictly enforce 11 PO columns (PO1 through PO11), never emitting PO12 or synthetic outcomes.
+- **Zero Fake Metrics & Missing Data Diagnostics:**
+  - Transparent diagnostic engine highlighting unmapped outcomes, uncalculated courses, or missing marks.
+  - Diagnostic warnings CSV export for institutional corrective planning.
+- **Versioned Snapshots & Immutability Freezing:**
+  - Every calculation creates an immutable versioned snapshot (`SARDraftSnapshot` v1, v2...).
+  - Freezing mechanism permanently locks approved snapshots (`is_locked=True`, status `FROZEN_LOCKED`). Mutating a locked snapshot raises validation errors.
+- **Multi-Stage Human Peer-Review Sign-off Workflow:**
+  - Multi-tier formal verification: Program In-Charge &rarr; HOD Endorsement &rarr; IQAC Review &rarr; Principal Freeze.
+  - Full audit trail logging reviewer role, verdict, checklist confirmations, and substantive critique notes.
+- **Print & CSV Export Services:**
+  - Print-friendly layout styled with `@media print` CSS for official university and NBA review booklet generation.
+  - Instant CSV downloads for Table 3.1.3, Table 3.2.2, Table 3.3.2, and Diagnostic Warnings.
 
 ---
 

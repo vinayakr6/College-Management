@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Create{% endif %} Accreditation Cycle - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4" style="max-width: 800px; margin: 0 auto;">
+  <div class="card-header">
+    <h1 class="card-title" style="margin: 0;">{% if form.instance.pk %}Edit{% else %}Setup New{% endif %} NBA Accreditation Cycle</h1>
+    <p style="font-size: 0.8125rem; color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+      Governs official tier, applicable regulation scheme, framework (11-PO / 12-PO), and assessment years.
+    </p>
+  </div>
+
+  <form method="post" style="margin-top: 1.5rem;">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger mb-4">
+      {{ form.non_field_errors }}
+    </div>
+    {% endif %}
+
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+      <div>
+        <label style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem;">
+          Cycle Title *
+        </label>
+        {{ form.name }}
+        {{ form.name.errors }}
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem;">
+            Academic Program *
+          </label>
+          {{ form.program }}
+          {{ form.program.errors }}
+        </div>
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem;">
+            Accreditation Tier *
+          </label>
+          {{ form.tier }}
+          {{ form.tier.errors }}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem;">
+            VTU Regulation Scheme * (Enforces 11-PO / 12-PO)
+          </label>
+          {{ form.scheme }}
+          {{ form.scheme.errors }}
+        </div>
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem;">
+            Cycle Status *
+          </label>
+          {{ form.status }}
+          {{ form.status.errors }}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; background: #f8fafc; padding: 1rem; border-radius: var(--border-radius); border: 1px solid var(--color-border);">
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.8125rem; margin-bottom: 0.25rem;">
+            Current Academic Year (CAY) *
+          </label>
+          {{ form.cay_academic_year }}
+          {{ form.cay_academic_year.errors }}
+        </div>
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.8125rem; margin-bottom: 0.25rem;">
+            CAY Minus 1 (CAYm1)
+          </label>
+          {{ form.cay_minus_1 }}
+          {{ form.cay_minus_1.errors }}
+        </div>
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.8125rem; margin-bottom: 0.25rem;">
+            CAY Minus 2 (CAYm2)
+          </label>
+          {{ form.cay_minus_2 }}
+          {{ form.cay_minus_2.errors }}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem;">
+            Program / IQAC Coordinator
+          </label>
+          {{ form.coordinator }}
+          {{ form.coordinator.errors }}
+        </div>
+        <div>
+          <label style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem;">
+            Target SAR Submission Date
+          </label>
+          {{ form.target_submission_date }}
+          {{ form.target_submission_date.errors }}
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+        <a href="{% url 'nba:cycle_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Accreditation Cycle</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

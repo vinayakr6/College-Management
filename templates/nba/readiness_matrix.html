@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load nba_tags %}
+
+{% block title %}Evidence Readiness Matrix - {{ cycle.name }} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">NBA Evidence Readiness Matrix</h1>
+        <span class="badge badge-info">{{ cycle.get_tier_display }}</span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Program: <strong>{{ cycle.program.name }}</strong> &bull; Scheme: <strong>{{ cycle.scheme.name }}</strong> &bull; Assessment CAY: <strong>{{ cycle.cay_academic_year.name }}</strong>
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'nba:cycle_detail' pk=cycle.pk %}" class="btn btn-outline">&larr; Cycle Overview</a>
+      <a href="{% url 'nba:dashboard' %}" class="btn btn-outline">NBA Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<!-- Criterion Filter Tabs -->
+<div class="card mb-4" style="padding: 0.5rem;">
+  <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center;">
+    <span style="font-size: 0.8125rem; font-weight: 600; margin-right: 0.5rem; color: var(--color-text-secondary);">Criteria Filter:</span>
+    <a href="{% url 'nba:readiness_matrix' cycle_id=cycle.id %}" class="btn {% if not selected_criterion %}btn-primary{% else %}btn-outline{% endif %} btn-sm" style="font-size: 0.75rem;">
+      All (10 Criteria)
+    </a>
+    {% for c in criteria %}
+    <a href="{% url 'nba:readiness_matrix' cycle_id=cycle.id %}?criterion={{ c.criterion_number }}"
+       class="btn {% if selected_criterion == c.criterion_number|stringformat:'s' %}btn-primary{% else %}btn-outline{% endif %} btn-sm"
+       style="font-size: 0.75rem;">
+      C{{ c.criterion_number }} ({{ c.max_marks }}M)
+    </a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Evidence Items Checklist Table -->
+<div class="card">
+  <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <h2 class="card-title" style="margin: 0;">Required Evidence Checkpoints & Verification Status</h2>
+      <span style="font-size: 0.8125rem; color: var(--color-text-secondary);">
+        Updating checkpoint status recalculates criterion readiness meters.
+      </span>
+    </div>
+    <span class="badge badge-info">{{ items|length }} Items</span>
+  </div>
+
+  <div class="table-responsive" style="margin-top: 1rem;">
+    <table class="table table-striped" style="font-size: 0.8125rem;">
+      <thead>
+        <tr>
+          <th style="width: 80px;">Code</th>
+          <th>Evidence Artifact / Checkpoint</th>
+          <th>Sub-Criterion Title</th>
+          <th style="width: 90px;">Mandatory</th>
+          <th style="width: 140px;">Status</th>
+          <th style="width: 80px;">Score</th>
+          <th>Verification Notes & Sign-off</th>
+          <th style="width: 130px;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><strong>{{ item.sub_criterion.code }}</strong></td>
+          <td>
+            <strong>{{ item.title }}</strong>
+            {% if item.linked_evidence_records.exists %}
+            <div style="font-size: 0.75rem; color: var(--color-primary); margin-top: 0.2rem;">
+              📎 {{ item.linked_evidence_records.count }} vault document(s) attached
+            </div>
+            {% endif %}
+          </td>
+          <td style="color: var(--color-text-secondary);">{{ item.sub_criterion.title }}</td>
+          <td>
+            {% if item.is_mandatory %}
+            <span class="badge badge-danger">Required</span>
+            {% else %}
+            <span class="badge badge-neutral">Optional</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge {{ item.status|co_attainment_badge }}">{{ item.get_status_display }}</span>
+          </td>
+          <td>
+            <strong>{{ item.readiness_score }}%</strong>
+          </td>
+          <td>
+            {% if item.verified_by %}
+            <div style="font-size: 0.75rem; color: #16a34a; font-weight: 600;">
+              ✓ Verified by {{ item.verified_by.get_full_name|default:item.verified_by.username }}
+            </div>
+            {% endif %}
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">
+              {{ item.notes|default:"No remarks logged"|truncatechars:60 }}
+            </div>
+          </td>
+          <td>
+            <!-- Quick update form -->
+            <form method="post" action="{% url 'nba:readiness_update' pk=item.pk %}" style="display: flex; gap: 0.25rem;">
+              {% csrf_token %}
+              <select name="status" style="font-size: 0.75rem; padding: 0.2rem;" onchange="this.form.submit()">
+                <option value="MISSING" {% if item.status == 'MISSING' %}selected{% endif %}>Missing</option>
+                <option value="IN_PROGRESS" {% if item.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                <option value="SUBMITTED" {% if item.status == 'SUBMITTED' %}selected{% endif %}>Submitted</option>
+                <option value="VERIFIED" {% if item.status == 'VERIFIED' %}selected{% endif %}>Verified</option>
+                <option value="REVISION_REQUESTED" {% if item.status == 'REVISION_REQUESTED' %}selected{% endif %}>Revision</option>
+              </select>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">
+            No checklist items found for the selected criteria.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

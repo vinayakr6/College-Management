@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Accreditation Cycles - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">NBA Accreditation Cycles</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Active, historical, and planned NBA accreditation programs across departments.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'nba:dashboard' %}" class="btn btn-outline">&larr; NBA Dashboard</a>
+      <a href="{% url 'nba:cycle_add' %}" class="btn btn-primary">+ New Accreditation Cycle</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Cycle Name</th>
+          <th>Program</th>
+          <th>Tier</th>
+          <th>VTU Scheme & Framework</th>
+          <th>Assessment Period</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cycle in cycles %}
+        <tr>
+          <td>
+            <a href="{% url 'nba:cycle_detail' pk=cycle.pk %}" style="font-weight: 600; text-decoration: none; color: var(--color-primary);">
+              {{ cycle.name }}
+            </a>
+          </td>
+          <td>{{ cycle.program.code }} - {{ cycle.program.name }}</td>
+          <td><span class="badge badge-info">{{ cycle.get_tier_display }}</span></td>
+          <td>
+            <div>{{ cycle.scheme.name }}</div>
+            <span class="badge {% if cycle.scheme.outcome_framework == '11_PO' %}badge-success{% else %}badge-neutral{% endif %}" style="font-size: 0.7rem;">
+              {{ cycle.scheme.get_outcome_framework_display }}
+            </span>
+          </td>
+          <td>
+            <strong>CAY:</strong> {{ cycle.cay_academic_year.name }}<br>
+            <span style="font-size: 0.75rem; color: var(--color-text-secondary);">
+              CAYm1: {{ cycle.cay_minus_1.name|default:"-" }} &bull; CAYm2: {{ cycle.cay_minus_2.name|default:"-" }}
+            </span>
+          </td>
+          <td><span class="badge badge-warning">{{ cycle.get_status_display }}</span></td>
+          <td>
+            <div style="display: flex; gap: 0.25rem;">
+              <a href="{% url 'nba:cycle_detail' pk=cycle.pk %}" class="btn btn-outline btn-sm">Details</a>
+              <a href="{% url 'nba:readiness_matrix' cycle_id=cycle.id %}" class="btn btn-primary btn-sm">Readiness</a>
+              <a href="{% url 'nba:cycle_edit' pk=cycle.pk %}" class="btn btn-outline btn-sm">Edit</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">
+            No accreditation cycles found. Click <strong>+ New Accreditation Cycle</strong> to configure one.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

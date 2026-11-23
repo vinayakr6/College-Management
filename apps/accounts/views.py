@@ -23,6 +23,7 @@ from apps.assessment.models import CourseCIEConsolidation
 from apps.examinations.models import ExaminationSession, CourseExamResult, ResultPublicationState
 from apps.obe.models import CourseAttainmentRun, NBAEvidenceRecord, CourseOutcome
 from apps.historical_import.models import ImportBatch
+from apps.nba.models import NBACycle, SARDraftSnapshot
 
 
 class UserLoginView(LoginView):
@@ -78,6 +79,8 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context['nba_evidence_count'] = NBAEvidenceRecord.objects.count()
         context['course_outcomes_count'] = CourseOutcome.objects.count()
         context['migration_batches_count'] = ImportBatch.objects.count()
+        context['nba_cycles_count'] = NBACycle.objects.count()
+        context['sar_snapshots_count'] = SARDraftSnapshot.objects.count()
         context['total_users'] = UserProfile.objects.count()
 
         # Audit and system summary for administrators and auditors

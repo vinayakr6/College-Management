@@ -50,7 +50,10 @@
           Examinations
         </a>
         <a href="{% url 'obe:dashboard' %}" class="nav-link {% if 'obe' in request.path %}active{% endif %}">
-          OBE & NBA
+          OBE
+        </a>
+        <a href="{% url 'nba:dashboard' %}" class="nav-link {% if 'nba' in request.path %}active{% endif %}">
+          NBA Accreditation
         </a>
         <a href="{% url 'historical_import:batch_list' %}" class="nav-link {% if 'historical-import' in request.path %}active{% endif %}">
           Historical Import

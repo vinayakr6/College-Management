@@ -20,6 +20,7 @@ urlpatterns = [
     path('examinations/', include('apps.examinations.urls', namespace='examinations')),
     path('obe/', include('apps.obe.urls', namespace='obe')),
     path('historical-import/', include('apps.historical_import.urls', namespace='historical_import')),
+    path('nba/', include('apps.nba.urls', namespace='nba')),
 ]
 
 if settings.DEBUG:

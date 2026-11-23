@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load nba_tags %}
+
+{% block title %}{{ cycle.name }} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">{{ cycle.name }}</h1>
+        <span class="badge badge-info">{{ cycle.get_tier_display }}</span>
+        <span class="badge badge-warning">{{ cycle.get_status_display }}</span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Program: <strong>{{ cycle.program.name }} ({{ cycle.program.code }})</strong> &bull; Scheme: <strong>{{ cycle.scheme.name }}</strong>
+        &bull; Framework: <strong>{{ cycle.scheme.get_outcome_framework_display }}</strong>
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'nba:cycle_list' %}" class="btn btn-outline">&larr; All Cycles</a>
+      <a href="{% url 'nba:readiness_matrix' cycle_id=cycle.id %}" class="btn btn-primary">Evidence Matrix</a>
+      <form method="post" action="{% url 'nba:generate_sar_c3' cycle_id=cycle.id %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline">Generate SAR C3 Draft</button>
+      </form>
+      <a href="{% url 'nba:cycle_edit' pk=cycle.pk %}" class="btn btn-outline">Edit Cycle</a>
+    </div>
+  </div>
+</div>
+
+<!-- Assessment Years & Scheme Profile -->
+<div class="card mb-4">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+    <div>
+      <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Current Academic Year (CAY)</div>
+      <div style="font-size: 1.15rem; font-weight: 700; margin-top: 0.25rem;">{{ cycle.cay_academic_year.name }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Previous Year (CAYm1)</div>
+      <div style="font-size: 1.15rem; font-weight: 700; margin-top: 0.25rem;">{{ cycle.cay_minus_1.name|default:"Not specified" }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Pre-previous Year (CAYm2)</div>
+      <div style="font-size: 1.15rem; font-weight: 700; margin-top: 0.25rem;">{{ cycle.cay_minus_2.name|default:"Not specified" }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Target SAR Submission</div>
+      <div style="font-size: 1.15rem; font-weight: 700; margin-top: 0.25rem;">{{ cycle.target_submission_date|default:"TBD" }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Evidence Readiness Breakdown -->
+{% if overall_stats %}
+<div class="card mb-4" style="border-left: 4px solid {{ overall_stats.overall_color }};">
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">Accreditation Readiness Overview</h3>
+      <p style="color: var(--color-text-secondary); font-size: 0.8125rem; margin: 0.25rem 0 0 0;">
+        {{ overall_stats.verified_items }} of {{ overall_stats.total_items }} required checkpoints verified
+      </p>
+    </div>
+    <div style="font-size: 1.5rem; font-weight: 800; color: {{ overall_stats.overall_color }};">
+      {{ overall_stats.overall_pct }}%
+    </div>
+  </div>
+  <div style="width: 100%; background: #e2e8f0; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 0.75rem;">
+    <div style="width: {{ overall_stats.overall_pct }}%; background: {{ overall_stats.overall_color }}; height: 100%;"></div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Versioned SAR Draft Snapshots Table -->
+<div class="card">
+  <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <h2 class="card-title" style="margin: 0;">SAR Criterion 3 Report Versions</h2>
+    <form method="post" action="{% url 'nba:generate_sar_c3' cycle_id=cycle.id %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary btn-sm">+ Generate New SAR Draft</button>
+    </form>
+  </div>
+
+  <div class="table-responsive" style="margin-top: 0.75rem;">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Draft Title</th>
+          <th>Status</th>
+          <th>Locked</th>
+          <th>Created By</th>
+          <th>Timestamp</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for snap in snapshots %}
+        <tr>
+          <td><strong>v{{ snap.version }}</strong></td>
+          <td>
+            <a href="{% url 'nba:sar_detail' pk=snap.pk %}" style="font-weight: 600; text-decoration: none; color: var(--color-primary);">
+              {{ snap.title }}
+            </a>
+          </td>
+          <td><span class="badge {{ snap.status|co_attainment_badge }}">{{ snap.get_status_display }}</span></td>
+          <td>
+            {% if snap.is_locked %}
+            <span class="badge badge-success">🔒 Locked & Frozen</span>
+            {% else %}
+            <span class="badge badge-neutral">Mutable Draft</span>
+            {% endif %}
+          </td>
+          <td>{{ snap.created_by.get_full_name|default:snap.created_by.username }}</td>
+          <td>{{ snap.created_at|date:"d M Y, H:i" }}</td>
+          <td>
+            <a href="{% url 'nba:sar_detail' pk=snap.pk %}" class="btn btn-outline btn-sm">Inspect SAR &rarr;</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">
+            No SAR draft snapshots created yet. Click <strong>+ Generate New SAR Draft</strong> to create an immutable report snapshot.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

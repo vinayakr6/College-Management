@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% load nba_tags %}
+
+{% block title %}NBA Accreditation & IQAC Dashboard - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">NBA Accreditation & IQAC Control Center</h1>
+        <span class="badge badge-info">Phase 8 Active</span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Official NBA Tier-I &amp; Tier-II Accreditation Management &bull; Evidence Readiness Across All 10 Criteria &bull; SAR Criterion 3 Generation &bull; Human Peer-Review Sign-off
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'nba:cycle_list' %}" class="btn btn-outline">Accreditation Cycles</a>
+      <a href="{% url 'nba:attainment_dashboard' %}" class="btn btn-outline">Traceable Attainment</a>
+      <a href="{% url 'nba:missing_data_audit' %}" class="btn btn-outline">Missing Data Diagnostics</a>
+      {% if selected_cycle %}
+      <a href="{% url 'nba:readiness_matrix' cycle_id=selected_cycle.id %}" class="btn btn-primary">Evidence Matrix</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Cycle Selector Bar -->
+<div class="card mb-4" style="background: #f8fafc; border: 1px solid var(--color-border); padding: 0.75rem 1rem;">
+  <form method="get" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <strong style="font-size: 0.875rem; color: var(--color-text-primary);">Active Accreditation Cycle:</strong>
+      <select name="cycle" class="form-select" style="min-width: 320px; padding: 0.35rem 0.75rem; font-size: 0.875rem;" onchange="this.form.submit()">
+        {% for c in cycles %}
+        <option value="{{ c.id }}" {% if selected_cycle and selected_cycle.id == c.id %}selected{% endif %}>
+          {{ c.name }} [{{ c.get_tier_display }}] - CAY {{ c.cay_academic_year.name }}
+        </option>
+        {% empty %}
+        <option value="">No Accreditation Cycles configured</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display: flex; gap: 0.5rem; align-items: center;">
+      {% if selected_cycle %}
+      <span class="badge badge-info">{{ selected_cycle.scheme.name }}</span>
+      {% if selected_cycle.scheme.outcome_framework == '11_PO' %}
+      <span class="badge badge-success">11-PO Framework (2025+)</span>
+      {% else %}
+      <span class="badge badge-neutral">12-PO Framework (Pre-2025)</span>
+      {% endif %}
+      <a href="{% url 'nba:cycle_detail' pk=selected_cycle.pk %}" class="btn btn-outline btn-sm">Cycle Details &rarr;</a>
+      {% endif %}
+      <a href="{% url 'nba:cycle_add' %}" class="btn btn-primary btn-sm">+ New Cycle</a>
+    </div>
+  </form>
+</div>
+
+{% if selected_cycle and overall_stats %}
+<!-- Readiness Progress Overview -->
+<div class="card mb-4" style="border-left: 4px solid {{ overall_stats.overall_color }};">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">
+        Program Evidence Readiness: {{ selected_cycle.program.name }} ({{ selected_cycle.program.code }})
+      </h3>
+      <p style="color: var(--color-text-secondary); font-size: 0.825rem; margin: 0.25rem 0 0 0;">
+        Evaluation across all 10 NBA Criteria &bull; Target Submission: {{ selected_cycle.target_submission_date|default:"Not scheduled" }}
+      </p>
+    </div>
+    <div style="text-align: right;">
+      <div style="font-size: 1.75rem; font-weight: 800; color: {{ overall_stats.overall_color }};">
+        {{ overall_stats.overall_pct }}%
+      </div>
+      <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600; color: var(--color-text-secondary);">
+        Overall Verified Readiness
+      </span>
+    </div>
+  </div>
+
+  <div style="width: 100%; background: #e2e8f0; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 1rem;">
+    <div style="width: {{ overall_stats.overall_pct }}%; background: {{ overall_stats.overall_color }}; height: 100%; transition: width 0.3s ease;"></div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-border);">
+    <div>
+      <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Total Checkpoints</div>
+      <div style="font-size: 1.25rem; font-weight: 700;">{{ overall_stats.total_items }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.75rem; color: #16a34a; text-transform: uppercase; font-weight: 600;">Verified Evidence</div>
+      <div style="font-size: 1.25rem; font-weight: 700; color: #16a34a;">{{ overall_stats.verified_items }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.75rem; color: #d97706; text-transform: uppercase; font-weight: 600;">In Progress</div>
+      <div style="font-size: 1.25rem; font-weight: 700; color: #d97706;">{{ overall_stats.in_progress_items }}</div>
+    </div>
+    <div>
+      <div style="font-size: 0.75rem; color: #dc2626; text-transform: uppercase; font-weight: 600;">Missing Deficiencies</div>
+      <div style="font-size: 1.25rem; font-weight: 700; color: #dc2626;">{{ overall_stats.missing_items }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- 10 NBA Criteria Cards -->
+<div class="card mb-4">
+  <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <h2 class="card-title" style="margin: 0;">NBA 10 Criteria Readiness Audit Matrix</h2>
+      <p style="font-size: 0.8125rem; color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Tier-II Affiliated Engineering College Weightages &amp; Evidence Fulfillment
+      </p>
+    </div>
+    <a href="{% url 'nba:readiness_matrix' cycle_id=selected_cycle.id %}" class="btn btn-outline btn-sm">Full Audit Grid &rarr;</a>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
+    {% for c in criteria_breakdown %}
+    <div style="background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--border-radius); padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; position: relative;">
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+          <strong style="font-size: 0.9375rem; color: var(--color-text-primary);">
+            Criterion {{ c.criterion_number }}: {{ c.title }}
+          </strong>
+          <span class="badge {{ c.badge_class }}">{{ c.readiness_pct }}%</span>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--color-text-secondary); margin-bottom: 0.5rem;">
+          Max Marks: <strong>{{ c.max_marks }}</strong> &bull; Verified: <strong>{{ c.verified_items }}/{{ c.total_items }}</strong> items
+        </div>
+        <!-- Progress mini-bar -->
+        <div style="width: 100%; background: #e2e8f0; height: 6px; border-radius: 3px; overflow: hidden; margin-bottom: 0.75rem;">
+          <div style="width: {{ c.readiness_pct }}%; background: {{ c.bar_color }}; height: 100%;"></div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; border-top: 1px solid var(--color-border); padding-top: 0.5rem;">
+        {% if c.criterion_number == 3 %}
+        <form method="post" action="{% url 'nba:generate_sar_c3' cycle_id=selected_cycle.id %}" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary btn-sm" style="font-size: 0.75rem; padding: 0.2rem 0.5rem;">
+            Generate SAR C3 Draft
+          </button>
+        </form>
+        {% else %}
+        <span style="color: var(--color-text-secondary);">Evidence Checklist</span>
+        {% endif %}
+        <a href="{% url 'nba:readiness_matrix' cycle_id=selected_cycle.id %}?criterion={{ c.criterion_number }}" style="color: var(--color-primary); text-decoration: none; font-weight: 500;">
+          Review Items &rarr;
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Recent SAR Snapshots & Peer Reviews -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem;" class="mb-4">
+  <!-- SAR Criterion 3 Snapshots -->
+  <div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <h2 class="card-title" style="margin: 0;">SAR Criterion 3 Report Drafts</h2>
+      <form method="post" action="{% url 'nba:generate_sar_c3' cycle_id=selected_cycle.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline btn-sm">+ Re-calculate Draft</button>
+      </form>
+    </div>
+    <div class="table-responsive" style="margin-top: 0.75rem;">
+      <table class="table table-striped" style="font-size: 0.8125rem;">
+        <thead>
+          <tr>
+            <th>Version</th>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Generated</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for snap in recent_snapshots %}
+          <tr>
+            <td><strong>v{{ snap.version }}</strong></td>
+            <td>
+              <a href="{% url 'nba:sar_detail' pk=snap.pk %}" style="font-weight: 600; text-decoration: none; color: var(--color-primary);">
+                {{ snap.title|truncatechars:35 }}
+              </a>
+              {% if snap.is_locked %}
+              <span title="Permanently Locked" style="cursor: help;">🔒</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge {{ snap.status|co_attainment_badge }}">{{ snap.get_status_display }}</span>
+            </td>
+            <td>{{ snap.created_at|date:"d M Y" }}</td>
+            <td>
+              <a href="{% url 'nba:sar_detail' pk=snap.pk %}" class="btn btn-outline btn-sm" style="padding: 0.15rem 0.4rem; font-size: 0.75rem;">View &rarr;</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--color-text-secondary); padding: 1.5rem;">
+              No SAR Criterion 3 snapshots generated yet. Click <strong>Generate SAR C3 Draft</strong> to compile live attainment data.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Peer Reviews & Sign-offs -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title" style="margin: 0;">Accreditation Peer Reviews & Sign-Offs</h2>
+    </div>
+    <div style="margin-top: 0.75rem;">
+      {% for rev in recent_reviews %}
+      <div style="border-bottom: 1px solid var(--color-border); padding: 0.75rem 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <strong style="font-size: 0.875rem;">{{ rev.reviewer.get_full_name|default:rev.reviewer.username }} ({{ rev.reviewer_role }})</strong>
+          <span class="badge badge-info">{{ rev.get_action_display }}</span>
+        </div>
+        <p style="font-size: 0.8125rem; color: var(--color-text-primary); margin: 0.25rem 0 0 0;">
+          {{ rev.comments|truncatechars:100 }}
+        </p>
+        <div style="font-size: 0.75rem; color: var(--color-text-secondary); margin-top: 0.25rem;">
+          {{ rev.snapshot.title }} (v{{ rev.snapshot.version }}) &bull; {{ rev.created_at|timesince }} ago
+        </div>
+      </div>
+      {% empty %}
+      <div style="text-align: center; color: var(--color-text-secondary); padding: 1.5rem;">
+        No peer review sign-offs recorded yet.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% else %}
+<div class="card" style="text-align: center; padding: 3rem;">
+  <h3>No Active Accreditation Cycle Selected</h3>
+  <p style="color: var(--color-text-secondary); max-width: 500px; margin: 0.5rem auto 1.5rem auto;">
+    Configure an NBA Accreditation Cycle for your program to initiate evidence readiness tracking, CO-PO articulation matrices, and automated SAR drafts.
+  </p>
+  <a href="{% url 'nba:cycle_add' %}" class="btn btn-primary">+ Create New NBA Cycle</a>
+</div>
+{% endif %}
+{% endblock %}
