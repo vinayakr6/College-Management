@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Historical Data Migration & Provenance - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Historical Data Migration & Provenance</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Safe CSV and XLSX historical data import engine with column mapping, dry-run validation, duplicate detection, and tamper-evident provenance tracking.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'historical_import:provenance_audit' %}" class="btn btn-outline">Data Lineage & Provenance</a>
+      <a href="{% url 'historical_import:manual_entry' %}" class="btn btn-outline">Manual Exceptional Entry</a>
+      <a href="{% url 'historical_import:batch_upload' %}" class="btn btn-primary">+ Upload New Migration Batch</a>
+    </div>
+  </div>
+</div>
+
+<!-- Metrics summary cards -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid var(--color-primary);">
+    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Total Migration Batches</div>
+    <div style="font-size: 1.85rem; font-weight: 700; color: var(--color-text); margin-top: 0.25rem;">{{ total_batches }}</div>
+  </div>
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid #16a34a;">
+    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Committed Batches</div>
+    <div style="font-size: 1.85rem; font-weight: 700; color: #16a34a; margin-top: 0.25rem;">{{ committed_batches }}</div>
+  </div>
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid #0284c7;">
+    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Records Migrated</div>
+    <div style="font-size: 1.85rem; font-weight: 700; color: #0284c7; margin-top: 0.25rem;">{{ total_records_migrated }}</div>
+  </div>
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid #9333ea;">
+    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Provenance Records</div>
+    <div style="font-size: 1.85rem; font-weight: 700; color: #9333ea; margin-top: 0.25rem;">{{ total_provenance_count }}</div>
+  </div>
+</div>
+
+<!-- Sample Templates Bar -->
+<div class="card mb-4" style="background: #f8fafc; border: 1px dashed var(--color-border);">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+    <div>
+      <strong style="color: var(--color-text);">Download Standard Migration Templates:</strong>
+      <span style="color: var(--color-text-secondary); font-size: 0.875rem; margin-left: 0.5rem;">Pre-configured column structures for legacy imports</span>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'historical_import:download_template' import_type='STUDENTS' %}" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.35rem 0.65rem;">Students Template</a>
+      <a href="{% url 'historical_import:download_template' import_type='COURSES' %}" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.35rem 0.65rem;">Courses Template</a>
+      <a href="{% url 'historical_import:download_template' import_type='CO_PO_MAPPINGS' %}" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.35rem 0.65rem;">CO-PO Matrix (11/12-PO)</a>
+      <a href="{% url 'historical_import:download_template' import_type='EXAM_RESULTS' %}" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.35rem 0.65rem;">Exam Results Template</a>
+      <a href="{% url 'historical_import:download_template' import_type='FACULTY_ASSIGNMENTS' %}" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.35rem 0.65rem;">Faculty Template</a>
+    </div>
+  </div>
+</div>
+
+<!-- Filters and Batches Table -->
+<div class="card">
+  <form method="get" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.25rem; align-items: center;">
+    <input type="text" name="q" value="{{ search_query }}" placeholder="Search by batch ID or title..." class="form-control" style="max-width: 260px;">
+    
+    <select name="type" class="form-select" style="max-width: 220px;">
+      <option value="">-- All Import Types --</option>
+      {% for val, label in import_types %}
+      <option value="{{ val }}" {% if selected_type == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="status" class="form-select" style="max-width: 200px;">
+      <option value="">-- All Statuses --</option>
+      {% for val, label in status_choices %}
+      <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-outline">Filter</button>
+    {% if search_query or selected_type or selected_status %}
+    <a href="{% url 'historical_import:batch_list' %}" class="btn btn-outline" style="color: #ef4444;">Clear</a>
+    {% endif %}
+  </form>
+
+  <div style="overflow-x: auto;">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Batch ID</th>
+          <th>Title & Target Domain</th>
+          <th>Scheme / Framework</th>
+          <th>File & Format</th>
+          <th>Status</th>
+          <th>Metrics</th>
+          <th>Created By</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in batches %}
+        <tr>
+          <td>
+            <a href="{% url 'historical_import:batch_detail' pk=b.pk %}" style="font-family: monospace; font-weight: 600; color: var(--color-primary);">
+              {{ b.batch_id }}
+            </a>
+          </td>
+          <td>
+            <div style="font-weight: 600;">{{ b.title }}</div>
+            <div style="font-size: 0.8rem; color: var(--color-text-secondary);">{{ b.get_import_type_display }}</div>
+          </td>
+          <td>
+            {% if b.scheme %}
+            <span class="badge badge-info">{{ b.scheme.name }}</span>
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary); margin-top: 0.2rem;">{{ b.po_framework_label }}</div>
+            {% else %}
+            <span style="color: var(--color-text-secondary); font-size: 0.85rem;">Global / None</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="font-size: 0.85rem;">{{ b.source_filename }}</div>
+            <span class="badge" style="background: #f1f5f9; color: #475569; font-size: 0.75rem;">{{ b.file_format|upper }}</span>
+          </td>
+          <td>
+            {% if b.status == 'COMMITTED' %}
+              <span class="badge badge-success">&#10003; Committed</span>
+            {% elif b.status == 'PARTIALLY_COMMITTED' %}
+              <span class="badge badge-warning">Partial Commit</span>
+            {% elif b.status == 'VALIDATED' %}
+              <span class="badge badge-info">Validated (Dry-Run)</span>
+            {% elif b.status == 'MAPPED' %}
+              <span class="badge" style="background: #e0e7ff; color: #4338ca;">Mapped</span>
+            {% elif b.status == 'PENDING' %}
+              <span class="badge badge-warning">Pending Mapping</span>
+            {% else %}
+              <span class="badge badge-danger">{{ b.get_status_display }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="font-size: 0.85rem;">
+              <strong>{{ b.imported_rows }}</strong> / {{ b.total_rows }} imported
+            </div>
+            {% if b.error_rows > 0 or b.duplicate_rows > 0 %}
+            <div style="font-size: 0.75rem; color: #ef4444;">
+              {{ b.error_rows }} errors, {{ b.duplicate_rows }} duplicates
+            </div>
+            {% endif %}
+          </td>
+          <td>
+            <div style="font-size: 0.85rem;">{{ b.created_by.get_full_name|default:b.created_by.username }}</div>
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ b.created_at|date:"M d, Y" }}</div>
+          </td>
+          <td>
+            <div style="display: flex; gap: 0.35rem; align-items: center;">
+              {% if b.status == 'PENDING' %}
+              <a href="{% url 'historical_import:batch_mapping' pk=b.pk %}" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">Map Columns</a>
+              {% elif b.status == 'MAPPED' or b.status == 'VALIDATED' %}
+              <a href="{% url 'historical_import:batch_dry_run' pk=b.pk %}" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">Dry-Run</a>
+              {% endif %}
+              <a href="{% url 'historical_import:batch_detail' pk=b.pk %}" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">View</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--color-text-secondary);">
+            No historical migration batches found. Click <strong>+ Upload New Migration Batch</strong> to begin importing historical records.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.5rem;">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-outline">&laquo; Previous</a>
+    {% endif %}
+    <span style="padding: 0.5rem 1rem; color: var(--color-text-secondary);">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-outline">Next &raquo;</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

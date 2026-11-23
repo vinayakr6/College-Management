@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'apps.assessment.apps.AssessmentConfig',
     'apps.examinations.apps.ExaminationsConfig',
     'apps.obe.apps.ObeConfig',
+    'apps.historical_import.apps.HistoricalImportConfig',
 ]
 
 MIDDLEWARE = [

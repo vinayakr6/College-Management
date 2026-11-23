@@ -22,6 +22,7 @@ from apps.attendance.models import ClassSession, AttendanceRecord
 from apps.assessment.models import CourseCIEConsolidation
 from apps.examinations.models import ExaminationSession, CourseExamResult, ResultPublicationState
 from apps.obe.models import CourseAttainmentRun, NBAEvidenceRecord, CourseOutcome
+from apps.historical_import.models import ImportBatch
 
 
 class UserLoginView(LoginView):
@@ -76,6 +77,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context['attainment_runs_count'] = CourseAttainmentRun.objects.filter(is_latest=True).count()
         context['nba_evidence_count'] = NBAEvidenceRecord.objects.count()
         context['course_outcomes_count'] = CourseOutcome.objects.count()
+        context['migration_batches_count'] = ImportBatch.objects.count()
         context['total_users'] = UserProfile.objects.count()
 
         # Audit and system summary for administrators and auditors

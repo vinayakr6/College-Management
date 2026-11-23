@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% load historical_tags %}
+
+{% block title %}Dry-Run Validation - Batch {{ batch.batch_id }}{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="font-size: 0.85rem; font-weight: 600; color: var(--color-primary); text-transform: uppercase;">Step 3 of 4: Dry-Run Validation & Conflict Detection</div>
+      <h2 style="margin: 0.25rem 0 0 0; font-size: 1.5rem; font-weight: 700;">Dry-Run Results: {{ batch.title }}</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Batch <code>{{ batch.batch_id }}</code> &bull; Source: <strong>{{ batch.source_filename }}</strong> ({{ batch.get_import_type_display }})
+        {% if batch.scheme %}
+        &bull; Scheme: <span class="badge badge-info">{{ batch.scheme.name }} ({{ batch.po_framework_label }})</span>
+        {% endif %}
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'historical_import:batch_mapping' pk=batch.pk %}" class="btn btn-outline">&larr; Reconfigure Mapping</a>
+      {% if batch.error_rows > 0 or batch.duplicate_rows > 0 %}
+      <a href="{% url 'historical_import:export_errors' pk=batch.pk %}" class="btn btn-outline" style="color: #ef4444; border-color: #ef4444;">
+        &darr; Download Rejection & Errors CSV
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Validation Metrics Summary -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid var(--color-primary);">
+    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Total Rows Processed</div>
+    <div style="font-size: 2rem; font-weight: 700; color: var(--color-text); margin-top: 0.25rem;">{{ batch.total_rows }}</div>
+  </div>
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid #16a34a;">
+    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Valid Rows (Ready)</div>
+    <div style="font-size: 2rem; font-weight: 700; color: #16a34a; margin-top: 0.25rem;">{{ batch.valid_rows }}</div>
+  </div>
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid #ef4444;">
+    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Validation Errors</div>
+    <div style="font-size: 2rem; font-weight: 700; color: #ef4444; margin-top: 0.25rem;">{{ batch.error_rows }}</div>
+  </div>
+  <div class="card" style="padding: 1.25rem; border-left: 4px solid #f59e0b;">
+    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Duplicates Detected</div>
+    <div style="font-size: 2rem; font-weight: 700; color: #f59e0b; margin-top: 0.25rem;">{{ batch.duplicate_rows }}</div>
+  </div>
+</div>
+
+<!-- Errors & Duplicates Section (if any) -->
+{% if error_rows or duplicate_rows %}
+<div class="card mb-4" style="border-left: 4px solid #ef4444;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #b91c1c;">
+      Validation Issues & Duplicate Conflicts Detected ({{ batch.error_rows|add:batch.duplicate_rows }})
+    </h3>
+    <a href="{% url 'historical_import:export_errors' pk=batch.pk %}" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.25rem 0.6rem;">
+      Download Full Error Report (.csv)
+    </a>
+  </div>
+  <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 1rem;">
+    The rows below violated domain constraints or matched existing records. In safe partial commit mode, these rows will be safely bypassed without corrupting valid data.
+  </p>
+
+  <div style="overflow-x: auto; max-height: 320px; border: 1px solid var(--color-border); border-radius: var(--border-radius);">
+    <table class="table" style="font-size: 0.85rem; margin: 0;">
+      <thead style="background: #fee2e2; position: sticky; top: 0;">
+        <tr>
+          <th>Row #</th>
+          <th>Status</th>
+          <th>Key Issue / Message</th>
+          <th>Raw Input Snapshot</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in error_rows %}
+        <tr>
+          <td style="font-weight: 700; color: #b91c1c;">Row {{ r.row_number }}</td>
+          <td><span class="badge badge-danger">Validation Error</span></td>
+          <td>
+            {% for e in r.errors %}
+            <div style="color: #b91c1c;">&bull; <strong>{{ e.field }}:</strong> {{ e.message }}</div>
+            {% endfor %}
+          </td>
+          <td style="font-family: monospace; font-size: 0.75rem; color: #475569;">
+            {{ r.raw_data }}
+          </td>
+        </tr>
+        {% endfor %}
+
+        {% for r in duplicate_rows %}
+        <tr>
+          <td style="font-weight: 700; color: #b45309;">Row {{ r.row_number }}</td>
+          <td><span class="badge badge-warning">Duplicate Detected</span></td>
+          <td style="color: #b45309;">
+            {{ r.duplicate_reason }}
+          </td>
+          <td style="font-family: monospace; font-size: 0.75rem; color: #475569;">
+            {{ r.raw_data }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Valid Rows Preview -->
+{% if valid_rows %}
+<div class="card mb-4">
+  <h3 style="margin-top: 0; font-size: 1.15rem; font-weight: 700; color: #15803d; margin-bottom: 0.75rem;">
+    Sample Valid Rows Ready for Safe Commit (Showing {{ valid_rows|length }} of {{ batch.valid_rows }})
+  </h3>
+  <div style="overflow-x: auto; max-height: 240px; border: 1px solid var(--color-border); border-radius: var(--border-radius);">
+    <table class="table" style="font-size: 0.85rem; margin: 0;">
+      <thead style="background: #dcfce7; position: sticky; top: 0;">
+        <tr>
+          <th>Row #</th>
+          <th>Status</th>
+          <th>Transformed Entity Attributes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in valid_rows %}
+        <tr>
+          <td style="font-weight: 600;">Row {{ r.row_number }}</td>
+          <td><span class="badge badge-success">&#10003; Valid</span></td>
+          <td style="font-family: monospace; font-size: 0.8rem;">
+            {{ r.parsed_data }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Step 4 Authorization & Commit Card -->
+<div class="card" style="background: #f8fafc; border: 2px solid {% if batch.valid_rows > 0 %}#16a34a{% else %}#ef4444{% endif %};">
+  <h3 style="margin-top: 0; font-size: 1.2rem; font-weight: 700; color: var(--color-text);">
+    Authorize Commit to Database
+  </h3>
+
+  {% if batch.valid_rows > 0 %}
+  <form method="post" action="{% url 'historical_import:batch_commit' pk=batch.pk %}">
+    {% csrf_token %}
+
+    <div style="margin-bottom: 1rem;">
+      <div class="form-check" style="margin-bottom: 0.5rem;">
+        {{ commit_form.allow_partial }}
+        <label class="form-check-label" for="{{ commit_form.allow_partial.id_for_label }}" style="font-weight: 600;">
+          {{ commit_form.allow_partial.label }}
+        </label>
+        <div style="font-size: 0.8rem; color: var(--color-text-secondary); margin-left: 1.5rem;">
+          Recommended: Commits all {{ batch.valid_rows }} valid rows while safely leaving error and duplicate rows uncommitted for later correction.
+        </div>
+      </div>
+
+      <div class="form-check">
+        {{ commit_form.confirmation }}
+        <label class="form-check-label" for="{{ commit_form.confirmation.id_for_label }}" style="font-weight: 600; color: #b91c1c;">
+          {{ commit_form.confirmation.label }}
+        </label>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <a href="{% url 'historical_import:batch_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary" style="background: #16a34a; border-color: #16a34a; font-size: 1rem; padding: 0.6rem 1.25rem;">
+        &#10003; Commit Valid Records to Database Now
+      </button>
+    </div>
+  </form>
+  {% else %}
+  <p style="color: #ef4444; font-weight: 600; margin-bottom: 1rem;">
+    Zero valid rows were found in this batch. Please download the error report, rectify issues in your spreadsheet, and upload a corrected file.
+  </p>
+  <a href="{% url 'historical_import:batch_upload' %}" class="btn btn-primary">Upload Corrected File</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Authorized Manual Historical Entry - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Authorized Manual Historical Entry</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        VTU / NBA Section 5.10 compliance interface: Allows authorized manual entry of exceptional historical records with required institutional justification.
+      </p>
+    </div>
+    <a href="{% url 'historical_import:batch_list' %}" class="btn btn-outline">&larr; Back to Batches</a>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start;">
+  <!-- Form -->
+  <div class="card">
+    <h3 style="margin-top: 0; font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">
+      New Exceptional Record
+    </h3>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="form-label" style="font-weight: 600;">Entity Record Type *</label>
+        {{ form.record_type }}
+        {% if form.record_type.errors %}<div class="text-danger small">{{ form.record_type.errors }}</div>{% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" style="font-weight: 600;">Primary Entity Identifier (USN / Course Code / Emp ID) *</label>
+        {{ form.entity_identifier }}
+        <div class="form-text text-muted">{{ form.entity_identifier.help_text }}</div>
+        {% if form.entity_identifier.errors %}<div class="text-danger small">{{ form.entity_identifier.errors }}</div>{% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" style="font-weight: 600;">Record Title / Summary *</label>
+        {{ form.title }}
+        {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors }}</div>{% endif %}
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="mb-3">
+          <label class="form-label" style="font-weight: 600;">Regulation Scheme</label>
+          {{ form.scheme }}
+          {% if form.scheme.errors %}<div class="text-danger small">{{ form.scheme.errors }}</div>{% endif %}
+        </div>
+        <div class="mb-3">
+          <label class="form-label" style="font-weight: 600;">Academic Year</label>
+          {{ form.academic_year }}
+          {% if form.academic_year.errors %}<div class="text-danger small">{{ form.academic_year.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" style="font-weight: 600;">Structured Record Attributes (JSON Payload) *</label>
+        {{ form.json_payload }}
+        <div class="form-text text-muted">{{ form.json_payload.help_text }}</div>
+        {% if form.json_payload.errors %}<div class="text-danger small">{{ form.json_payload.errors }}</div>{% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" style="font-weight: 600;">Institutional Justification & Audit Rationale *</label>
+        {{ form.justification }}
+        <div class="form-text text-muted">{{ form.justification.help_text }}</div>
+        {% if form.justification.errors %}<div class="text-danger small">{{ form.justification.errors }}</div>{% endif %}
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+        <button type="submit" class="btn btn-primary">&#10003; Save & Log Exceptional Record</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Recent Exceptional Records -->
+  <div class="card">
+    <h3 style="margin-top: 0; font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">
+      Recent Exceptional Records Audit ({{ recent_records|length }})
+    </h3>
+
+    <div style="overflow-x: auto;">
+      <table class="table" style="font-size: 0.85rem;">
+        <thead>
+          <tr>
+            <th>Identifier</th>
+            <th>Type</th>
+            <th>Justification</th>
+            <th>Entered By</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in recent_records %}
+          <tr>
+            <td style="font-family: monospace; font-weight: 700;">{{ r.entity_identifier }}</td>
+            <td><span class="badge badge-info">{{ r.get_record_type_display }}</span></td>
+            <td>
+              <div>{{ r.title }}</div>
+              <div style="font-size: 0.75rem; color: var(--color-text-secondary); margin-top: 0.2rem;">
+                {{ r.justification|truncatechars:70 }}
+              </div>
+            </td>
+            <td>
+              <div>{{ r.entered_by.get_full_name|default:r.entered_by.username }}</div>
+              <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ r.created_at|date:"M d, Y" }}</div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="4" style="text-align: center; color: var(--color-text-secondary); padding: 2rem;">
+              No manual exceptional records recorded yet.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Institutional Data Lineage & Provenance - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Institutional Data Lineage & Provenance Explorer</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Immutable audit trail connecting every migrated student, course, outcome mapping, and mark back to its exact source file and original row for NBA & NAAC accreditation verification.
+      </p>
+    </div>
+    <a href="{% url 'historical_import:batch_list' %}" class="btn btn-outline">&larr; Back to Migration Batches</a>
+  </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="card mb-4">
+  <form method="get" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+    <input type="text" name="q" value="{{ search_query }}" placeholder="Search by USN, course code, representation, or filename..." class="form-control" style="max-width: 380px;">
+
+    <select name="model" class="form-select" style="max-width: 220px;">
+      <option value="">-- All Target Entities --</option>
+      {% for m in models_list %}
+      <option value="{{ m }}" {% if selected_model == m %}selected{% endif %}>{{ m }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-outline">Search Lineage</button>
+    {% if search_query or selected_model %}
+    <a href="{% url 'historical_import:provenance_audit' %}" class="btn btn-outline" style="color: #ef4444;">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Provenance Records Table -->
+<div class="card">
+  <div style="overflow-x: auto;">
+    <table class="table" style="font-size: 0.85rem;">
+      <thead>
+        <tr>
+          <th>Target Entity</th>
+          <th>Identifier</th>
+          <th>Institutional Representation</th>
+          <th>Source File & Row</th>
+          <th>Batch Reference</th>
+          <th>Migrated By</th>
+          <th>Raw Source Snapshot</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td><span class="badge" style="background: #e0e7ff; color: #4338ca;">{{ r.target_model }}</span></td>
+          <td style="font-family: monospace; font-weight: 700;">{{ r.target_object_id }}</td>
+          <td>{{ r.target_repr }}</td>
+          <td>
+            <div style="font-weight: 600;">{{ r.source_filename }}</div>
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">Row {{ r.source_row_number }}</div>
+          </td>
+          <td>
+            <a href="{% url 'historical_import:batch_detail' pk=r.batch.pk %}" style="font-family: monospace; font-size: 0.8rem; color: var(--color-primary);">
+              {{ r.batch.batch_id }}
+            </a>
+          </td>
+          <td>
+            <div>{{ r.imported_by.get_full_name|default:r.imported_by.username }}</div>
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ r.imported_at|date:"Y-m-d H:i" }}</div>
+          </td>
+          <td>
+            <details style="font-size: 0.75rem; cursor: pointer;">
+              <summary style="color: var(--color-primary); font-weight: 600;">View verbatim payload</summary>
+              <pre style="background: #f1f5f9; padding: 0.5rem; border-radius: 4px; max-width: 250px; overflow-x: auto; margin-top: 0.25rem;">{{ r.source_raw_data }}</pre>
+            </details>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--color-text-secondary);">
+            No provenance lineage records match your criteria.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.5rem;">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_model %}&model={{ selected_model }}{% endif %}" class="btn btn-outline">&laquo; Previous</a>
+    {% endif %}
+    <span style="padding: 0.5rem 1rem; color: var(--color-text-secondary);">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_model %}&model={{ selected_model }}{% endif %}" class="btn btn-outline">Next &raquo;</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

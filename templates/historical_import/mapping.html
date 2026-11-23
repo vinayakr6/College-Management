@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load historical_tags %}
+
+{% block title %}Map Columns - Batch {{ batch.batch_id }}{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="font-size: 0.85rem; font-weight: 600; color: var(--color-primary); text-transform: uppercase;">Step 2 of 4: Column Mapping & Scheme Alignment</div>
+      <h2 style="margin: 0.25rem 0 0 0; font-size: 1.5rem; font-weight: 700;">Map Columns for Batch {{ batch.batch_id }}</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Match columns from your uploaded file (<strong>{{ batch.source_filename }}</strong>) to required application fields.
+        {% if batch.scheme %}
+        <span class="badge badge-info" style="margin-left: 0.5rem;">Target Scheme: {{ batch.scheme.name }} ({{ batch.po_framework_label }})</span>
+        {% endif %}
+      </p>
+    </div>
+    <a href="{% url 'historical_import:batch_detail' pk=batch.pk %}" class="btn btn-outline">&larr; Batch Details</a>
+  </div>
+</div>
+
+<!-- Raw File Preview -->
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+    <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700;">Uploaded File Preview (First {{ preview_rows|length }} rows of ~{{ total_estimated_rows }} rows)</h3>
+    <span style="font-size: 0.85rem; color: var(--color-text-secondary);">Format: {{ batch.file_format|upper }}</span>
+  </div>
+
+  <div style="overflow-x: auto; max-height: 240px; border: 1px solid var(--color-border); border-radius: var(--border-radius);">
+    <table class="table" style="font-size: 0.8rem; margin: 0;">
+      <thead style="background: #f1f5f9; position: sticky; top: 0;">
+        <tr>
+          <th style="padding: 0.4rem 0.6rem;">#</th>
+          {% for h in headers %}
+          <th style="padding: 0.4rem 0.6rem;">{{ h }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for prow in preview_rows %}
+        <tr>
+          <td style="font-weight: 600; color: var(--color-text-secondary); padding: 0.35rem 0.6rem;">{{ prow.row_number }}</td>
+          {% for h in headers %}
+          <td style="padding: 0.35rem 0.6rem;">{{ prow.data|dict_get:h }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Mapping Form -->
+<div class="card">
+  <h3 style="margin-top: 0; font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">
+    Map Target Fields for {{ batch.get_import_type_display }}
+  </h3>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <div style="overflow-x: auto;">
+      <table class="table">
+        <thead>
+          <tr style="background: #f8fafc;">
+            <th style="width: 30%;">Target Application Field</th>
+            <th style="width: 45%;">Source File Column</th>
+            <th style="width: 25%;">Sample Value from File</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for field in form %}
+          <tr>
+            <td>
+              <label for="{{ field.id_for_label }}" style="font-weight: 600; display: block; margin-bottom: 0.2rem;">
+                {{ field.label }}
+              </label>
+              {% if field.errors %}
+              <div style="color: #ef4444; font-size: 0.8rem;">{{ field.errors }}</div>
+              {% endif %}
+            </td>
+            <td>
+              {{ field }}
+            </td>
+            <td>
+              <span id="sample_{{ field.name }}" style="font-family: monospace; font-size: 0.85rem; color: var(--color-text-secondary);">
+                {% if preview_rows and preview_rows.0.data %}
+                  {% with val=field.value %}
+                    {% if val %}
+                      {{ preview_rows.0.data|dict_get:val|default:"-" }}
+                    {% else %}
+                      -
+                    {% endif %}
+                  {% endwith %}
+                {% else %}
+                  -
+                {% endif %}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+      <a href="{% url 'historical_import:batch_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Mapping & Run Dry-Run Validation &rarr;</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

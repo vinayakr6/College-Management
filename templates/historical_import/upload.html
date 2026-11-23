@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Migration Batch - Historical Data Migration{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="font-size: 0.85rem; font-weight: 600; color: var(--color-primary); text-transform: uppercase;">Step 1 of 4: File Upload & Metadata</div>
+      <h2 style="margin: 0.25rem 0 0 0; font-size: 1.5rem; font-weight: 700;">Upload Historical Migration Spreadsheet</h2>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+        Upload legacy CSV or XLSX files. Supports historical students, course catalogs, CO-PO articulation matrices (11-PO/12-PO), CIE/SEE marks, and faculty assignments.
+      </p>
+    </div>
+    <a href="{% url 'historical_import:batch_list' %}" class="btn btn-outline">&larr; Back to Batches</a>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: start;">
+  <!-- Upload Form -->
+  <div class="card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="form-label" style="font-weight: 600;">Migration Batch Title *</label>
+        {{ form.title }}
+        <div class="form-text text-muted">{{ form.title.help_text }}</div>
+        {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors }}</div>{% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" style="font-weight: 600;">Target Domain Entity / Import Type *</label>
+        {{ form.import_type }}
+        <div class="form-text text-muted">Select the specific entity model this legacy dataset maps into.</div>
+        {% if form.import_type.errors %}<div class="text-danger small">{{ form.import_type.errors }}</div>{% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" style="font-weight: 600;">Spreadsheet File (.csv or .xlsx) *</label>
+        {{ form.file }}
+        <div class="form-text text-muted">{{ form.file.help_text }}</div>
+        {% if form.file.errors %}<div class="text-danger small">{{ form.file.errors }}</div>{% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" style="font-weight: 600;">VTU Regulation Scheme (Optional Default)</label>
+        {{ form.scheme }}
+        <div class="form-text text-muted">{{ form.scheme.help_text }}</div>
+        {% if form.scheme.errors %}<div class="text-danger small">{{ form.scheme.errors }}</div>{% endif %}
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="mb-3">
+          <label class="form-label" style="font-weight: 600;">Program (Optional Default)</label>
+          {{ form.program }}
+          {% if form.program.errors %}<div class="text-danger small">{{ form.program.errors }}</div>{% endif %}
+        </div>
+        <div class="mb-3">
+          <label class="form-label" style="font-weight: 600;">Academic Year (Optional Default)</label>
+          {{ form.academic_year }}
+          {% if form.academic_year.errors %}<div class="text-danger small">{{ form.academic_year.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" style="font-weight: 600;">Provenance Notes & Institutional Lineage</label>
+        {{ form.notes }}
+        <div class="form-text text-muted">{{ form.notes.help_text }}</div>
+        {% if form.notes.errors %}<div class="text-danger small">{{ form.notes.errors }}</div>{% endif %}
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+        <a href="{% url 'historical_import:batch_list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Upload & Proceed to Column Mapping &rarr;</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Guidelines Sidebar -->
+  <div>
+    <div class="card mb-3" style="background: #f8fafc; border-left: 4px solid var(--color-primary);">
+      <h3 style="margin-top: 0; font-size: 1rem; font-weight: 700; color: var(--color-primary);">Safe Migration Rules</h3>
+      <ul style="margin: 0.5rem 0 0 1.25rem; padding: 0; font-size: 0.85rem; color: var(--color-text-secondary); line-height: 1.6;">
+        <li><strong>No silent overwrites:</strong> Existing student, course, or assessment records are flagged as duplicates and never destroyed.</li>
+        <li><strong>11-PO / 12-PO Coexistence:</strong> Pre-2025 schemes preserve 12 POs. 2025+ schemes enforce 11 POs. PO12 mappings on 2025+ schemes are automatically rejected as invalid.</li>
+        <li><strong>Full dry-run:</strong> Every file undergoes non-destructive dry-run validation before committing.</li>
+        <li><strong>Permanent provenance:</strong> Every imported record stores source filename, row number, and raw data for accreditation evidence.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0; font-size: 1rem; font-weight: 700;">Template Downloads</h3>
+      <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 0.75rem;">
+        Need the exact columns? Download starter templates:
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <a href="{% url 'historical_import:download_template' import_type='STUDENTS' %}" class="btn btn-outline" style="text-align: left; font-size: 0.85rem;">&darr; Students CSV Template</a>
+        <a href="{% url 'historical_import:download_template' import_type='COURSES' %}" class="btn btn-outline" style="text-align: left; font-size: 0.85rem;">&darr; Courses CSV Template</a>
+        <a href="{% url 'historical_import:download_template' import_type='CO_PO_MAPPINGS' %}" class="btn btn-outline" style="text-align: left; font-size: 0.85rem;">&darr; CO-PO (11/12-PO) Template</a>
+        <a href="{% url 'historical_import:download_template' import_type='EXAM_RESULTS' %}" class="btn btn-outline" style="text-align: left; font-size: 0.85rem;">&darr; Exam Results CSV Template</a>
+        <a href="{% url 'historical_import:download_template' import_type='FACULTY_ASSIGNMENTS' %}" class="btn btn-outline" style="text-align: left; font-size: 0.85rem;">&darr; Faculty Assignments Template</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

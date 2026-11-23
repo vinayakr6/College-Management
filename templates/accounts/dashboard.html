@@ -221,19 +221,19 @@
       </div>
     </div>
 
-    <!-- Phase 7: Scheduled Next -->
-    <div class="module-item">
+    <!-- Phase 7: Historical Data Migration -->
+    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
       <div>
-        <div class="module-phase">Phase 7</div>
-        <div class="module-title">Historical Data Migration</div>
-        <div class="module-desc">Safe XLSX/CSV dry-run importer, row validation, provenance tracking, and error downloads.</div>
+        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 7 (Active)</div>
+        <div class="module-title"><a href="{% url 'historical_import:batch_list' %}" style="color: inherit; text-decoration: none;">Historical Data Migration &amp; Provenance</a></div>
+        <div class="module-desc">Safe XLSX/CSV dry-run importer, row validation, 11/12-PO preservation, duplicate detection, and provenance tracking.</div>
       </div>
       <div style="margin-top: 0.5rem;">
-        <span class="badge badge-neutral">Scheduled Next</span>
+        <a href="{% url 'historical_import:batch_list' %}" class="badge badge-success" style="text-decoration: none;">Launch Importer &rarr;</a>
       </div>
     </div>
 
-    <!-- Phase 8 -->
+    <!-- Phase 8: Scheduled Next -->
     <div class="module-item">
       <div>
         <div class="module-phase">Phase 8</div>
@@ -241,8 +241,9 @@
         <div class="module-desc">Criterion evidence readiness dashboards, reproducible reports, and review drafts.</div>
       </div>
       <div style="margin-top: 0.5rem;">
-        <span class="badge badge-neutral">Upcoming</span>
+        <span class="badge badge-neutral">Scheduled Next</span>
       </div>
+    </div>
     </div>
 
     <!-- Phase 10 -->

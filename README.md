@@ -77,6 +77,9 @@ pip install -r requirements.txt
 
 # Phase 6: PEOs, PSOs, 11-PO/12-PO Frameworks, CO-PO Matrices, Attainment & NBA Evidence
 .\.venv\Scripts\python.exe manage.py seed_phase6_data
+
+# Phase 7: Historical CSV/XLSX Migration, 11/12-PO Preservation, Dry-Run & Provenance
+.\.venv\Scripts\python.exe manage.py seed_phase7_data
 ```
 
 This configuration seeds standard institutional groups and creates synthetic test accounts with password `CollegeAdmin@2026`:
@@ -161,6 +164,30 @@ Phase 6 implements a comprehensive, audit-ready OBE attainment engine and NBA Cr
 - **Seed Command & Automated Tests:**
   - Seed command `seed_phase6_data` populates official POs, PEOs, PSOs, COs, matrices, policies, attainment runs, and evidence.
   - Comprehensive unit test suite covering framework coexistence, boundary validations, matrix formulas, immutability, and role-based access.
+
+---
+
+## Phase 7: Historical Data Migration, Scheme Preservation & Provenance
+
+Phase 7 delivers a dedicated historical ingestion and audit engine with regulatory compliance:
+- **Spreadsheet Ingestion (CSV & XLSX):**
+  - High-performance parsing supporting both CSV (with UTF-8 / BOM / Latin-1 auto-decoding) and native Excel (`.xlsx` using OpenPyXL).
+  - Previews top rows, validates headers, and cleans whitespace and type irregularities.
+- **Intelligent Column Mapping:**
+  - Auto-suggests column alignments using fuzzy header heuristics across 5 academic entity schemas (Students, Courses, CO-PO Matrices, Exam Results, Faculty Assignments).
+  - Live preview mapping UI displays sample file values alongside application field selectors with mandatory field enforcement.
+- **11-PO / 12-PO Framework Preservation & Coexistence:**
+  - Pre-2025 schemes: Fully validates and retains 12-PO framework correlations (PO1 through PO12).
+  - 2025+ schemes: Enforces strict 11-PO framework boundary (PO1 through PO11), automatically catching and rejecting invalid PO12 attempts as validation errors.
+  - Zero-fabrication rule strictly respected.
+- **Conflict Detection & Non-Destructive Dry-Run:**
+  - Detects duplicate keys within the batch file itself (intra-batch duplicates).
+  - Queries database tables to prevent silent overwrites or mutation of existing institutional records.
+  - Generates downloadable CSV error logs with row numbers, raw inputs, and detailed error messages.
+- **Safe Partial Commit & Full Provenance:**
+  - Atomic transactions with support for safe partial commits (committing valid rows while isolating rejected rows).
+  - Immutable `HistoricalProvenanceRecord` created for every imported entity, capturing source filename, row number, and verbatim input snapshot.
+  - Section 5.10 Authorized Manual Entry interface for exceptional historical records with mandatory institutional justification.
 
 ---
 
