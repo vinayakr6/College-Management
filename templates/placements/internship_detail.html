@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}{{ internship.student.usn }} - {{ internship.organization_name }} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">{{ internship.student.usn }} &mdash; {{ internship.organization_name }}</h1>
+        <span class="badge {% if internship.status == 'EVALUATED' %}badge-success{% else %}badge-warning{% endif %}">{{ internship.get_status_display }}</span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Student: <strong>{{ internship.student.full_name }}</strong> ({{ internship.student.program.code }}) &bull;
+        Domain: <strong>{{ internship.domain }}</strong> &bull;
+        {{ internship.start_date|date:"d M Y" }} &ndash; {{ internship.end_date|date:"d M Y" }} ({{ internship.duration_weeks }}w)
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'placements:internship_list' %}" class="btn btn-outline">&larr; Internships</a>
+      {% if can_link_evidence and not internship.linked_evidence %}
+      <form method="post" action="{% url 'placements:link_nba_evidence' source_type='internship' pk=internship.pk %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline">+ Promote to NBA Evidence</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <p style="margin: 0 0 0.5rem 0;"><strong>External Mentor:</strong> {{ internship.external_mentor|default:"-" }} &bull; <strong>Faculty Mentor:</strong> {{ internship.faculty_mentor.get_full_name|default:internship.faculty_mentor.username|default:"-" }}</p>
+  <p style="margin: 0;"><strong>Stipend:</strong> &#8377;{{ internship.stipend_inr }}/mo &bull; <strong>Report Submitted:</strong> {% if internship.report_submitted %}Yes{% else %}No{% endif %}</p>
+  {% if internship.evaluation_score is not None %}
+  <div class="alert alert-success" style="margin-top: 0.75rem; margin-bottom: 0;">
+    <strong>Evaluated Score: {{ internship.evaluation_score }} / 100</strong> &mdash; {{ internship.evaluation_remarks|default:"Verified" }}
+  </div>
+  {% endif %}
+  {% if internship.linked_evidence %}
+  <div class="alert alert-info" style="margin-top: 0.75rem; margin-bottom: 0;">
+    Linked NBA Evidence Record: <strong>{{ internship.linked_evidence.title }}</strong>
+  </div>
+  {% endif %}
+</div>
+
+{% if can_evaluate %}
+<div class="card" style="max-width: 680px;">
+  <div class="card-header"><h2 class="card-title" style="margin: 0;">Faculty Mentor / Dept Evaluation</h2></div>
+  <form method="post" action="{% url 'placements:internship_evaluate' pk=internship.pk %}" style="margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem;">
+    {% csrf_token %}
+    <div><label style="font-size: 0.8125rem; font-weight: 600;">Status</label>{{ eval_form.status }}</div>
+    <div><label style="font-size: 0.8125rem; font-weight: 600;">{{ eval_form.report_submitted }} Completion Report Submitted &amp; Verified</label></div>
+    <div><label style="font-size: 0.8125rem; font-weight: 600;">Evaluation Score (0-100)</label>{{ eval_form.evaluation_score }}</div>
+    <div><label style="font-size: 0.8125rem; font-weight: 600;">Evaluation Remarks</label>{{ eval_form.evaluation_remarks }}</div>
+    <div><button type="submit" class="btn btn-primary btn-sm">Save Internship Evaluation</button></div>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

@@ -23,6 +23,7 @@ urlpatterns = [
     path('nba/', include('apps.nba.urls', namespace='nba')),
     path('iqac/', include('apps.iqac.urls', namespace='iqac')),
     path('research/', include('apps.research.urls', namespace='research')),
+    path('placements/', include('apps.placements.urls', namespace='placements')),
 ]
 
 if settings.DEBUG:

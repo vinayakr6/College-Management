@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Student Internships - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Student Internships &amp; Industrial Training</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Mandatory industrial internships, faculty mentor reviews, and NBA Criterion 4 evaluation logs.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      {% if is_staff_user %}
+      <a href="{% url 'placements:dashboard' %}" class="btn btn-outline">&larr; Placement Dashboard</a>
+      <a href="{% url 'placements:internships_export_csv' %}" class="btn btn-outline">Export CSV</a>
+      {% else %}
+      <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline">&larr; Dashboard</a>
+      {% endif %}
+      <a href="{% url 'placements:internship_add' %}" class="btn btn-primary">+ Log Internship</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped" style="font-size: 0.8125rem;">
+      <thead>
+        <tr>
+          <th>Student USN &amp; Name</th>
+          <th>Organization &amp; Domain</th>
+          <th>Duration &amp; Dates</th>
+          <th>Stipend</th>
+          <th>Faculty Mentor</th>
+          <th>Status / Score</th>
+          <th>Dossier</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in internships %}
+        <tr>
+          <td><strong>{{ it.student.usn }}</strong> &mdash; {{ it.student.full_name }}</td>
+          <td><strong>{{ it.organization_name }}</strong><br><span style="color: var(--color-text-secondary);">{{ it.domain }}</span></td>
+          <td>{{ it.duration_weeks }} weeks ({{ it.start_date|date:"d M Y" }} &ndash; {{ it.end_date|date:"d M Y" }})</td>
+          <td>&#8377;{{ it.stipend_inr }}</td>
+          <td>{{ it.faculty_mentor.get_full_name|default:it.faculty_mentor.username|default:"Unassigned" }}</td>
+          <td>
+            <span class="badge {% if it.status == 'EVALUATED' %}badge-success{% else %}badge-warning{% endif %}">{{ it.get_status_display }}</span>
+            {% if it.evaluation_score %}<div><strong>{{ it.evaluation_score }}/100</strong></div>{% endif %}
+          </td>
+          <td><a href="{% url 'placements:internship_detail' pk=it.pk %}" class="btn btn-outline btn-sm">Inspect &rarr;</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No internships recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

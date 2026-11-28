@@ -89,6 +89,9 @@ pip install -r requirements.txt
 
 # Phase 9 (Module 2): Research Publications, Grants/Consultancy, Patents & Projects
 .\.venv\Scripts\python.exe manage.py seed_research_data
+
+# Phase 9 (Module 3): Training, Internships & Placements
+.\.venv\Scripts\python.exe manage.py seed_placements_data
 ```
 
 This configuration seeds standard institutional groups and creates synthetic test accounts with password `CollegeAdmin@2026`:
@@ -101,7 +104,7 @@ This configuration seeds standard institutional groups and creates synthetic tes
 - `student_demo` (Student)
 - `auditor` (External Academic Auditor)
 
-### 5. Run System Verification Tests (All 107 Automated Tests Passing)
+### 5. Run System Verification Tests (All 111 Automated Tests Passing)
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test
@@ -252,6 +255,16 @@ Implements institutional R&D and student capstone workflows (`apps.research`):
 - **Sponsored Grants & Consultancy:** Tracks sanctioned vs received INR amounts, deliverables, and completion audits.
 - **Patents & IP Filings:** Tracks filed, published, examined, and granted patents with filing/grant date validation.
 - **Scheme-Aware Student Projects:** Enforces strict 11-PO (2025+) vs 12-PO (pre-2025) PO alignment validation (rejects `PO12` on 2025+ projects), team rosters, guide/PAC evaluation, CSV exports, and NBA Evidence promotion.
+
+---
+
+## Phase 9 (Module 3): Training, Internships & Placements
+
+Implements placement cell operations and student career progression (`apps.placements`):
+- **Recruiting Partners & Drives:** Tiered recruiter profiles, full-time/internship/PPO drives, program restrictions, and minimum CGPA cutoffs.
+- **Eligibility-Enforced Applications & Offer Verification:** Server-side verification of student CGPA and program eligibility on applications, offer letter reference logging, and Coordinator/HOD verification.
+- **Student Internships & Mentor Evaluation:** Record-level student isolation, mandatory completion report check before grading, and faculty mentor scoring.
+- **Pre-Placement Trainings & NBA Criterion 4 Linkage:** Bootcamp/training logs, CSV exports, and one-click promotion of drive offers/internships to `NBAEvidenceRecord`.
 
 ---
 

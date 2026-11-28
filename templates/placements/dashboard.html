@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Training, Internships & Placements - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Training, Internships &amp; Placements</h1>
+        <span class="badge badge-info">Phase 9 &bull; Module 3</span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Campus Recruitment Drives &bull; Offer Verification &bull; Mandatory Internships &bull; Pre-Placement Training &bull; NBA Criterion 4 Evidence
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'placements:partner_list' %}" class="btn btn-outline">Recruiters</a>
+      <a href="{% url 'placements:drive_list' %}" class="btn btn-outline">Drives</a>
+      <a href="{% url 'placements:internship_list' %}" class="btn btn-outline">Internships</a>
+      <a href="{% url 'placements:training_list' %}" class="btn btn-primary">Trainings</a>
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4" style="background: #f8fafc; padding: 0.75rem 1rem;">
+  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+    <strong style="font-size: 0.875rem;">Cohort / Cycle Filter:</strong>
+    <select name="year" class="form-select" style="max-width: 220px;" onchange="this.form.submit()">
+      <option value="">All Academic Years</option>
+      {% for yr in academic_years %}
+      <option value="{{ yr.id }}" {% if selected_year and selected_year.id == yr.id %}selected{% endif %}>{{ yr.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="program" class="form-select" style="max-width: 240px;" onchange="this.form.submit()">
+      <option value="">All Programs</option>
+      {% for prg in programs %}
+      <option value="{{ prg.id }}" {% if selected_prog and selected_prog.id == prg.id %}selected{% endif %}>{{ prg.code }} - {{ prg.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+{% if summary.warnings %}
+<div class="alert alert-warning mb-4">
+  <strong>NBA Criterion 4 Placement &amp; Internship Notices:</strong>
+  <ul style="margin: 0.25rem 0 0 1.25rem; font-size: 0.85rem;">
+    {% for w in summary.warnings %}
+    <li>{{ w }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- KPI Summary Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 1rem;" class="mb-4">
+  <div class="card" style="border-left: 4px solid #0284c7;">
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Campus Drives</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #0284c7;">{{ summary.drives_total }}</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ summary.partners_active }} recruiting partners</div>
+  </div>
+  <div class="card" style="border-left: 4px solid #16a34a;">
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Students Placed</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #16a34a;">{{ summary.unique_students_placed }}</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ summary.offers_total }} total offers ({{ summary.verified_offers_count }} verified)</div>
+  </div>
+  <div class="card" style="border-left: 4px solid #7c3aed;">
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">CTC Benchmark</div>
+    <div style="font-size: 1.45rem; font-weight: 700; color: #7c3aed;">{{ summary.avg_ctc_lpa|default:"-" }} LPA</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">Highest: {{ summary.max_ctc_lpa|default:"-" }} LPA</div>
+  </div>
+  <div class="card" style="border-left: 4px solid #d97706;">
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Internships</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #d97706;">{{ summary.internships_total }}</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ summary.internships_evaluated }} evaluated &bull; {{ summary.trainings_total }} trainings</div>
+  </div>
+</div>
+
+<!-- Recent Tables -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.5rem;">
+  <div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <h2 class="card-title" style="margin: 0;">Active &amp; Recent Drives</h2>
+      <a href="{% url 'placements:drive_list' %}" class="btn btn-outline btn-sm">All Drives &rarr;</a>
+    </div>
+    <div style="margin-top: 0.75rem;">
+      {% for drv in recent_drives %}
+      <div style="padding: 0.6rem 0; border-bottom: 1px solid var(--color-border);">
+        <div style="display: flex; justify-content: space-between; gap: 0.5rem;">
+          <a href="{% url 'placements:drive_detail' pk=drv.pk %}" style="font-weight: 600; font-size: 0.85rem;">{{ drv.drive_code }}: {{ drv.company.name }}</a>
+          <span class="badge badge-info">{{ drv.get_status_display }}</span>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--color-text-secondary);">
+          {{ drv.job_role }} &bull; Min CGPA: {{ drv.min_cgpa_cutoff }} &bull; Date: {{ drv.drive_date|date:"d M Y" }}
+        </div>
+      </div>
+      {% empty %}
+      <p style="color: var(--color-text-secondary); text-align: center;">No drives announced yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <h2 class="card-title" style="margin: 0;">Student Internships</h2>
+      <a href="{% url 'placements:internship_list' %}" class="btn btn-outline btn-sm">View All &rarr;</a>
+    </div>
+    <div style="margin-top: 0.75rem;">
+      {% for it in recent_internships %}
+      <div style="padding: 0.6rem 0; border-bottom: 1px solid var(--color-border);">
+        <div style="display: flex; justify-content: space-between; gap: 0.5rem;">
+          <a href="{% url 'placements:internship_detail' pk=it.pk %}" style="font-weight: 600; font-size: 0.85rem;">{{ it.student.usn }} &mdash; {{ it.organization_name }}</a>
+          <span class="badge {% if it.status == 'EVALUATED' %}badge-success{% else %}badge-warning{% endif %}">{{ it.get_status_display }}</span>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--color-text-secondary);">
+          {{ it.domain }} ({{ it.duration_weeks }}w)
+        </div>
+      </div>
+      {% empty %}
+      <p style="color: var(--color-text-secondary); text-align: center;">No internships logged yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

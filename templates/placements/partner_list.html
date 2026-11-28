@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Recruiting Partners - Placements - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Recruiting Companies &amp; Industry Partners</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">Registered campus recruiters and internship hosts.</p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'placements:dashboard' %}" class="btn btn-outline">&larr; Placement Dashboard</a>
+      {% if can_manage %}
+      <a href="{% url 'placements:partner_add' %}" class="btn btn-primary">+ Add Partner</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr><th>Company / Organization</th><th>Tier</th><th>Sector</th><th>HR Contact</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for p in partners %}
+        <tr>
+          <td><strong>{{ p.name }}</strong></td>
+          <td><span class="badge badge-info">{{ p.get_partner_tier_display }}</span></td>
+          <td>{{ p.industry_sector }}</td>
+          <td>{{ p.hr_contact_name|default:"-" }} {% if p.hr_contact_email %}({{ p.hr_contact_email }}){% endif %}</td>
+          <td>{% if p.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-neutral">Inactive</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No recruiting partners registered.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

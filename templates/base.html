@@ -73,6 +73,15 @@
           Student Projects
         </a>
         {% endif %}
+        {% if user.profile.role != 'STUDENT' or user.is_superuser %}
+        <a href="{% url 'placements:dashboard' %}" class="nav-link {% if 'placements' in request.path %}active{% endif %}">
+          Placements
+        </a>
+        {% else %}
+        <a href="{% url 'placements:drive_list' %}" class="nav-link {% if 'placements' in request.path %}active{% endif %}">
+          Drives &amp; Internships
+        </a>
+        {% endif %}
         <a href="{% url 'historical_import:batch_list' %}" class="nav-link {% if 'historical-import' in request.path %}active{% endif %}">
           Historical Import
         </a>

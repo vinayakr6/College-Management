@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'apps.nba.apps.NbaConfig',
     'apps.iqac.apps.IqacConfig',
     'apps.research.apps.ResearchConfig',
+    'apps.placements.apps.PlacementsConfig',
 ]
 
 MIDDLEWARE = [

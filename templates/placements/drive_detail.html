@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}{{ drive.drive_code }} - {{ drive.company.name }} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">{{ drive.drive_code }}: {{ drive.company.name }} &mdash; {{ drive.job_role }}</h1>
+        <span class="badge badge-info">{{ drive.get_drive_type_display }}</span>
+        <span class="badge {% if drive.status == 'APPLICATIONS_OPEN' %}badge-success{% else %}badge-warning{% endif %}">{{ drive.get_status_display }}</span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Min CGPA Cutoff: <strong>{{ drive.min_cgpa_cutoff }}</strong> &bull;
+        {% if drive.package_lpa %}Package: <strong>{{ drive.package_lpa }} LPA</strong> &bull;{% endif %}
+        {% if drive.stipend_inr %}Stipend: <strong>&#8377;{{ drive.stipend_inr }}/mo</strong> &bull;{% endif %}
+        Deadline: <strong>{{ drive.application_deadline|date:"d M Y" }}</strong> &bull;
+        Drive Date: <strong>{{ drive.drive_date|date:"d M Y" }}</strong>
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'placements:drive_list' %}" class="btn btn-outline">&larr; All Drives</a>
+      {% if can_verify and not drive.linked_evidence %}
+      <form method="post" action="{% url 'placements:link_nba_evidence' source_type='drive' pk=drive.pk %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline">+ Promote to NBA Criterion 4 Evidence</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% if drive.description %}
+  <p style="margin: 0.75rem 0 0 0; font-size: 0.875rem;">{{ drive.description }}</p>
+  {% endif %}
+  {% if drive.linked_evidence %}
+  <div class="alert alert-success" style="margin-top: 0.75rem; margin-bottom: 0;">
+    Linked NBA Evidence Record: <strong>{{ drive.linked_evidence.title }}</strong>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Student Application Panel -->
+{% if student_profile %}
+<div class="card mb-4">
+  <h2 class="card-title" style="margin: 0 0 0.75rem 0;">Your Application Status</h2>
+  {% if my_application %}
+  <div class="alert alert-info" style="margin: 0;">
+    Applied on {{ my_application.applied_at|date:"d M Y" }} (Reported CGPA: {{ my_application.reported_cgpa }}) &mdash;
+    Current Status: <strong>{{ my_application.get_status_display }}</strong>
+    {% if my_application.offer_letter_ref %} &bull; Offer Ref: <code>{{ my_application.offer_letter_ref }}</code>{% endif %}
+  </div>
+  {% elif drive.status == 'APPLICATIONS_OPEN' %}
+  <form method="post" action="{% url 'placements:drive_apply' pk=drive.pk %}" style="display: grid; grid-template-columns: 1fr 2fr auto; gap: 0.75rem; align-items: end;">
+    {% csrf_token %}
+    <div><label style="font-size: 0.8125rem; font-weight: 600;">Current Cumulative CGPA (Cutoff {{ drive.min_cgpa_cutoff }}) *</label>{{ apply_form.reported_cgpa }}</div>
+    <div><label style="font-size: 0.8125rem; font-weight: 600;">Resume / Skill Summary</label>{{ apply_form.remarks }}</div>
+    <div><button type="submit" class="btn btn-primary">Apply Now</button></div>
+  </form>
+  {% else %}
+  <p style="color: var(--color-text-secondary); margin: 0;">Applications are currently closed for this drive.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- Staff Screening & Offer Verification Register -->
+{% if is_staff_user %}
+<div class="card">
+  <div class="card-header"><h2 class="card-title" style="margin: 0;">Applicants &amp; Offer Verification Register</h2></div>
+  <div class="table-responsive" style="margin-top: 0.75rem;">
+    <table class="table table-striped" style="font-size: 0.8125rem;">
+      <thead>
+        <tr>
+          <th>USN</th>
+          <th>Student</th>
+          <th>Program</th>
+          <th>CGPA</th>
+          <th>Status</th>
+          <th>Offer Ref / CTC</th>
+          {% if can_manage %}<th>Update Screening / Verify Offer</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td><strong>{{ app.student.usn }}</strong></td>
+          <td>{{ app.student.full_name }}</td>
+          <td>{{ app.student.program.code }}</td>
+          <td>{{ app.reported_cgpa }}</td>
+          <td>
+            <span class="badge {% if app.status == 'ACCEPTED' or app.status == 'OFFERED' %}badge-success{% elif app.status == 'REJECTED' %}badge-danger{% else %}badge-info{% endif %}">
+              {{ app.get_status_display }}
+            </span>
+            {% if app.verified_by %}<div style="font-size: 0.72rem; color: #16a34a;">✓ Verified</div>{% endif %}
+          </td>
+          <td>
+            {{ app.offered_ctc_lpa|default:"-" }} LPA
+            {% if app.offer_letter_ref %}<div style="font-size: 0.72rem;"><code>{{ app.offer_letter_ref }}</code></div>{% endif %}
+          </td>
+          {% if can_manage %}
+          <td>
+            <form method="post" action="{% url 'placements:application_update' pk=app.pk %}" style="display: flex; gap: 0.25rem; flex-wrap: wrap;">
+              {% csrf_token %}
+              <select name="status" class="form-select" style="font-size: 0.75rem; padding: 0.2rem; width: 130px;">
+                <option value="APPLIED" {% if app.status == 'APPLIED' %}selected{% endif %}>Applied</option>
+                <option value="SHORTLISTED" {% if app.status == 'SHORTLISTED' %}selected{% endif %}>Shortlisted</option>
+                <option value="INTERVIEWED" {% if app.status == 'INTERVIEWED' %}selected{% endif %}>Interviewed</option>
+                <option value="OFFERED" {% if app.status == 'OFFERED' %}selected{% endif %}>Offered</option>
+                <option value="ACCEPTED" {% if app.status == 'ACCEPTED' %}selected{% endif %}>Accepted</option>
+                <option value="REJECTED" {% if app.status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+              </select>
+              <input type="number" step="0.01" name="offered_ctc_lpa" value="{{ app.offered_ctc_lpa|default_if_none:'' }}" placeholder="LPA" class="form-input" style="font-size: 0.75rem; padding: 0.2rem; width: 65px;">
+              <input type="text" name="offer_letter_ref" value="{{ app.offer_letter_ref }}" placeholder="Offer Ref" class="form-input" style="font-size: 0.75rem; padding: 0.2rem; width: 95px;">
+              <button type="submit" class="btn btn-primary btn-sm" style="font-size: 0.72rem;">Save</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align: center; padding: 1.5rem; color: var(--color-text-secondary);">No applicants recorded for this drive yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

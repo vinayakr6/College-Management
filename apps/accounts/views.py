@@ -26,6 +26,7 @@ from apps.historical_import.models import ImportBatch
 from apps.nba.models import NBACycle, SARDraftSnapshot
 from apps.iqac.models import AcademicEvent, Committee
 from apps.research.models import ResearchPublication, StudentProject
+from apps.placements.models import ApplicationStatus, PlacementApplication, PlacementDrive
 
 
 class UserLoginView(LoginView):
@@ -87,6 +88,10 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context['iqac_events_count'] = AcademicEvent.objects.count()
         context['research_pubs_count'] = ResearchPublication.objects.count()
         context['research_projects_count'] = StudentProject.objects.count()
+        context['placements_drives_count'] = PlacementDrive.objects.count()
+        context['placements_offers_count'] = PlacementApplication.objects.filter(
+            status__in=[ApplicationStatus.OFFERED, ApplicationStatus.ACCEPTED]
+        ).count()
         context['total_users'] = UserProfile.objects.count()
 
         # Audit and system summary for administrators and auditors

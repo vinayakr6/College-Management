@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Pre-Placement Trainings - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Pre-Placement Training &amp; Career Readiness</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">Aptitude, DSA bootcamps, mock interviews, and communication tracks.</p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'placements:drive_list' %}" class="btn btn-outline">Placement Drives</a>
+      {% if can_manage %}
+      <a href="{% url 'placements:training_add' %}" class="btn btn-primary">+ Schedule Training</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr><th>Training Title</th><th>Focus Area</th><th>Trainer / Partner</th><th>Dates</th><th>Participants</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for tr in trainings %}
+        <tr>
+          <td><strong>{{ tr.title }}</strong></td>
+          <td>{{ tr.focus_area }}</td>
+          <td>{{ tr.trainer_or_vendor }}</td>
+          <td>{{ tr.start_date|date:"d M Y" }} &ndash; {{ tr.end_date|date:"d M Y" }}</td>
+          <td><strong>{{ tr.participants_count }}</strong></td>
+          <td><span class="badge {% if tr.status == 'COMPLETED' %}badge-success{% else %}badge-info{% endif %}">{{ tr.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No training programs scheduled yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
