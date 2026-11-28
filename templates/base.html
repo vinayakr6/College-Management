@@ -9,168 +9,147 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body>
+  {# Apply sidebar-collapsed class before paint to avoid layout flash #}
   <script>
-    (function () {
+    (function(){
       try {
-        if (window.innerWidth > 900 && localStorage.getItem('erp_sidebar_collapsed') === '1') {
+        if (window.innerWidth > 768 && localStorage.getItem('erp_sidebar_collapsed') === '1') {
           document.body.classList.add('sidebar-collapsed');
         }
-      } catch (e) {}
+      } catch(e) {}
     })();
   </script>
 
-  <!-- Deep Navy Slim Top Bar (Reference Design) -->
+  {% if user.is_authenticated %}
+
+  {# ── TOPBAR ──────────────────────────────────────────────── #}
   <header class="topbar">
     <div class="topbar-left">
-      {% if user.is_authenticated %}
-      <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" title="Collapse / Expand Menu" aria-label="Toggle Navigation Menu">
-        &#9776;
+      <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
-      {% endif %}
-      <a href="{% url 'accounts:dashboard' %}" class="nav-brand">
-        <span class="topbar-brand-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+      <a href="{% url 'accounts:dashboard' %}" class="topbar-brand">
+        <span class="topbar-brand-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
         </span>
-        <span class="nav-brand-title">College Management System</span>
+        <div>
+          <div class="topbar-brand-name">College Management System</div>
+          <div class="topbar-brand-sub">OBE &amp; NBA Accreditation Platform</div>
+        </div>
       </a>
     </div>
-
-    {% if user.is_authenticated %}
-    <div class="nav-user">
+    <div class="topbar-right">
       {% if 'notifications' in accessible_modules %}
-      <a href="{% url 'notifications:inbox' %}" class="topbar-pill" title="Notifications &amp; Circulars" aria-label="Notifications">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        {% if unread_notifications_count %}
-        <span class="topbar-count">{{ unread_notifications_count }}</span>
-        {% endif %}
+      <a href="{% url 'notifications:inbox' %}" class="topbar-icon-btn" title="Inbox &amp; Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        {% if unread_notifications_count %}<span class="topbar-badge">{{ unread_notifications_count }}</span>{% endif %}
       </a>
       {% endif %}
-
       <div class="user-dropdown">
         <button type="button" id="userDropdownTrigger" class="user-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
-          <span class="user-avatar-circle">
-            {{ user.first_name|default:user.username|slice:":1"|upper }}
-          </span>
-          <span class="topbar-user-role-pill">
-            {{ user.profile.get_role_display|default:"User" }}
-          </span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          <span class="user-avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+          <span class="user-name">{{ user.get_full_name|default:user.username|truncatechars:18 }}</span>
+          <span class="user-role-badge">{{ user.profile.get_role_display|default:"User" }}</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="width:12px;height:12px;opacity:0.7"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
-
         <div id="userDropdownMenu" class="user-dropdown-menu" role="menu">
           <div class="user-dropdown-header">
-            <div class="user-dropdown-name">{{ user.get_full_name|default:user.username }}</div>
-            <div class="user-dropdown-role">{{ user.profile.get_role_display|default:"Authenticated" }}</div>
+            <div class="uname">{{ user.get_full_name|default:user.username }}</div>
+            <div class="urole">{{ user.profile.get_role_display|default:"Authenticated User" }}</div>
           </div>
           <a href="{% url 'accounts:profile' %}" class="user-dropdown-item" role="menuitem">
-            <span>My Profile</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            My Profile
           </a>
           {% if user.is_superuser or user.profile.role == 'SUPER_ADMIN' %}
           <a href="{% url 'accounts:access_control' %}" class="user-dropdown-item" role="menuitem">
-            <span>Access Control Matrix</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Access Control
           </a>
           {% endif %}
-          <form method="post" action="{% url 'accounts:logout' %}" style="margin: 0;">
+          {% if user.is_superuser %}
+          <a href="{% url 'admin:index' %}" class="user-dropdown-item" role="menuitem" target="_blank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            System Admin
+          </a>
+          {% endif %}
+          <div class="user-dropdown-divider"></div>
+          <form method="post" action="{% url 'accounts:logout' %}" style="margin:0">
             {% csrf_token %}
             <button type="submit" class="user-dropdown-item danger" role="menuitem">
-              <span>Sign Out</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Sign Out
             </button>
           </form>
         </div>
       </div>
     </div>
-    {% else %}
-    <div class="nav-user">
-      <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm" style="color: #ffffff; border-color: rgba(255,255,255,0.4); background: transparent;">
-        Sign In
-      </a>
-    </div>
-    {% endif %}
   </header>
 
-  <div class="{% if user.is_authenticated %}app-shell{% endif %}">
-    {% if user.is_authenticated %}
-    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  {# Mobile sidebar backdrop #}
+  <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
-    <!-- Collapsible Dark Slate-Navy Left Sidebar: Strictly Admin-Permitted Modules -->
-    <aside id="erpSidebar" class="sidebar" aria-label="Left Navigation Menu">
-      <div class="sidebar-scroll">
-        {% for section in sidebar_sections %}
-        <div class="sidebar-section">
-          <div class="sidebar-section-title">{{ section.title }}</div>
-          {% for item in section.items %}
-          <a href="{{ item.url }}"
-             class="sidebar-link {% if item.is_active %}active{% endif %}"
-             title="{{ item.label }}">
-            <span class="sidebar-icon" aria-hidden="true">
-              {% include 'includes/sidebar_icon.html' with key=item.key %}
-            </span>
-            <span class="sidebar-label">{{ item.label }}</span>
-            {% if item.key == 'notifications' and unread_notifications_count %}
-            <span class="sidebar-badge">{{ unread_notifications_count }}</span>
-            {% endif %}
-          </a>
-          {% endfor %}
+  {# ── SIDEBAR ─────────────────────────────────────────────── #}
+  <aside id="erpSidebar" class="sidebar" aria-label="Main Navigation">
+    <div class="sidebar-scroll">
+      {% for section in sidebar_sections %}
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">{{ section.title }}</div>
+        {% for item in section.items %}
+        <a href="{{ item.url }}"
+           class="sidebar-link{% if item.is_active %} active{% endif %}"
+           title="{{ item.label }}">
+          <span class="sidebar-icon" aria-hidden="true">
+            {% include 'includes/sidebar_icon.html' with key=item.key %}
+          </span>
+          <span class="sidebar-label">{{ item.label }}</span>
+          {% if item.key == 'notifications' and unread_notifications_count %}
+          <span class="sidebar-count">{{ unread_notifications_count }}</span>
+          {% endif %}
+        </a>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="sidebar-footer">
+      <a href="{% url 'accounts:profile' %}"
+         class="sidebar-link{% if request.resolver_match.url_name == 'profile' %} active{% endif %}">
+        <span class="sidebar-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        <span class="sidebar-label">My Profile</span>
+      </a>
+    </div>
+  </aside>
+
+  {# ── MAIN WORKSPACE ──────────────────────────────────────── #}
+  <div class="app-workspace">
+    <main class="main-content">
+      {% if messages %}
+      <div class="alert-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">
+          <span>{{ message }}</span>
+          <button type="button" class="alert-close" aria-label="Close">&#215;</button>
         </div>
         {% endfor %}
       </div>
-
-      <div class="sidebar-footer">
-        <a href="{% url 'accounts:profile' %}"
-           class="sidebar-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
-           title="My Profile">
-          <span class="sidebar-icon" aria-hidden="true">
-            <svg class="sidebar-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          </span>
-          <span class="sidebar-label">My Profile</span>
-        </a>
-        {% if user.is_superuser or user.profile.role == 'SUPER_ADMIN' %}
-        <a href="{% url 'accounts:access_control' %}"
-           class="sidebar-link {% if request.resolver_match.url_name == 'access_control' %}active{% endif %}"
-           title="Access Control">
-          <span class="sidebar-icon" aria-hidden="true">
-            <svg class="sidebar-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          </span>
-          <span class="sidebar-label">Access Control</span>
-        </a>
-        {% endif %}
-        {% if user.is_superuser %}
-        <a href="{% url 'admin:index' %}" class="sidebar-link" target="_blank" title="System Settings">
-          <span class="sidebar-icon" aria-hidden="true">
-            <svg class="sidebar-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.74 0-1.25.4-1.51 1z"/></svg>
-          </span>
-          <span class="sidebar-label">System Settings</span>
-        </a>
-        {% endif %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+      <div><strong>College Management System</strong> &bull; OBE &amp; NBA Accreditation Platform</div>
+      <div class="footer-meta">
+        <span>VTU 11-PO (2025+) &amp; 12-PO (&lt;2025) Coexistence</span>
+        <span>Server-Side RBAC Active</span>
       </div>
-    </aside>
-    {% endif %}
-
-    <div class="{% if user.is_authenticated %}app-workspace{% endif %}">
-      <main class="main-content">
-        {% if messages %}
-        <div class="alert-container">
-          {% for message in messages %}
-          <div class="alert alert-{{ message.tags|default:'info' }}">
-            <span>{{ message }}</span>
-            <button type="button" class="alert-close" aria-label="Close alert">&times;</button>
-          </div>
-          {% endfor %}
-        </div>
-        {% endif %}
-
-        {% block content %}{% endblock %}
-      </main>
-
-      <footer class="footer">
-        <div><strong>College Management System</strong> &bull; VTU Curriculum Regulations &amp; NBA Accreditation</div>
-        <div class="footer-meta">
-          <span>Outcome Frameworks: <strong>11-PO (2025+) &amp; 12-PO (&lt;2025)</strong></span>
-          <span>Authorization: <strong>Server-Side Role &amp; Module Controls Active</strong></span>
-        </div>
-      </footer>
-    </div>
+    </footer>
   </div>
+
+  {% else %}
+  {# ── GUEST (not authenticated) ───────────────────────────── #}
+  {% block guest_content %}{% endblock %}
+  {% endif %}
 
   <script src="{% static 'js/main.js' %}"></script>
   {% block extra_js %}{% endblock %}
