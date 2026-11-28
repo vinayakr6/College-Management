@@ -64,6 +64,15 @@
           Workshops &amp; Events
         </a>
         {% endif %}
+        {% if user.profile.role != 'STUDENT' or user.is_superuser %}
+        <a href="{% url 'research:dashboard' %}" class="nav-link {% if 'research' in request.path %}active{% endif %}">
+          Research &amp; Projects
+        </a>
+        {% else %}
+        <a href="{% url 'research:project_list' %}" class="nav-link {% if 'research' in request.path %}active{% endif %}">
+          Student Projects
+        </a>
+        {% endif %}
         <a href="{% url 'historical_import:batch_list' %}" class="nav-link {% if 'historical-import' in request.path %}active{% endif %}">
           Historical Import
         </a>

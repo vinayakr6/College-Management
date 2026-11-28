@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Research, Innovation, Patents & Projects - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Research, Innovation, Patents &amp; Student Projects</h1>
+        <span class="badge badge-info">Phase 9 &bull; Module 2</span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Scholarly Publications &bull; Funded Grants &amp; Consultancy &bull; Patents &amp; IP &bull; Scheme-Aware Student Projects (11-PO / 12-PO)
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'research:publication_list' %}" class="btn btn-outline">Publications</a>
+      <a href="{% url 'research:grant_list' %}" class="btn btn-outline">Grants &amp; Consultancy</a>
+      <a href="{% url 'research:patent_list' %}" class="btn btn-outline">Patents</a>
+      <a href="{% url 'research:project_list' %}" class="btn btn-primary">Student Projects</a>
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4" style="background: #f8fafc; padding: 0.75rem 1rem;">
+  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+    <strong style="font-size: 0.875rem;">Scope Filter:</strong>
+    <select name="year" class="form-select" style="max-width: 220px;" onchange="this.form.submit()">
+      <option value="">All Academic Years</option>
+      {% for yr in academic_years %}
+      <option value="{{ yr.id }}" {% if selected_year and selected_year.id == yr.id %}selected{% endif %}>{{ yr.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="dept" class="form-select" style="max-width: 240px;" onchange="this.form.submit()">
+      <option value="">All Departments</option>
+      {% for d in departments %}
+      <option value="{{ d.id }}" {% if selected_dept and selected_dept.id == d.id %}selected{% endif %}>{{ d.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+{% if summary.warnings %}
+<div class="alert alert-warning mb-4">
+  <strong>Research &amp; NBA Readiness Notices:</strong>
+  <ul style="margin: 0.25rem 0 0 1.25rem; font-size: 0.85rem;">
+    {% for w in summary.warnings %}
+    <li>{{ w }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- KPI Summary Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;" class="mb-4">
+  <div class="card" style="border-left: 4px solid #0284c7;">
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Publications</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #0284c7;">{{ summary.publications_total }}</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ summary.publications_verified }} verified &bull; {{ summary.total_citations }} citations</div>
+  </div>
+  <div class="card" style="border-left: 4px solid #16a34a;">
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Sanctioned Grants (INR)</div>
+    <div style="font-size: 1.5rem; font-weight: 700; color: #16a34a;">&#8377;{{ summary.total_sanctioned_inr|floatformat:0 }}</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ summary.grants_total }} active/completed &bull; &#8377;{{ summary.total_received_inr|floatformat:0 }} received</div>
+  </div>
+  <div class="card" style="border-left: 4px solid #7c3aed;">
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Patents &amp; IP</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #7c3aed;">{{ summary.patents_total }}</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ summary.patents_published }} published &bull; {{ summary.patents_granted }} granted</div>
+  </div>
+  <div class="card" style="border-left: 4px solid #d97706;">
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Student Projects</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #d97706;">{{ summary.projects_total }}</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ summary.projects_12_po }} (12-PO) / {{ summary.projects_11_po }} (11-PO)</div>
+  </div>
+</div>
+
+<!-- Recent Tables -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.5rem;">
+  <div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <h2 class="card-title" style="margin: 0;">Recent Publications</h2>
+      <a href="{% url 'research:publication_list' %}" class="btn btn-outline btn-sm">View All &rarr;</a>
+    </div>
+    <div style="margin-top: 0.75rem;">
+      {% for pub in recent_publications %}
+      <div style="padding: 0.6rem 0; border-bottom: 1px solid var(--color-border);">
+        <div style="display: flex; justify-content: space-between; gap: 0.5rem;">
+          <strong style="font-size: 0.85rem;">{{ pub.title|truncatechars:55 }}</strong>
+          <span class="badge {% if pub.status == 'VERIFIED' %}badge-success{% else %}badge-info{% endif %}">{{ pub.get_status_display }}</span>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--color-text-secondary);">
+          {{ pub.journal_or_conference_name }} &bull; {{ pub.lead_author.get_full_name|default:pub.lead_author.username }}
+        </div>
+      </div>
+      {% empty %}
+      <p style="color: var(--color-text-secondary); text-align: center;">No publications recorded.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <h2 class="card-title" style="margin: 0;">Student Capstone &amp; Innovation Projects</h2>
+      <a href="{% url 'research:project_list' %}" class="btn btn-outline btn-sm">View All &rarr;</a>
+    </div>
+    <div style="margin-top: 0.75rem;">
+      {% for pr in recent_projects %}
+      <div style="padding: 0.6rem 0; border-bottom: 1px solid var(--color-border);">
+        <div style="display: flex; justify-content: space-between; gap: 0.5rem;">
+          <a href="{% url 'research:project_detail' pk=pr.pk %}" style="font-weight: 600; font-size: 0.85rem;">{{ pr.project_code }}: {{ pr.title|truncatechars:45 }}</a>
+          <span class="badge {% if pr.scheme.outcome_framework == '11_PO' %}badge-success{% else %}badge-neutral{% endif %}">{{ pr.scheme.get_outcome_framework_display }}</span>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--color-text-secondary);">
+          {{ pr.domain_area }} &bull; Guide: {{ pr.guide.get_full_name|default:pr.guide.username }}
+        </div>
+      </div>
+      {% empty %}
+      <p style="color: var(--color-text-secondary); text-align: center;">No student projects registered.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

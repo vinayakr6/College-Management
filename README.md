@@ -86,6 +86,9 @@ pip install -r requirements.txt
 
 # Phase 9 (Module 1): IQAC, Committees, Meetings, FDPs/Events & Annual Reports
 .\.venv\Scripts\python.exe manage.py seed_iqac_data
+
+# Phase 9 (Module 2): Research Publications, Grants/Consultancy, Patents & Projects
+.\.venv\Scripts\python.exe manage.py seed_research_data
 ```
 
 This configuration seeds standard institutional groups and creates synthetic test accounts with password `CollegeAdmin@2026`:
@@ -98,7 +101,7 @@ This configuration seeds standard institutional groups and creates synthetic tes
 - `student_demo` (Student)
 - `auditor` (External Academic Auditor)
 
-### 5. Run System Verification Tests (All 103 Automated Tests Passing)
+### 5. Run System Verification Tests (All 107 Automated Tests Passing)
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test
@@ -239,6 +242,16 @@ Implements institutional quality governance and academic event tracking (`apps.i
 - **FDPs, Workshops, Seminars & Participation Registers:** Category-tagged events with outcome summaries, participant attendance/certificate issuance, feedback ratings (`1..5`), and CSV exports.
 - **Quality Initiatives & NBA Evidence Linkage:** Continuous improvement reforms with documented impact evidence and one-click promotion to `NBAEvidenceRecord`.
 - **Versioned IQAC Annual Reports (AQAR):** Reproducible snapshots strictly computed from persisted records with immutable locking (`freeze()`) and CSV export.
+
+---
+
+## Phase 9 (Module 2): Research, Innovation, Patents & Student Projects
+
+Implements institutional R&D and student capstone workflows (`apps.research`):
+- **Publications Verification:**Tracks SCI, Scopus, UGC CARE, and conference papers with ISSN/DOI traceability and HOD/IQAC verification for NBA Criterion 5.
+- **Sponsored Grants & Consultancy:** Tracks sanctioned vs received INR amounts, deliverables, and completion audits.
+- **Patents & IP Filings:** Tracks filed, published, examined, and granted patents with filing/grant date validation.
+- **Scheme-Aware Student Projects:** Enforces strict 11-PO (2025+) vs 12-PO (pre-2025) PO alignment validation (rejects `PO12` on 2025+ projects), team rosters, guide/PAC evaluation, CSV exports, and NBA Evidence promotion.
 
 ---
 

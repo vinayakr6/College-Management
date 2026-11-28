@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Patents & IP Records - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Patents &amp; Intellectual Property Filings</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Patent applications, publications, grants, and NBA Criterion 5 innovation evidence.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'research:dashboard' %}" class="btn btn-outline">&larr; Research Dashboard</a>
+      {% if can_create %}
+      <a href="{% url 'research:patent_add' %}" class="btn btn-primary">+ Log Patent</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped" style="font-size: 0.8125rem;">
+      <thead>
+        <tr>
+          <th>Application #</th>
+          <th>Patent Title &amp; Inventors</th>
+          <th>Dept / Year</th>
+          <th>Filing / Grant Date</th>
+          <th>Office</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pt in patents %}
+        <tr>
+          <td><strong>{{ pt.application_number }}</strong></td>
+          <td>
+            <strong>{{ pt.title }}</strong>
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ pt.inventors_list|truncatechars:70 }}</div>
+          </td>
+          <td>{{ pt.department.code }} &bull; {{ pt.academic_year.name }}</td>
+          <td>Filed: {{ pt.filing_date|date:"d M Y" }}{% if pt.grant_date %}<br>Granted: {{ pt.grant_date|date:"d M Y" }}{% endif %}</td>
+          <td>{{ pt.patent_office }}</td>
+          <td><span class="badge {% if pt.status == 'GRANTED' %}badge-success{% elif pt.status == 'PUBLISHED' %}badge-info{% else %}badge-warning{% endif %}">{{ pt.get_status_display }}</span></td>
+          <td style="white-space: nowrap;">
+            <a href="{% url 'research:patent_edit' pk=pt.pk %}" class="btn btn-outline btn-sm">Edit</a>
+            {% if can_verify and not pt.linked_evidence %}
+            <form method="post" action="{% url 'research:link_nba_evidence' source_type='patent' pk=pt.pk %}" style="display: inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-sm">+ NBA Vault</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No patent filings logged yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

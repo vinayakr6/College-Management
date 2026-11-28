@@ -25,6 +25,7 @@ from apps.obe.models import CourseAttainmentRun, NBAEvidenceRecord, CourseOutcom
 from apps.historical_import.models import ImportBatch
 from apps.nba.models import NBACycle, SARDraftSnapshot
 from apps.iqac.models import AcademicEvent, Committee
+from apps.research.models import ResearchPublication, StudentProject
 
 
 class UserLoginView(LoginView):
@@ -84,6 +85,8 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context['sar_snapshots_count'] = SARDraftSnapshot.objects.count()
         context['iqac_committees_count'] = Committee.objects.filter(is_active=True).count()
         context['iqac_events_count'] = AcademicEvent.objects.count()
+        context['research_pubs_count'] = ResearchPublication.objects.count()
+        context['research_projects_count'] = StudentProject.objects.count()
         context['total_users'] = UserProfile.objects.count()
 
         # Audit and system summary for administrators and auditors

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Research Publications - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Faculty &amp; Institutional Publications</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        SCI, Scopus, IEEE/Springer conferences, citations, and NBA Criterion 5 verification.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'research:dashboard' %}" class="btn btn-outline">&larr; Research Dashboard</a>
+      <a href="{% url 'research:publication_export_csv' %}" class="btn btn-outline">Export CSV</a>
+      {% if can_create %}
+      <a href="{% url 'research:publication_add' %}" class="btn btn-primary">+ Log Publication</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4" style="background: #f8fafc; padding: 0.75rem 1rem;">
+  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+    <select name="type" class="form-select" style="max-width: 240px;" onchange="this.form.submit()">
+      <option value="">All Publication Types</option>
+      {% for code, label in pub_types %}
+      <option value="{{ code }}" {% if selected_type == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="dept" class="form-select" style="max-width: 220px;" onchange="this.form.submit()">
+      <option value="">All Departments</option>
+      {% for d in departments %}
+      <option value="{{ d.id }}" {% if selected_dept == d.id|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" class="form-select" style="max-width: 220px;" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for code, label in statuses %}
+      <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped" style="font-size: 0.8125rem;">
+      <thead>
+        <tr>
+          <th>Title &amp; Authors</th>
+          <th>Type &amp; Venue</th>
+          <th>ISSN / DOI</th>
+          <th>Year / Dept</th>
+          <th>Citations</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in publications %}
+        <tr>
+          <td>
+            <strong>{{ p.title }}</strong>
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">
+              Lead: {{ p.lead_author.get_full_name|default:p.lead_author.username }}
+              {% if p.co_authors_text %} &bull; Co-authors: {{ p.co_authors_text }}{% endif %}
+            </div>
+          </td>
+          <td>
+            <span class="badge badge-info">{{ p.get_publication_type_display }}</span>
+            <div style="font-size: 0.75rem; margin-top: 0.2rem;">{{ p.journal_or_conference_name }}</div>
+          </td>
+          <td style="font-size: 0.75rem;">{{ p.issn_isbn|default:"-" }}<br>{{ p.doi_or_url|default:"-"|truncatechars:28 }}</td>
+          <td>{{ p.academic_year.name }} &bull; {{ p.department.code }}</td>
+          <td><strong>{{ p.citation_count }}</strong></td>
+          <td>
+            <span class="badge {% if p.status == 'VERIFIED' %}badge-success{% elif p.status == 'PUBLISHED' %}badge-warning{% else %}badge-neutral{% endif %}">
+              {{ p.get_status_display }}
+            </span>
+            {% if p.linked_evidence %}
+            <div style="font-size: 0.72rem; color: #16a34a;">✓ NBA Evidence #{{ p.linked_evidence_id }}</div>
+            {% endif %}
+          </td>
+          <td style="white-space: nowrap;">
+            {% if p.status != 'VERIFIED' %}
+            <a href="{% url 'research:publication_edit' pk=p.pk %}" class="btn btn-outline btn-sm">Edit</a>
+            {% endif %}
+            {% if can_verify and p.status != 'VERIFIED' %}
+            <form method="post" action="{% url 'research:publication_verify' pk=p.pk %}" style="display: inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary btn-sm">Verify</button>
+            </form>
+            {% endif %}
+            {% if can_verify and p.status == 'VERIFIED' and not p.linked_evidence %}
+            <form method="post" action="{% url 'research:link_nba_evidence' source_type='publication' pk=p.pk %}" style="display: inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-sm">+ NBA Vault</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No publications found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

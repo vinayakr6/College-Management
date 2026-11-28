@@ -114,6 +114,12 @@
   </div>
 
   <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Research &amp; Projects</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #7c3aed;">{{ research_pubs_count|default:"0" }} / {{ research_projects_count|default:"0" }}</div>
+    <a href="{% url 'research:dashboard' %}" style="font-size: 0.75rem; color: #7c3aed; text-decoration: none;">R&amp;D Portal &rarr;</a>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
     <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Institutional Users</div>
     <div style="font-size: 1.75rem; font-weight: 700; color: #4b5563;">{{ total_users }}</div>
     <a href="{% url 'accounts:user_list' %}" style="font-size: 0.75rem; color: #4b5563; text-decoration: none;">User Admin &rarr;</a>
@@ -266,6 +272,18 @@
       </div>
       <div style="margin-top: 0.5rem;">
         <a href="{% url 'iqac:dashboard' %}" class="badge badge-success" style="text-decoration: none;">Open IQAC Portal &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Phase 9 (Module 2): Research, Grants, Patents & Student Projects -->
+    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
+      <div>
+        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 9 &bull; Module 2 (Active)</div>
+        <div class="module-title"><a href="{% url 'research:dashboard' %}" style="color: inherit; text-decoration: none;">Research, Patents &amp; Student Projects</a></div>
+        <div class="module-desc">Publications, sponsored grants/consultancy, patents, and scheme-aware student projects (11-PO/12-PO) with NBA Criterion 5 evidence.</div>
+      </div>
+      <div style="margin-top: 0.5rem;">
+        <a href="{% url 'research:dashboard' %}" class="badge badge-success" style="text-decoration: none;">Open R&amp;D Portal &rarr;</a>
       </div>
     </div>
 

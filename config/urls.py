@@ -22,6 +22,7 @@ urlpatterns = [
     path('historical-import/', include('apps.historical_import.urls', namespace='historical_import')),
     path('nba/', include('apps.nba.urls', namespace='nba')),
     path('iqac/', include('apps.iqac.urls', namespace='iqac')),
+    path('research/', include('apps.research.urls', namespace='research')),
 ]
 
 if settings.DEBUG:

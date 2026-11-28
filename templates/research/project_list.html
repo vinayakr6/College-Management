@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Student Capstone & Mini Projects - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Student Capstone, Mini &amp; Innovation Projects</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Scheme-aware student project registry enforcing strict 11-PO (2025+) &amp; 12-PO (Pre-2025) PO alignments.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      {% if is_staff_user %}
+      <a href="{% url 'research:dashboard' %}" class="btn btn-outline">&larr; Research Dashboard</a>
+      <a href="{% url 'research:project_export_csv' %}" class="btn btn-outline">Export CSV</a>
+      {% else %}
+      <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline">&larr; Dashboard</a>
+      {% endif %}
+      {% if can_create %}
+      <a href="{% url 'research:project_add' %}" class="btn btn-primary">+ Register Student Project</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4" style="background: #f8fafc; padding: 0.75rem 1rem;">
+  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+    <select name="category" class="form-select" style="max-width: 240px;" onchange="this.form.submit()">
+      <option value="">All Project Categories</option>
+      {% for code, label in categories %}
+      <option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="framework" class="form-select" style="max-width: 240px;" onchange="this.form.submit()">
+      <option value="">All PO Frameworks</option>
+      {% for code, label in frameworks %}
+      <option value="{{ code }}" {% if selected_framework == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="program" class="form-select" style="max-width: 220px;" onchange="this.form.submit()">
+      <option value="">All Programs</option>
+      {% for prg in programs %}
+      <option value="{{ prg.id }}" {% if selected_program == prg.id|stringformat:'s' %}selected{% endif %}>{{ prg.code }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped" style="font-size: 0.8125rem;">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Project Title &amp; Domain</th>
+          <th>Category</th>
+          <th>Scheme &amp; PO Framework</th>
+          <th>Target POs</th>
+          <th>Guide</th>
+          <th>Status / Score</th>
+          <th>Dossier</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pr in projects %}
+        <tr>
+          <td><strong>{{ pr.project_code }}</strong></td>
+          <td>
+            <a href="{% url 'research:project_detail' pk=pr.pk %}" style="font-weight: 600;">{{ pr.title }}</a>
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ pr.domain_area }}</div>
+          </td>
+          <td><span class="badge badge-info">{{ pr.get_category_display }}</span></td>
+          <td>
+            <div>{{ pr.scheme.name }}</div>
+            <span class="badge {% if pr.scheme.outcome_framework == '11_PO' %}badge-success{% else %}badge-neutral{% endif %}" style="font-size: 0.7rem;">
+              {{ pr.scheme.get_outcome_framework_display }}
+            </span>
+          </td>
+          <td>{{ pr.target_po_codes|default:"-" }}</td>
+          <td>{{ pr.guide.get_full_name|default:pr.guide.username }}</td>
+          <td>
+            <span class="badge {% if pr.status == 'COMPLETED' or pr.status == 'EVALUATED' %}badge-success{% else %}badge-warning{% endif %}">{{ pr.get_status_display }}</span>
+            {% if pr.evaluation_score %}<div style="font-size: 0.75rem;"><strong>{{ pr.evaluation_score }}/100</strong></div>{% endif %}
+          </td>
+          <td><a href="{% url 'research:project_detail' pk=pr.pk %}" class="btn btn-outline btn-sm">Inspect &rarr;</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No student projects found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

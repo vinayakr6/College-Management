@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Register{% endif %} Student Project - College ERP{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 820px; margin: 0 auto;">
+  <div class="card-header">
+    <h1 class="card-title" style="margin: 0;">{% if form.instance.pk %}Edit{% else %}Register{% endif %} Student Capstone / Mini Project</h1>
+    <p style="font-size: 0.8rem; color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
+      2025+ schemes strictly enforce the 11-PO framework (PO1–PO11); PO12 is rejected.
+    </p>
+  </div>
+  <form method="post" style="margin-top: 1.25rem; display: flex; flex-direction: column; gap: 1rem;">
+    {% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger">{{ form.errors }}</div>{% endif %}
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Project Code *</label>{{ form.project_code }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Project Title *</label>{{ form.title }}</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Category *</label>{{ form.category }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Academic Year *</label>{{ form.academic_year }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Program *</label>{{ form.program }}</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">VTU Scheme *</label>{{ form.scheme }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Faculty Guide *</label>{{ form.guide }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Domain Area *</label>{{ form.domain_area }}</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Target PO Codes</label>{{ form.target_po_codes }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">External Industry Mentor</label>{{ form.external_industry_mentor }}</div>
+    </div>
+    <div><label style="font-weight: 600; font-size: 0.875rem;">Abstract *</label>{{ form.abstract }}</div>
+    <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+      <a href="{% url 'research:project_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Student Project</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

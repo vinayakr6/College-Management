@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Record{% endif %} Research Grant / Consultancy - College ERP{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 820px; margin: 0 auto;">
+  <div class="card-header">
+    <h1 class="card-title" style="margin: 0;">{% if form.instance.pk %}Edit{% else %}Record{% endif %} Research Grant / Consultancy</h1>
+  </div>
+  <form method="post" style="margin-top: 1.25rem; display: flex; flex-direction: column; gap: 1rem;">
+    {% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger">{{ form.errors }}</div>{% endif %}
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Project Code *</label>{{ form.project_code }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Project Title *</label>{{ form.title }}</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Engagement Type *</label>{{ form.engagement_type }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Funding Agency *</label>{{ form.funding_agency }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Status *</label>{{ form.status }}</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Academic Year *</label>{{ form.academic_year }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Department *</label>{{ form.department }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Principal Investigator *</label>{{ form.principal_investigator }}</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Sanctioned (INR) *</label>{{ form.sanctioned_amount_inr }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Received (INR)</label>{{ form.amount_received_inr }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Start Date *</label>{{ form.start_date }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">End Date</label>{{ form.end_date }}</div>
+    </div>
+    <div><label style="font-weight: 600; font-size: 0.875rem;">Co-Investigators</label>{{ form.co_investigators }}</div>
+    <div><label style="font-weight: 600; font-size: 0.875rem;">Deliverables Summary (required if Completed)</label>{{ form.deliverables_summary }}</div>
+    <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+      <a href="{% url 'research:grant_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Grant / Consultancy</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

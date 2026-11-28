@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Log{% endif %} Patent / IP - College ERP{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+  <div class="card-header">
+    <h1 class="card-title" style="margin: 0;">{% if form.instance.pk %}Edit{% else %}Log{% endif %} Patent / IP Application</h1>
+  </div>
+  <form method="post" style="margin-top: 1.25rem; display: flex; flex-direction: column; gap: 1rem;">
+    {% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger">{{ form.errors }}</div>{% endif %}
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Application Number *</label>{{ form.application_number }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Title *</label>{{ form.title }}</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Academic Year *</label>{{ form.academic_year }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Department *</label>{{ form.department }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Lead Inventor *</label>{{ form.lead_inventor }}</div>
+    </div>
+    <div><label style="font-weight: 600; font-size: 0.875rem;">All Inventors *</label>{{ form.inventors_list }}</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Filing Date *</label>{{ form.filing_date }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Publication Date</label>{{ form.publication_date }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Grant Date</label>{{ form.grant_date }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Status *</label>{{ form.status }}</div>
+    </div>
+    <div><label style="font-weight: 600; font-size: 0.875rem;">Patent Office</label>{{ form.patent_office }}</div>
+    <div><label style="font-weight: 600; font-size: 0.875rem;">Abstract</label>{{ form.abstract }}</div>
+    <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+      <a href="{% url 'research:patent_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Patent Record</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
