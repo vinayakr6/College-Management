@@ -25,6 +25,7 @@ urlpatterns = [
     path('research/', include('apps.research.urls', namespace='research')),
     path('placements/', include('apps.placements.urls', namespace='placements')),
     path('library/', include('apps.library.urls', namespace='library')),
+    path('notifications/', include('apps.notifications.urls', namespace='notifications')),
 ]
 
 if settings.DEBUG:

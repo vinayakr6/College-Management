@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications Inbox, Notices & Requests - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Notifications Inbox &amp; Campus Requests</h1>
+        <span class="badge {% if unread_count > 0 %}badge-danger{% else %}badge-success{% endif %}">
+          {{ unread_count }} Unread
+        </span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Targeted Institutional Circulars &bull; Service Request Approvals &bull; Personal In-App Alerts
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'notifications:notice_list' %}" class="btn btn-outline">Circulars &amp; Notices</a>
+      <a href="{% url 'notifications:request_list' %}" class="btn btn-outline">Service Requests</a>
+      <a href="{% url 'notifications:request_add' %}" class="btn btn-primary">+ Submit Request</a>
+      {% if unread_count > 0 %}
+      <form method="post" action="{% url 'notifications:mark_all_read' %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline">Mark All Read</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Personal Notifications Inbox -->
+<div class="card mb-4">
+  <div class="card-header">
+    <h2 class="card-title" style="margin: 0;">Your In-App Notification Alerts</h2>
+  </div>
+  <div style="margin-top: 0.75rem;">
+    {% for n in notifications %}
+    <div style="padding: 0.75rem; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: {% if not n.is_read %}#eff6ff{% else %}#ffffff{% endif %};">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          {% if not n.is_read %}<span class="badge badge-info">NEW</span>{% endif %}
+          <strong style="font-size: 0.9rem;">{{ n.title }}</strong>
+          <span class="badge badge-neutral">{{ n.get_notification_type_display }}</span>
+        </div>
+        <p style="margin: 0.25rem 0 0 0; font-size: 0.825rem; color: var(--color-text-secondary);">{{ n.message }}</p>
+        <div style="font-size: 0.72rem; color: var(--color-text-secondary); margin-top: 0.2rem;">{{ n.created_at|timesince }} ago</div>
+      </div>
+      <div>
+        <form method="post" action="{% url 'notifications:mark_read' pk=n.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn {% if not n.is_read %}btn-primary{% else %}btn-outline{% endif %} btn-sm">
+            {% if n.target_url %}Open &amp; Mark Read &rarr;{% else %}Mark Read{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+    {% empty %}
+    <p style="text-align: center; padding: 1.5rem; color: var(--color-text-secondary);">Your notifications inbox is empty.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem;">
+  <div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <h2 class="card-title" style="margin: 0;">Recent Circulars for You</h2>
+      <a href="{% url 'notifications:notice_list' %}" class="btn btn-outline btn-sm">All Notices &rarr;</a>
+    </div>
+    <div style="margin-top: 0.75rem;">
+      {% for nt in visible_notices %}
+      <div style="padding: 0.6rem 0; border-bottom: 1px solid var(--color-border);">
+        <div style="display: flex; justify-content: space-between; gap: 0.5rem;">
+          <a href="{% url 'notifications:notice_detail' pk=nt.pk %}" style="font-weight: 600; font-size: 0.85rem;">{{ nt.reference_number }}: {{ nt.title }}</a>
+          <span class="badge {% if nt.priority == 'URGENT' %}badge-danger{% elif nt.priority == 'IMPORTANT' %}badge-warning{% else %}badge-neutral{% endif %}">{{ nt.get_priority_display }}</span>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ nt.get_category_display }} &bull; {{ nt.get_audience_role_display }}</div>
+      </div>
+      {% empty %}
+      <p style="text-align: center; color: var(--color-text-secondary);">No published notices visible.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <h2 class="card-title" style="margin: 0;">Recent Service Requests</h2>
+      <a href="{% url 'notifications:request_list' %}" class="btn btn-outline btn-sm">All Requests &rarr;</a>
+    </div>
+    <div style="margin-top: 0.75rem;">
+      {% for rq in recent_requests %}
+      <div style="padding: 0.6rem 0; border-bottom: 1px solid var(--color-border);">
+        <div style="display: flex; justify-content: space-between; gap: 0.5rem;">
+          <a href="{% url 'notifications:request_detail' pk=rq.pk %}" style="font-weight: 600; font-size: 0.85rem;">{{ rq.request_code }}: {{ rq.subject|truncatechars:40 }}</a>
+          <span class="badge {% if rq.status == 'APPROVED' %}badge-success{% elif rq.status == 'REJECTED' %}badge-danger{% else %}badge-info{% endif %}">{{ rq.get_status_display }}</span>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ rq.get_request_type_display }} &bull; {{ rq.requester.username }}</div>
+      </div>
+      {% empty %}
+      <p style="text-align: center; color: var(--color-text-secondary);">No active service requests.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

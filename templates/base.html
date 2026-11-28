@@ -91,6 +91,9 @@
           Library
         </a>
         {% endif %}
+        <a href="{% url 'notifications:inbox' %}" class="nav-link {% if 'notifications' in request.path %}active{% endif %}">
+          Inbox &amp; Notices{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}
+        </a>
         <a href="{% url 'historical_import:batch_list' %}" class="nav-link {% if 'historical-import' in request.path %}active{% endif %}">
           Historical Import
         </a>

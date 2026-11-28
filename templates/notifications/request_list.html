@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Service Requests & Approvals - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Service Requests &amp; Approval Workflows</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Bonafide certificates, internship NOCs, duty leaves, transcripts, and lab resource requests.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'notifications:inbox' %}" class="btn btn-outline">&larr; Inbox</a>
+      {% if is_staff_user %}
+      <a href="{% url 'notifications:requests_export_csv' %}" class="btn btn-outline">Export CSV</a>
+      {% endif %}
+      <a href="{% url 'notifications:request_add' %}" class="btn btn-primary">+ Submit Request</a>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4" style="background: #f8fafc; padding: 0.75rem 1rem;">
+  <form method="get" style="display: flex; gap: 1rem; align-items: center;">
+    <select name="status" class="form-select" style="max-width: 240px;" onchange="this.form.submit()">
+      <option value="">All Request Statuses</option>
+      {% for code, label in statuses %}
+      <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped" style="font-size: 0.8125rem;">
+      <thead><tr><th>Request Code</th><th>Type &amp; Subject</th><th>Requester</th><th>Dept</th><th>Needed By</th><th>Status</th><th>Inspect</th></tr></thead>
+      <tbody>
+        {% for r in requests_list %}
+        <tr>
+          <td><strong>{{ r.request_code }}</strong></td>
+          <td><span class="badge badge-info">{{ r.get_request_type_display }}</span><div style="margin-top: 0.2rem; font-weight: 600;">{{ r.subject }}</div></td>
+          <td>{{ r.requester.get_full_name|default:r.requester.username }}</td>
+          <td>{{ r.department.code|default:"Central" }}</td>
+          <td>{{ r.needed_by_date|date:"d M Y"|default:"-" }}</td>
+          <td><span class="badge {% if r.status == 'APPROVED' %}badge-success{% elif r.status == 'REJECTED' or r.status == 'CANCELLED' %}badge-danger{% else %}badge-warning{% endif %}">{{ r.get_status_display }}</span></td>
+          <td><a href="{% url 'notifications:request_detail' pk=r.pk %}" class="btn btn-outline btn-sm">Track &rarr;</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No service requests found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

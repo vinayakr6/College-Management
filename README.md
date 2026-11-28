@@ -95,6 +95,9 @@ pip install -r requirements.txt
 
 # Phase 9 (Module 4): Library, Laboratories & Asset Inventory
 .\.venv\Scripts\python.exe manage.py seed_library_data
+
+# Phase 9 (Module 5): Targeted Notices, Service Requests & In-App Notifications
+.\.venv\Scripts\python.exe manage.py seed_notifications_data
 ```
 
 This configuration seeds standard institutional groups and creates synthetic test accounts with password `CollegeAdmin@2026`:
@@ -107,7 +110,7 @@ This configuration seeds standard institutional groups and creates synthetic tes
 - `student_demo` (Student)
 - `auditor` (External Academic Auditor)
 
-### 5. Run System Verification Tests (All 115 Automated Tests Passing)
+### 5. Run System Verification Tests (All 118 Automated Tests Passing)
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test
@@ -277,6 +280,15 @@ Implements learning resource circulation and laboratory/asset governance (`apps.
 - **Library Catalogue & Atomic Circulation:** Resource holdings (`TEXTBOOK`, `REFERENCE_BOOK`, `JOURNAL`, `E_RESOURCE`), atomic issue/return stock guards (`select_for_update()`), overdue detection, and personal loan isolation (`/library/my-loans/`).
 - **Laboratories & Utilization Logs:** Department laboratories, seating capacity, safety audit compliance status, utilization session logs, and NBA Criterion 6 evidence promotion.
 - **Asset Inventory & Maintenance Logs:** Equipment valuation, warranty tracking, preventive/calibration/repair logs with automatic asset condition syncing, and CSV exports.
+
+---
+
+## Phase 9 (Module 5): Targeted Notices, Service Requests & In-App Notifications
+
+Implements institutional communication and formal service request approvals (`apps.notifications`):
+- **Targeted Notices & Fan-Out Alerts:** Role/department/program/cohort circular visibility filtering (`is_visible_to`) and atomic in-app notification fan-out on publication.
+- **Service Requests & Approval State Machine:** Bonafide, NOC, duty leave, transcript, and lab-access requests with `RequestActionLog` audit history, mandatory rejection remarks, and automatic requester notifications.
+- **Recipient-Isolated Notification Inbox:** Live navbar unread count (`unread_notifications` context processor) and strict per-user read/unread isolation.
 
 ---
 

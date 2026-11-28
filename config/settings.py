@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'apps.research.apps.ResearchConfig',
     'apps.placements.apps.PlacementsConfig',
     'apps.library.apps.LibraryConfig',
+    'apps.notifications.apps.NotificationsConfig',
 ]
 
 MIDDLEWARE = [
@@ -81,6 +82,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'apps.notifications.context_processors.unread_notifications',
             ],
         },
     },

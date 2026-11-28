@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Service Request - College ERP{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 760px; margin: 0 auto;">
+  <div class="card-header"><h1 class="card-title" style="margin: 0;">Submit Institutional Service Request</h1></div>
+  <form method="post" style="margin-top: 1.25rem; display: flex; flex-direction: column; gap: 1rem;">
+    {% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger">{{ form.errors }}</div>{% endif %}
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Request Type *</label>{{ form.request_type }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Department</label>{{ form.department }}</div>
+    </div>
+    <div><label style="font-weight: 600; font-size: 0.875rem;">Subject *</label>{{ form.subject }}</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Needed By Date</label>{{ form.needed_by_date }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Assigned Reviewer (Optional)</label>{{ form.assigned_reviewer }}</div>
+    </div>
+    <div><label style="font-weight: 600; font-size: 0.875rem;">Detailed Justification *</label>{{ form.justification }}</div>
+    <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+      <a href="{% url 'notifications:request_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Submit Request</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

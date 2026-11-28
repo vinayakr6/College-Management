@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}{{ notice.reference_number }} - {{ notice.title }} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">{{ notice.reference_number }}: {{ notice.title }}</h1>
+        <span class="badge {% if notice.priority == 'URGENT' %}badge-danger{% elif notice.priority == 'IMPORTANT' %}badge-warning{% else %}badge-info{% endif %}">{{ notice.get_priority_display }}</span>
+        <span class="badge {% if notice.status == 'PUBLISHED' %}badge-success{% else %}badge-warning{% endif %}">{{ notice.get_status_display }}</span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Category: <strong>{{ notice.get_category_display }}</strong> &bull; Audience: <strong>{{ notice.get_audience_role_display }}</strong>
+        {% if notice.target_department %} &bull; Dept: <strong>{{ notice.target_department.code }}</strong>{% endif %}
+        {% if notice.published_at %} &bull; Published: <strong>{{ notice.published_at|date:"d M Y, H:i" }}</strong>{% endif %}
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'notifications:notice_list' %}" class="btn btn-outline">&larr; All Notices</a>
+      {% if can_publish and notice.status == 'DRAFT' %}
+      <form method="post" action="{% url 'notifications:notice_publish' pk=notice.pk %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Publish &amp; Dispatch In-App Notifications</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div style="white-space: pre-line; font-size: 0.95rem; line-height: 1.65;">{{ notice.body }}</div>
+  <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--color-border); font-size: 0.8rem; color: var(--color-text-secondary);">
+    Drafted by {{ notice.created_by.get_full_name|default:notice.created_by.username }}
+    {% if notice.approved_by %} &bull; Published by {{ notice.approved_by.get_full_name|default:notice.approved_by.username }}{% endif %}
+  </div>
+</div>
+{% endblock %}

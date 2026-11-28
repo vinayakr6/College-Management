@@ -28,6 +28,7 @@ from apps.iqac.models import AcademicEvent, Committee
 from apps.research.models import ResearchPublication, StudentProject
 from apps.placements.models import ApplicationStatus, PlacementApplication, PlacementDrive
 from apps.library.models import Laboratory, LibraryResource
+from apps.notifications.models import Notice, NoticeStatus, RequestStatus, ServiceRequest
 
 
 class UserLoginView(LoginView):
@@ -95,6 +96,10 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         ).count()
         context['library_titles_count'] = LibraryResource.objects.filter(is_active=True).count()
         context['labs_count'] = Laboratory.objects.filter(is_active=True).count()
+        context['published_notices_count'] = Notice.objects.filter(status=NoticeStatus.PUBLISHED).count()
+        context['pending_requests_count'] = ServiceRequest.objects.filter(
+            status__in=[RequestStatus.SUBMITTED, RequestStatus.UNDER_REVIEW, RequestStatus.HOD_ENDORSED]
+        ).count()
         context['total_users'] = UserProfile.objects.count()
 
         # Audit and system summary for administrators and auditors
