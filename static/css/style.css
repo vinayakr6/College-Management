@@ -6,23 +6,23 @@
 /* ── 1. CSS CUSTOM PROPERTIES ─────────────────────────────── */
 :root {
   /* Brand */
-  --brand-primary:   #1e3a5f;    /* deep navy blue */
-  --brand-secondary: #0ea5e9;    /* sky blue accent */
-  --brand-accent:    #f59e0b;    /* amber */
+  --brand-primary:   #162244;    /* deep navy */
+  --brand-secondary: #4f46e5;    /* royal indigo */
+  --brand-accent:    #0ea5e9;    /* sky blue */
 
   /* Sidebar */
-  --sidebar-bg:      #1e293b;    /* slate-900 */
-  --sidebar-hover:   #334155;    /* slate-700 */
-  --sidebar-active:  #0ea5e9;    /* sky-500 */
-  --sidebar-active-bg: rgba(14,165,233,0.15);
-  --sidebar-text:    #cbd5e1;    /* slate-300 */
+  --sidebar-bg:      #141b2d;    /* deep dark navy */
+  --sidebar-hover:   rgba(255,255,255,0.08);
+  --sidebar-active:  #ffffff;
+  --sidebar-active-bg: #4f46e5;  /* solid royal indigo pill */
+  --sidebar-text:    #94a3b8;    /* slate-400 */
   --sidebar-muted:   #64748b;    /* slate-500 */
-  --sidebar-border:  rgba(255,255,255,0.07);
+  --sidebar-border:  rgba(255,255,255,0.06);
   --sidebar-width:   250px;
   --sidebar-collapsed: 60px;
 
   /* Topbar */
-  --topbar-bg:       #1e293b;
+  --topbar-bg:       #141b2d;
   --topbar-height:   56px;
   --topbar-border:   rgba(255,255,255,0.08);
 
@@ -394,36 +394,34 @@ input, select, textarea { font-family: inherit; font-size: inherit; }
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.52rem 0.875rem;
-  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-md);
   color: var(--sidebar-text);
   font-size: 0.84rem;
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-decoration: none;
-  transition: background 0.13s, color 0.13s;
-  margin-bottom: 1px;
+  transition: all 0.15s ease;
+  margin-bottom: 2px;
   position: relative;
 }
 .sidebar-link:hover {
   background: var(--sidebar-hover);
-  color: #e2e8f0;
+  color: #ffffff;
 }
 .sidebar-link.active {
   background: var(--sidebar-active-bg);
-  color: var(--sidebar-active);
+  color: #ffffff;
   font-weight: 600;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.4);
+}
+.sidebar-link.active .sidebar-icon {
+  opacity: 1;
+  color: #ffffff;
 }
 .sidebar-link.active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--sidebar-active);
-  border-radius: 0 2px 2px 0;
+  display: none;
 }
 
 .sidebar-icon {
@@ -922,40 +920,137 @@ body.sidebar-collapsed .app-workspace {
 .kpi-pastel-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1.125rem;
+  gap: 1.25rem;
   margin-bottom: 1.5rem;
 }
 .kpi-pastel-card {
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 1.125rem 1.25rem;
+  padding: 1.15rem 1.25rem;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 1.15rem;
   text-decoration: none;
-  color: inherit;
-  box-shadow: var(--shadow-xs);
-  transition: box-shadow 0.15s, transform 0.15s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+  border: 1px solid transparent;
 }
-.kpi-pastel-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.kpi-pastel-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transform: translateY(-2px);
+}
 .kpi-icon-badge {
-  width: 46px; height: 46px;
+  width: 46px;
+  height: 46px;
   border-radius: var(--radius-md);
-  display: flex; align-items: center; justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  color: #fff;
 }
 .kpi-icon-badge svg { width: 22px; height: 22px; }
-.kpi-sky    .kpi-icon-badge { background: #2563eb; }
-.kpi-mint   .kpi-icon-badge { background: #16a34a; }
-.kpi-lavender .kpi-icon-badge { background: #7c3aed; }
-.kpi-amber  .kpi-icon-badge { background: #d97706; }
-.kpi-rose   .kpi-icon-badge { background: #e11d48; }
+
+/* Sky Blue (Students, Classes, etc.) */
+.kpi-pastel-card.kpi-sky {
+  background: #e0f2fe;
+  border-color: #bae6fd;
+}
+.kpi-pastel-card.kpi-sky .kpi-icon-badge {
+  background: #38bdf8;
+  color: #0369a1;
+}
+.kpi-pastel-card.kpi-sky .kpi-label {
+  color: #0284c7;
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+.kpi-pastel-card.kpi-sky .kpi-value {
+  color: #0c4a6e;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+/* Mint Green (Faculty, Attendance, etc.) */
+.kpi-pastel-card.kpi-mint {
+  background: #dcfce7;
+  border-color: #bbf7d0;
+}
+.kpi-pastel-card.kpi-mint .kpi-icon-badge {
+  background: #4ade80;
+  color: #15803d;
+}
+.kpi-pastel-card.kpi-mint .kpi-label {
+  color: #16a34a;
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+.kpi-pastel-card.kpi-mint .kpi-value {
+  color: #14532d;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+/* Lavender Purple (Programs, Courses, Placements, Semester) */
+.kpi-pastel-card.kpi-lavender {
+  background: #f3e8ff;
+  border-color: #e9d5ff;
+}
+.kpi-pastel-card.kpi-lavender .kpi-icon-badge {
+  background: #c084fc;
+  color: #7e22ce;
+}
+.kpi-pastel-card.kpi-lavender .kpi-label {
+  color: #9333ea;
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+.kpi-pastel-card.kpi-lavender .kpi-value {
+  color: #581c87;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+/* Amber Orange (Departments, SGPA, NBA) */
+.kpi-pastel-card.kpi-amber {
+  background: #fef3c7;
+  border-color: #fde68a;
+}
+.kpi-pastel-card.kpi-amber .kpi-icon-badge {
+  background: #fbbf24;
+  color: #b45309;
+}
+.kpi-pastel-card.kpi-amber .kpi-label {
+  color: #d97706;
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+.kpi-pastel-card.kpi-amber .kpi-value {
+  color: #78350f;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+/* Rose Pink (Pending Tasks) */
+.kpi-pastel-card.kpi-rose {
+  background: #ffe4e6;
+  border-color: #fecdd3;
+}
+.kpi-pastel-card.kpi-rose .kpi-icon-badge {
+  background: #fb7185;
+  color: #be123c;
+}
+.kpi-pastel-card.kpi-rose .kpi-label {
+  color: #e11d48;
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+.kpi-pastel-card.kpi-rose .kpi-value {
+  color: #881337;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
 .kpi-meta { min-width: 0; }
-.kpi-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
-.kpi-value { font-size: 1.65rem; font-weight: 700; color: var(--text-heading); line-height: 1.1; }
-.kpi-value-sm { font-size: 1.1rem; }
+.kpi-value-sm { font-size: 1.15rem !important; }
 
 /* ── 18. DASHBOARD SPLIT GRID ────────────────────────────── */
 .dash-split-grid {
@@ -1130,6 +1225,91 @@ body.sidebar-collapsed .app-workspace {
 .mobile-tile-green  { background: linear-gradient(135deg,#16a34a,#15803d); }
 .mobile-tile-purple { background: linear-gradient(135deg,#7c3aed,#6d28d9); }
 .mobile-tile-amber  { background: linear-gradient(135deg,#d97706,#b45309); }
+
+/* ── 23b. ROLE OVERVIEW BANNER & COMMON FEATURES (Image reference) ─ */
+.role-overview-banner {
+  margin-bottom: 1rem;
+}
+.role-overview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1rem;
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  border-radius: 9999px;
+  color: #6d28d9;
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(109, 40, 217, 0.05);
+}
+.role-overview-badge svg {
+  color: #7c3aed;
+  flex-shrink: 0;
+}
+
+.common-features-card {
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 1px 3px rgba(109, 40, 217, 0.05);
+}
+.common-features-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid #e9d5ff;
+}
+.common-features-icon {
+  width: 32px;
+  height: 32px;
+  background: #ede9fe;
+  color: #7c3aed;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.common-features-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #4c1d95;
+  margin: 0;
+}
+.common-features-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.common-features-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.84rem;
+  color: #334155;
+  line-height: 1.45;
+}
+.feat-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: #22c55e;
+  color: #fff;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
 
 /* ── 24. RESPONSIVE ──────────────────────────────────────── */
 @media (max-width: 1024px) {
