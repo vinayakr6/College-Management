@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}{{ committee.name }} - IQAC Committee - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">{{ committee.code }}: {{ committee.name }}</h1>
+        <span class="badge badge-info">{{ committee.get_committee_type_display }}</span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Academic Year: <strong>{{ committee.academic_year.name }}</strong> &bull;
+        Scope: <strong>{{ committee.department.name|default:"Institution-Wide (Central)" }}</strong>
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'iqac:committee_list' %}" class="btn btn-outline">&larr; All Committees</a>
+      <a href="{% url 'iqac:meeting_add' %}?committee={{ committee.pk }}" class="btn btn-primary">+ Schedule / Record Meeting</a>
+      {% if can_manage %}
+      <a href="{% url 'iqac:committee_edit' pk=committee.pk %}" class="btn btn-outline">Edit</a>
+      {% endif %}
+    </div>
+  </div>
+  {% if committee.mandate %}
+  <p style="margin: 0.75rem 0 0 0; font-size: 0.875rem; background: #f8fafc; padding: 0.75rem; border-radius: 6px; border: 1px solid var(--color-border);">
+    <strong>Mandate:</strong> {{ committee.mandate }}
+  </p>
+  {% endif %}
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.5rem;" class="mb-4">
+  <!-- Membership Roster -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title" style="margin: 0;">Committee Membership Roster</h2>
+    </div>
+    <div class="table-responsive" style="margin-top: 0.75rem;">
+      <table class="table table-striped" style="font-size: 0.8125rem;">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Committee Role</th>
+            <th>Designation / Affiliation</th>
+            <th>Status</th>
+            {% if can_manage %}<th>Toggle</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in members %}
+          <tr>
+            <td><strong>{{ m.display_name }}</strong></td>
+            <td><span class="badge badge-info">{{ m.get_role_in_committee_display }}</span></td>
+            <td>{{ m.designation_affiliation|default:"-" }}</td>
+            <td>{% if m.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-neutral">Inactive</span>{% endif %}</td>
+            {% if can_manage %}
+            <td>
+              <form method="post" action="{% url 'iqac:member_toggle' pk=m.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline btn-sm" style="padding: 0.15rem 0.4rem; font-size: 0.72rem;">
+                  {% if m.is_active %}Deactivate{% else %}Activate{% endif %}
+                </button>
+              </form>
+            </td>
+            {% endif %}
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align: center; color: var(--color-text-secondary); padding: 1.25rem;">No members added to this committee yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if can_manage %}
+    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-border);">
+      <h4 style="margin: 0 0 0.5rem 0; font-size: 0.9rem;">Add Internal or External Member</h4>
+      <form method="post" action="{% url 'iqac:member_add' committee_id=committee.pk %}" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+        {% csrf_token %}
+        <div>
+          <label style="font-size: 0.75rem;">ERP User (optional for external)</label>
+          {{ member_form.user }}
+        </div>
+        <div>
+          <label style="font-size: 0.75rem;">External Name (if no ERP user)</label>
+          {{ member_form.external_name }}
+        </div>
+        <div>
+          <label style="font-size: 0.75rem;">Role in Committee</label>
+          {{ member_form.role_in_committee }}
+        </div>
+        <div>
+          <label style="font-size: 0.75rem;">Designation / Affiliation</label>
+          {{ member_form.designation_affiliation }}
+        </div>
+        <div style="grid-column: span 2; display: flex; justify-content: flex-end;">
+          <button type="submit" class="btn btn-primary btn-sm">+ Add Member</button>
+        </div>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Committee Meetings -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title" style="margin: 0;">Meetings &amp; Minutes</h2>
+    </div>
+    <div class="table-responsive" style="margin-top: 0.75rem;">
+      <table class="table table-striped" style="font-size: 0.8125rem;">
+        <thead>
+          <tr>
+            <th>Meeting #</th>
+            <th>Title</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>View</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for mtg in meetings %}
+          <tr>
+            <td><strong>{{ mtg.meeting_number }}</strong></td>
+            <td>{{ mtg.title }}</td>
+            <td>{{ mtg.meeting_date|date:"d M Y" }}</td>
+            <td>
+              <span class="badge {% if mtg.status == 'APPROVED' %}badge-success{% elif mtg.status == 'MINUTES_DRAFT' %}badge-warning{% else %}badge-neutral{% endif %}">
+                {{ mtg.get_status_display }}
+              </span>
+            </td>
+            <td><a href="{% url 'iqac:meeting_detail' pk=mtg.pk %}" class="btn btn-outline btn-sm">Minutes &rarr;</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align: center; color: var(--color-text-secondary); padding: 1.25rem;">No meetings recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

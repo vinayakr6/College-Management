@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'apps.obe.apps.ObeConfig',
     'apps.historical_import.apps.HistoricalImportConfig',
     'apps.nba.apps.NbaConfig',
+    'apps.iqac.apps.IqacConfig',
 ]
 
 MIDDLEWARE = [

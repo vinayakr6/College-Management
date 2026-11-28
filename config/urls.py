@@ -21,6 +21,7 @@ urlpatterns = [
     path('obe/', include('apps.obe.urls', namespace='obe')),
     path('historical-import/', include('apps.historical_import.urls', namespace='historical_import')),
     path('nba/', include('apps.nba.urls', namespace='nba')),
+    path('iqac/', include('apps.iqac.urls', namespace='iqac')),
 ]
 
 if settings.DEBUG:

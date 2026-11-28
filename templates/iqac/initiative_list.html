@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}IQAC Quality Initiatives - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Institutional Quality Initiatives</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Pedagogical innovations, curriculum enrichment, audit reforms, and verified impact evidence.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'iqac:dashboard' %}" class="btn btn-outline">&larr; IQAC Dashboard</a>
+      {% if can_manage %}
+      <a href="{% url 'iqac:initiative_add' %}" class="btn btn-primary">+ Propose Initiative</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4" style="background: #f8fafc; padding: 0.75rem 1rem;">
+  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+    <select name="category" class="form-select" style="max-width: 260px;" onchange="this.form.submit()">
+      <option value="">All Initiative Categories</option>
+      {% for code, label in categories %}
+      <option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" class="form-select" style="max-width: 220px;" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for code, label in statuses %}
+      <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped" style="font-size: 0.8125rem;">
+      <thead>
+        <tr>
+          <th>Initiative</th>
+          <th>Category</th>
+          <th>Year / Dept</th>
+          <th>Lead Owner</th>
+          <th>Impact Evidence</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for qi in initiatives %}
+        <tr>
+          <td>
+            <strong>{{ qi.title }}</strong>
+            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ qi.problem_statement|truncatechars:65 }}</div>
+          </td>
+          <td><span class="badge badge-info">{{ qi.get_category_display }}</span></td>
+          <td>{{ qi.academic_year.name }} &bull; {{ qi.department.code|default:"Central" }}</td>
+          <td>{{ qi.lead_owner.get_full_name|default:qi.lead_owner.username }}</td>
+          <td>
+            {{ qi.impact_evidence|default:"Pending completion impact"|truncatechars:60 }}
+            {% if qi.linked_evidence %}
+            <div style="font-size: 0.72rem; color: #16a34a; font-weight: 600;">✓ Linked to NBA Evidence #{{ qi.linked_evidence_id }}</div>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge {% if qi.status == 'IMPLEMENTED' or qi.status == 'SUSTAINED' %}badge-success{% elif qi.status == 'APPROVED' %}badge-info{% else %}badge-warning{% endif %}">
+              {{ qi.get_status_display }}
+            </span>
+          </td>
+          <td style="white-space: nowrap;">
+            {% if can_manage %}
+            <a href="{% url 'iqac:initiative_edit' pk=qi.pk %}" class="btn btn-outline btn-sm">Edit</a>
+            {% endif %}
+            {% if can_link_evidence and not qi.linked_evidence %}
+            <form method="post" action="{% url 'iqac:link_nba_evidence' source_type='initiative' pk=qi.pk %}" style="display: inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-sm">+ Link NBA</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No quality initiatives found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

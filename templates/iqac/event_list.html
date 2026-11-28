@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Academic Events, Workshops & FDPs - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">FDPs, Workshops, Seminars &amp; Academic Events</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Faculty Development Programs, technical workshops, IQAC orientations, participation registers, and NBA outcome alignment.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline">&larr; Dashboard</a>
+      {% if can_create %}
+      <a href="{% url 'iqac:dashboard' %}" class="btn btn-outline">IQAC Dashboard</a>
+      <a href="{% url 'iqac:event_add' %}" class="btn btn-primary">+ Plan / Log Event</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4" style="background: #f8fafc; padding: 0.75rem 1rem;">
+  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+    <select name="category" class="form-select" style="max-width: 260px;" onchange="this.form.submit()">
+      <option value="">All Categories</option>
+      {% for code, label in categories %}
+      <option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="year" class="form-select" style="max-width: 200px;" onchange="this.form.submit()">
+      <option value="">All Academic Years</option>
+      {% for yr in academic_years %}
+      <option value="{{ yr.id }}" {% if selected_year == yr.id|stringformat:'s' %}selected{% endif %}>{{ yr.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="dept" class="form-select" style="max-width: 240px;" onchange="this.form.submit()">
+      <option value="">All Departments</option>
+      {% for d in departments %}
+      <option value="{{ d.id }}" {% if selected_dept == d.id|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Event Title</th>
+          <th>Category</th>
+          <th>Dates</th>
+          <th>Department / Coordinator</th>
+          <th>POs / Criterion</th>
+          <th>Status</th>
+          <th>Dossier</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in events %}
+        <tr>
+          <td><a href="{% url 'iqac:event_detail' pk=ev.pk %}" style="font-weight: 600;">{{ ev.title }}</a></td>
+          <td><span class="badge badge-info">{{ ev.get_category_display }}</span></td>
+          <td style="font-size: 0.8125rem;">{{ ev.start_date|date:"d M Y" }} &ndash; {{ ev.end_date|date:"d M Y" }} ({{ ev.duration_days }}d)</td>
+          <td style="font-size: 0.8125rem;">
+            <div>{{ ev.organizing_department.code|default:"Central IQAC" }}</div>
+            <div style="color: var(--color-text-secondary);">{{ ev.coordinator.get_full_name|default:ev.coordinator.username }}</div>
+          </td>
+          <td style="font-size: 0.78rem;">
+            <div>{{ ev.target_po_codes|default:"-" }}</div>
+            <div style="color: var(--color-text-secondary);">{{ ev.nba_criterion_hint|default:"" }}</div>
+          </td>
+          <td>
+            <span class="badge {% if ev.status == 'REPORT_APPROVED' %}badge-success{% elif ev.status == 'COMPLETED' %}badge-warning{% else %}badge-neutral{% endif %}">
+              {{ ev.get_status_display }}
+            </span>
+          </td>
+          <td><a href="{% url 'iqac:event_detail' pk=ev.pk %}" class="btn btn-outline btn-sm">Participants &amp; Report &rarr;</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No academic events match the selected filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

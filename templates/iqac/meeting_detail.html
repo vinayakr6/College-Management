@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}{{ meeting.meeting_number }} - {{ meeting.title }} - College ERP{% endblock %}
+
+{% block extra_head %}
+<style>
+@media print {
+  .navbar, .footer, .btn, .no-print { display: none !important; }
+  .card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">{{ meeting.meeting_number }}: {{ meeting.title }}</h1>
+        <span class="badge {% if meeting.status == 'APPROVED' %}badge-success{% elif meeting.status == 'MINUTES_DRAFT' %}badge-warning{% else %}badge-neutral{% endif %}">
+          {{ meeting.get_status_display }}
+        </span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Committee: <a href="{% url 'iqac:committee_detail' pk=meeting.committee_id %}"><strong>{{ meeting.committee.name }}</strong></a>
+        &bull; Date: <strong>{{ meeting.meeting_date|date:"d M Y" }}</strong>
+        &bull; Venue: <strong>{{ meeting.venue }}</strong>
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;" class="no-print">
+      <a href="{% url 'iqac:meeting_list' %}" class="btn btn-outline">&larr; Meetings</a>
+      <button onclick="window.print()" class="btn btn-outline">Print Minutes</button>
+      {% if can_edit %}
+      <a href="{% url 'iqac:meeting_edit' pk=meeting.pk %}" class="btn btn-outline">Edit Minutes</a>
+      {% endif %}
+      {% if can_approve and meeting.status != 'APPROVED' %}
+      <form method="post" action="{% url 'iqac:meeting_approve' pk=meeting.pk %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Approve &amp; Sign Off Minutes</button>
+      </form>
+      {% endif %}
+      {% if can_link_evidence and meeting.status == 'APPROVED' and not meeting.linked_evidence %}
+      <form method="post" action="{% url 'iqac:link_nba_evidence' source_type='meeting' pk=meeting.pk %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline">+ Promote to NBA Evidence Vault</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Agenda, Minutes & Resolutions -->
+<div class="card mb-4">
+  <div style="display: grid; grid-template-columns: 1fr; gap: 1rem;">
+    <div>
+      <h3 style="font-size: 1rem; margin: 0 0 0.35rem 0; color: var(--color-primary);">1. Circulated Agenda</h3>
+      <div style="white-space: pre-line; font-size: 0.875rem; background: #f8fafc; padding: 0.75rem; border-radius: 6px; border: 1px solid var(--color-border);">{{ meeting.agenda }}</div>
+    </div>
+    <div>
+      <h3 style="font-size: 1rem; margin: 0 0 0.35rem 0; color: var(--color-primary);">2. Attendees &amp; Quorum</h3>
+      <div style="white-space: pre-line; font-size: 0.875rem;">{{ meeting.attendees_present|default:"Attendance list not yet recorded." }}</div>
+    </div>
+    <div>
+      <h3 style="font-size: 1rem; margin: 0 0 0.35rem 0; color: var(--color-primary);">3. Minutes of Meeting</h3>
+      <div style="white-space: pre-line; font-size: 0.875rem; background: #ffffff; padding: 0.75rem; border-radius: 6px; border: 1px solid var(--color-border);">{{ meeting.minutes_of_meeting|default:"Minutes pending entry." }}</div>
+    </div>
+    <div>
+      <h3 style="font-size: 1rem; margin: 0 0 0.35rem 0; color: var(--color-primary);">4. Resolutions Passed</h3>
+      <div style="white-space: pre-line; font-size: 0.875rem;">{{ meeting.resolutions|default:"No formal resolutions recorded." }}</div>
+    </div>
+    {% if meeting.linked_evidence %}
+    <div class="alert alert-success" style="margin: 0;">
+      Linked to NBA Evidence Vault: <strong>{{ meeting.linked_evidence.title }}</strong> ({{ meeting.linked_evidence.criterion_number }})
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Action Items & Closure Workflow -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title" style="margin: 0;">Action Items &amp; Follow-up Tracking</h2>
+  </div>
+
+  <div class="table-responsive" style="margin-top: 0.75rem;">
+    <table class="table table-striped" style="font-size: 0.8125rem;">
+      <thead>
+        <tr>
+          <th>Action Description</th>
+          <th>Assigned To</th>
+          <th>Target Date</th>
+          <th>Status</th>
+          <th>Completion Evidence / Notes</th>
+          <th class="no-print">Update Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in action_items %}
+        <tr>
+          <td>{{ item.description }}</td>
+          <td>{{ item.assigned_to.get_full_name|default:item.assigned_to.username|default:"Unassigned" }}</td>
+          <td>
+            {{ item.target_date|date:"d M Y" }}
+            {% if item.is_overdue %}
+            <span class="badge badge-danger">Overdue</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge {% if item.status == 'COMPLETED' %}badge-success{% elif item.status == 'IN_PROGRESS' %}badge-info{% else %}badge-warning{% endif %}">
+              {{ item.get_status_display }}
+            </span>
+          </td>
+          <td>{{ item.completion_notes|default:"-" }}</td>
+          <td class="no-print" style="min-width: 240px;">
+            <form method="post" action="{% url 'iqac:action_update' pk=item.pk %}" style="display: flex; flex-direction: column; gap: 0.25rem;">
+              {% csrf_token %}
+              <div style="display: flex; gap: 0.25rem;">
+                <select name="status" class="form-select" style="font-size: 0.75rem; padding: 0.2rem;">
+                  <option value="OPEN" {% if item.status == 'OPEN' %}selected{% endif %}>Open</option>
+                  <option value="IN_PROGRESS" {% if item.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                  <option value="COMPLETED" {% if item.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                  <option value="DEFERRED" {% if item.status == 'DEFERRED' %}selected{% endif %}>Deferred</option>
+                </select>
+                <button type="submit" class="btn btn-outline btn-sm" style="font-size: 0.72rem;">Save</button>
+              </div>
+              <input type="text" name="completion_notes" value="{{ item.completion_notes }}" placeholder="Completion notes (required to close)" class="form-input" style="font-size: 0.75rem; padding: 0.2rem;">
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--color-text-secondary);">No action items assigned for this meeting.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if can_edit or can_approve %}
+  <div class="no-print" style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-border);">
+    <h4 style="margin: 0 0 0.5rem 0; font-size: 0.9rem;">Assign New Action Item</h4>
+    <form method="post" action="{% url 'iqac:action_add' meeting_id=meeting.pk %}" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0.5rem; align-items: end;">
+      {% csrf_token %}
+      <div>
+        <label style="font-size: 0.75rem;">Action Description *</label>
+        {{ action_form.description }}
+      </div>
+      <div>
+        <label style="font-size: 0.75rem;">Assignee</label>
+        {{ action_form.assigned_to }}
+      </div>
+      <div>
+        <label style="font-size: 0.75rem;">Target Date *</label>
+        {{ action_form.target_date }}
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary btn-sm">+ Assign</button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

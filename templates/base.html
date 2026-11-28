@@ -55,6 +55,15 @@
         <a href="{% url 'nba:dashboard' %}" class="nav-link {% if 'nba' in request.path %}active{% endif %}">
           NBA Accreditation
         </a>
+        {% if user.profile.role != 'STUDENT' or user.is_superuser %}
+        <a href="{% url 'iqac:dashboard' %}" class="nav-link {% if 'iqac' in request.path %}active{% endif %}">
+          IQAC &amp; Events
+        </a>
+        {% else %}
+        <a href="{% url 'iqac:event_list' %}" class="nav-link {% if 'iqac' in request.path %}active{% endif %}">
+          Workshops &amp; Events
+        </a>
+        {% endif %}
         <a href="{% url 'historical_import:batch_list' %}" class="nav-link {% if 'historical-import' in request.path %}active{% endif %}">
           Historical Import
         </a>

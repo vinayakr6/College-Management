@@ -83,6 +83,9 @@ pip install -r requirements.txt
 
 # Phase 8: NBA Accreditation, 10 Criteria Readiness Matrix, SAR Criterion 3 Snapshots
 .\.venv\Scripts\python.exe manage.py seed_phase8_data
+
+# Phase 9 (Module 1): IQAC, Committees, Meetings, FDPs/Events & Annual Reports
+.\.venv\Scripts\python.exe manage.py seed_iqac_data
 ```
 
 This configuration seeds standard institutional groups and creates synthetic test accounts with password `CollegeAdmin@2026`:
@@ -95,7 +98,7 @@ This configuration seeds standard institutional groups and creates synthetic tes
 - `student_demo` (Student)
 - `auditor` (External Academic Auditor)
 
-### 5. Run System Verification Tests (All 97 Automated Tests Passing)
+### 5. Run System Verification Tests (All 103 Automated Tests Passing)
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test
@@ -225,6 +228,17 @@ Phase 8 delivers an accredited institutional control center for Self-Assessment 
 - **Print & CSV Export Services:**
   - Print-friendly layout styled with `@media print` CSS for official university and NBA review booklet generation.
   - Instant CSV downloads for Table 3.1.3, Table 3.2.2, Table 3.3.2, and Diagnostic Warnings.
+
+---
+
+## Phase 9 (Module 1): IQAC, Institutional Committees & Academic Events
+
+Implements institutional quality governance and academic event tracking (`apps.iqac`):
+- **Committees & Membership Rosters:** Central IQAC, PAC, DAB, and statutory cells supporting both internal ERP users and external/industry nominees.
+- **Meetings, Minutes & Action Tracking:** Structured agendas, quorum attendance, formal resolutions, immutable sign-off (`APPROVED`), and assignee-tracked action items with overdue detection and completion evidence enforcement.
+- **FDPs, Workshops, Seminars & Participation Registers:** Category-tagged events with outcome summaries, participant attendance/certificate issuance, feedback ratings (`1..5`), and CSV exports.
+- **Quality Initiatives & NBA Evidence Linkage:** Continuous improvement reforms with documented impact evidence and one-click promotion to `NBAEvidenceRecord`.
+- **Versioned IQAC Annual Reports (AQAR):** Reproducible snapshots strictly computed from persisted records with immutable locking (`freeze()`) and CSV export.
 
 ---
 

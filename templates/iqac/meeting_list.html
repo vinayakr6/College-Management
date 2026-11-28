@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Committee Meetings & Minutes - IQAC - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Committee Meetings, Minutes &amp; Action Items</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Agendas, deliberations, approved minutes, action-item tracking, and NBA governance evidence.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'iqac:dashboard' %}" class="btn btn-outline">&larr; IQAC Dashboard</a>
+      {% if can_create %}
+      <a href="{% url 'iqac:meeting_add' %}" class="btn btn-primary">+ Schedule / Record Meeting</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4" style="background: #f8fafc; padding: 0.75rem 1rem;">
+  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+    <select name="committee" class="form-select" style="max-width: 280px;" onchange="this.form.submit()">
+      <option value="">All Committees</option>
+      {% for c in committees %}
+      <option value="{{ c.id }}" {% if selected_committee == c.id|stringformat:'s' %}selected{% endif %}>{{ c.code }} - {{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" class="form-select" style="max-width: 240px;" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for code, label in statuses %}
+      <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Meeting #</th>
+          <th>Committee</th>
+          <th>Title</th>
+          <th>Date &amp; Venue</th>
+          <th>Status</th>
+          <th>Approved By</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for mtg in meetings %}
+        <tr>
+          <td><strong>{{ mtg.meeting_number }}</strong></td>
+          <td>{{ mtg.committee.code }}</td>
+          <td><a href="{% url 'iqac:meeting_detail' pk=mtg.pk %}" style="font-weight: 600;">{{ mtg.title }}</a></td>
+          <td>{{ mtg.meeting_date|date:"d M Y" }} &bull; {{ mtg.venue }}</td>
+          <td>
+            <span class="badge {% if mtg.status == 'APPROVED' %}badge-success{% elif mtg.status == 'MINUTES_DRAFT' %}badge-warning{% else %}badge-neutral{% endif %}">
+              {{ mtg.get_status_display }}
+            </span>
+          </td>
+          <td>{{ mtg.approved_by.get_full_name|default:mtg.approved_by.username|default:"Pending" }}</td>
+          <td><a href="{% url 'iqac:meeting_detail' pk=mtg.pk %}" class="btn btn-outline btn-sm">Inspect &rarr;</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No meetings recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
