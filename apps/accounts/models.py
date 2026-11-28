@@ -60,6 +60,16 @@ class UserProfile(models.Model):
         default=True,
         help_text=_('Whether this user currently holds an active college affiliation.')
     )
+    granted_modules = models.JSONField(
+        default=list,
+        blank=True,
+        help_text=_('Optional list of ERP module keys explicitly granted to this user by Admin.')
+    )
+    revoked_modules = models.JSONField(
+        default=list,
+        blank=True,
+        help_text=_('Optional list of ERP module keys explicitly revoked from this user by Admin.')
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -87,6 +97,40 @@ class UserProfile(models.Model):
             Role.IQAC_NBA,
             Role.EXAM_CELL
         ]
+
+
+class RoleModuleAccess(models.Model):
+    """
+    Admin-configurable per-role visibility & access overrides for ERP modules.
+    """
+    role = models.CharField(
+        max_length=30,
+        choices=Role.choices,
+        db_index=True
+    )
+    module_key = models.CharField(
+        max_length=50,
+        db_index=True
+    )
+    is_enabled = models.BooleanField(default=True)
+    updated_by = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='updated_role_module_rules'
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('role', 'module_key')
+        ordering = ['role', 'module_key']
+        verbose_name = _('Role Module Access Policy')
+        verbose_name_plural = _('Role Module Access Policies')
+
+    def __str__(self):
+        state = 'Enabled' if self.is_enabled else 'Disabled'
+        return f"{self.get_role_display()} -> {self.module_key}: {state}"
 
 
 class AuditEvent(models.Model):

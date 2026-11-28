@@ -5,6 +5,7 @@ Forms for user management and role assignment.
 from django import forms
 from django.contrib.auth.models import User
 from apps.accounts.models import UserProfile, Role
+from apps.accounts.module_access import MODULE_CHOICES
 from apps.institution.models import Department
 
 
@@ -84,6 +85,16 @@ class UserUpdateForm(forms.ModelForm):
         required=False,
         widget=forms.CheckboxInput(attrs={'class': 'form-check-input'})
     )
+    granted_modules = forms.MultipleChoiceField(
+        choices=MODULE_CHOICES,
+        required=False,
+        widget=forms.CheckboxSelectMultiple()
+    )
+    revoked_modules = forms.MultipleChoiceField(
+        choices=MODULE_CHOICES,
+        required=False,
+        widget=forms.CheckboxSelectMultiple()
+    )
 
     class Meta:
         model = User
@@ -103,6 +114,8 @@ class UserUpdateForm(forms.ModelForm):
             self.fields['department'].initial = profile.department
             self.fields['phone'].initial = profile.phone
             self.fields['is_active_in_college'].initial = profile.is_active_in_college
+            self.fields['granted_modules'].initial = profile.granted_modules or []
+            self.fields['revoked_modules'].initial = profile.revoked_modules or []
 
     def save(self, commit=True):
         user = super().save(commit=commit)
@@ -115,5 +128,7 @@ class UserUpdateForm(forms.ModelForm):
                 profile.department_name = profile.department.name
             profile.phone = self.cleaned_data['phone']
             profile.is_active_in_college = self.cleaned_data['is_active_in_college']
+            profile.granted_modules = list(self.cleaned_data.get('granted_modules') or [])
+            profile.revoked_modules = list(self.cleaned_data.get('revoked_modules') or [])
             profile.save()
         return user

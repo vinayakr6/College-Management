@@ -11,7 +11,10 @@
         Manage user profiles, institutional roles, department assignments, and active affiliations.
       </p>
     </div>
-    <div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      {% if user.is_superuser or user.profile.role == 'SUPER_ADMIN' %}
+      <a href="{% url 'accounts:access_control' %}" class="btn btn-outline btn-sm">🛡️ Role Access Matrix</a>
+      {% endif %}
       <a href="{% url 'accounts:user_create' %}" class="btn btn-primary btn-sm">+ New User Account</a>
     </div>
   </div>

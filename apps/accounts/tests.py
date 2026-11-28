@@ -196,3 +196,68 @@ class AccountsSecurityAndAuthTests(TestCase):
         audit = AuditEvent.objects.filter(action='ROLE_CHANGED', resource_id=str(target.pk)).first()
         self.assertIsNotNone(audit)
         self.assertIn("Role changed from 'FACULTY' to 'HOD'", audit.details)
+
+    def test_left_sidebar_visibility_and_admin_module_access_control(self):
+        """
+        Verifies collapsible left-sidebar renders only permitted modules,
+        and Admin role/user module access controls enforce both visibility and HTTP 403.
+        """
+        from apps.accounts.models import RoleModuleAccess
+        from apps.accounts.module_access import DEFAULT_ROLE_MODULES
+
+        # 1. Student default sidebar shows Library & My Attendance, hides Audit Trail & Historical Import
+        self.client.login(username='student_test', password=self.password)
+        dash_stu = self.client.get(reverse('accounts:dashboard'))
+        self.assertEqual(dash_stu.status_code, 200)
+        self.assertContains(dash_stu, 'id="erpSidebar"')
+        self.assertContains(dash_stu, 'sidebarToggleBtn')
+        self.assertContains(dash_stu, 'My Attendance')
+        self.assertContains(dash_stu, reverse('library:catalogue_list'))
+        self.assertNotContains(dash_stu, reverse('accounts:audit_log'))
+        self.assertNotContains(dash_stu, reverse('historical_import:batch_list'))
+        self.assertNotContains(dash_stu, reverse('accounts:access_control'))
+
+        # Student cannot open Admin Access Control matrix
+        self.assertEqual(self.client.get(reverse('accounts:access_control')).status_code, 403)
+
+        # 2. Admin revokes 'library' for Role.STUDENT via Access Control Matrix
+        self.client.login(username='admin_test', password=self.password)
+        post_data = {}
+        for role_code, mods in DEFAULT_ROLE_MODULES.items():
+            if role_code == Role.SUPER_ADMIN:
+                continue
+            for m_key in mods:
+                if role_code == Role.STUDENT and m_key == 'library':
+                    continue  # revoke library from Student
+                post_data[f'perm_{role_code}__{m_key}'] = 'on'
+
+        resp_matrix = self.client.post(reverse('accounts:access_control'), post_data, follow=True)
+        self.assertEqual(resp_matrix.status_code, 200)
+        rule = RoleModuleAccess.objects.get(role=Role.STUDENT, module_key='library')
+        self.assertFalse(rule.is_enabled)
+
+        # Student no longer sees Library in sidebar AND direct GET to /library/catalogue/ returns 403
+        self.client.login(username='student_test', password=self.password)
+        dash_after_revoke = self.client.get(reverse('accounts:dashboard'))
+        self.assertNotContains(dash_after_revoke, reverse('library:catalogue_list'))
+        self.assertEqual(self.client.get(reverse('library:catalogue_list')).status_code, 403)
+
+        # 3. Admin grants 'academics' explicitly to this student & revokes 'placements' per user
+        self.client.login(username='admin_test', password=self.password)
+        self.client.post(reverse('accounts:user_update', kwargs={'pk': self.student_user.pk}), {
+            'email': self.student_user.email,
+            'first_name': self.student_user.first_name,
+            'last_name': self.student_user.last_name,
+            'role': Role.STUDENT,
+            'employee_or_usn': '',
+            'is_active_in_college': True,
+            'granted_modules': ['academics'],
+            'revoked_modules': ['placements'],
+        })
+
+        self.client.login(username='student_test', password=self.password)
+        dash_override = self.client.get(reverse('accounts:dashboard'))
+        self.assertContains(dash_override, reverse('academics:course_list'))
+        self.assertNotContains(dash_override, reverse('placements:drive_list'))
+        self.assertEqual(self.client.get(reverse('academics:course_list')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('placements:drive_list')).status_code, 403)

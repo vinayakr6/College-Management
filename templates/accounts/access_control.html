@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Role Access Control Matrix - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div class="card-header" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">
+    <div>
+      <h1 class="card-title" style="font-size: 1.4rem;">Role &amp; Module Access Control</h1>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
+        Configure which ERP modules each institutional role can see and access.
+        Unchecked modules are hidden from the left navigation and blocked server-side (HTTP 403).
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'accounts:user_list' %}" class="btn btn-outline btn-sm">&larr; User List</a>
+      <form method="post" style="display: inline;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reset_defaults">
+        <button type="submit" class="btn btn-outline btn-sm">Reset Defaults</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <form method="post">
+    {% csrf_token %}
+    <div class="table-responsive">
+      <table class="table" style="font-size: 0.825rem;">
+        <thead>
+          <tr>
+            <th style="min-width: 210px;">Module</th>
+            {% for r_code, r_label in roles %}
+            <th style="text-align: center; min-width: 95px;">{{ r_label }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in matrix_rows %}
+          <tr>
+            <td>
+              <span style="margin-right: 0.35rem;">{{ row.icon }}</span>
+              <strong>{{ row.label }}</strong>
+              <div style="font-size: 0.7rem; color: var(--text-muted);">{{ row.section }}</div>
+            </td>
+            {% for cell in row.cells %}
+            <td style="text-align: center;">
+              <input type="checkbox"
+                     name="perm_{{ cell.role_code }}__{{ row.key }}"
+                     {% if cell.enabled %}checked{% endif %}
+                     title="{{ row.label }} for {{ cell.role_label }}"
+                     style="width: 17px; height: 17px; cursor: pointer; accent-color: var(--primary);">
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 0.75rem;">
+      <span style="font-size: 0.8rem; color: var(--text-muted);">
+        Note: Super Administrator always retains full system access. Individual user grants/revocations can also be set under Edit User.
+      </span>
+      <button type="submit" class="btn btn-primary">Save Access Matrix</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

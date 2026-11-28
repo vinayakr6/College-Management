@@ -22,6 +22,7 @@ Built with **Python, Django, HTML5, CSS, vanilla JavaScript, and SQLite** for li
   7. Student
   8. Auditor / Read-only Reviewer
 - **Tamper-Evident Audit Trail:** Every login, logout, failed authentication, permission denial, and administrative action is logged to the database.
+- **Collapsible Left-Sidebar & Admin Module Access Control:** Clean, grouped left-hand sidebar (`Overview`, `Academics`, `Exams & OBE`, `Quality & Campus`, `Administration`) that collapses on click with persistent preference, dynamically hiding unauthorized options and enforcing Admin-configured `Role x Module` matrix (`/access-control/`) and per-user module overrides server-side via `ModuleAccessMiddleware`.
 
 ---
 

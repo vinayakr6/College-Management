@@ -79,6 +79,31 @@
         {% endif %}
       </div>
 
+      {% if not is_create %}
+      <div style="margin-top: 1.25rem; padding: 1rem; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md);">
+        <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--primary);">
+          Per-User Module Access Overrides (Optional)
+        </h3>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.85rem;">
+          Override the user's default role access. Only accessible modules appear in their left sidebar.
+        </p>
+        <div class="grid grid-cols-2" style="gap: 1rem;">
+          <div>
+            <label class="form-label" style="color: var(--success);">Extra Granted Modules</label>
+            <div style="max-height: 220px; overflow-y: auto; border: 1px solid var(--border); background: #ffffff; padding: 0.65rem; border-radius: var(--radius-sm); font-size: 0.8rem;">
+              {{ form.granted_modules }}
+            </div>
+          </div>
+          <div>
+            <label class="form-label" style="color: var(--danger);">Explicitly Revoked Modules</label>
+            <div style="max-height: 220px; overflow-y: auto; border: 1px solid var(--border); background: #ffffff; padding: 0.65rem; border-radius: var(--radius-sm); font-size: 0.8rem;">
+              {{ form.revoked_modules }}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
       <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
         <a href="{% url 'accounts:user_list' %}" class="btn btn-outline">Cancel</a>
         <button type="submit" class="btn btn-primary">

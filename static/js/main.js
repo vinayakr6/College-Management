@@ -4,7 +4,30 @@
  */
 
 document.addEventListener('DOMContentLoaded', function () {
-  // 1. Alert dismissal
+  // 1. Collapsible Left Sidebar (Desktop collapse + Mobile drawer)
+  const toggleBtn = document.getElementById('sidebarToggleBtn');
+  const backdrop = document.getElementById('sidebarBackdrop');
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', function () {
+      if (window.innerWidth <= 900) {
+        document.body.classList.toggle('sidebar-mobile-open');
+      } else {
+        const collapsed = document.body.classList.toggle('sidebar-collapsed');
+        try {
+          localStorage.setItem('erp_sidebar_collapsed', collapsed ? '1' : '0');
+        } catch (e) {}
+      }
+    });
+  }
+
+  if (backdrop) {
+    backdrop.addEventListener('click', function () {
+      document.body.classList.remove('sidebar-mobile-open');
+    });
+  }
+
+  // 2. Alert dismissal
   const closeButtons = document.querySelectorAll('.alert-close');
   closeButtons.forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -20,7 +43,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // 2. Auto-fill demo credentials on login page if demo pill is clicked
+  // 3. Auto-fill demo credentials on login page if demo pill is clicked
   const demoButtons = document.querySelectorAll('[data-demo-user]');
   demoButtons.forEach(function (pill) {
     pill.addEventListener('click', function () {

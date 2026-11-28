@@ -5,6 +5,7 @@ and institutional user administration.
 
 from django.contrib.auth.views import LoginView, LogoutView
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.shortcuts import redirect
 from django.views.generic import TemplateView, ListView, CreateView, UpdateView
 from django.urls import reverse_lazy
 from django.contrib import messages
@@ -284,3 +285,88 @@ class UserUpdateView(RoleRequiredMixin, UpdateView):
         context['is_create'] = False
         context['target_user'] = self.object
         return context
+
+
+class AccessControlMatrixView(RoleRequiredMixin, TemplateView):
+    """
+    Super Administrator interface to configure per-role module access policies.
+    Directly controls both left-sidebar visibility and server-side route permissions.
+    """
+    template_name = 'accounts/access_control.html'
+    allowed_roles = (Role.SUPER_ADMIN,)
+
+    def _configurable_roles(self):
+        return [(code, label) for code, label in Role.choices if code != Role.SUPER_ADMIN]
+
+    def get_context_data(self, **kwargs):
+        from apps.accounts.module_access import ERP_MODULES, get_role_effective_modules
+        ctx = super().get_context_data(**kwargs)
+        roles = self._configurable_roles()
+        role_effective = {code: get_role_effective_modules(code) for code, _ in roles}
+
+        matrix_rows = []
+        for mod in ERP_MODULES:
+            row_cells = []
+            for r_code, r_label in roles:
+                row_cells.append({
+                    'role_code': r_code,
+                    'role_label': r_label,
+                    'enabled': mod['key'] in role_effective[r_code],
+                })
+            matrix_rows.append({
+                'key': mod['key'],
+                'label': mod['label'],
+                'section': mod['section'],
+                'icon': mod['icon'],
+                'cells': row_cells,
+            })
+
+        ctx['roles'] = roles
+        ctx['matrix_rows'] = matrix_rows
+        return ctx
+
+    def post(self, request, *args, **kwargs):
+        from apps.accounts.models import RoleModuleAccess
+        from apps.accounts.module_access import ALL_MODULE_KEYS, DEFAULT_ROLE_MODULES
+
+        if request.POST.get('action') == 'reset_defaults':
+            RoleModuleAccess.objects.all().delete()
+            AuditEvent.log(
+                action='ACCESS_CONTROL_RESET',
+                user=request.user,
+                request=request,
+                resource_type='RoleModuleAccess',
+                details="Super Admin reset role module permissions to system defaults."
+            )
+            messages.info(request, "Role module permissions restored to system defaults.")
+            return redirect('accounts:access_control')
+
+        roles = self._configurable_roles()
+        changes = 0
+        for r_code, _ in roles:
+            for mod_key in ALL_MODULE_KEYS:
+                field_name = f"perm_{r_code}__{mod_key}"
+                desired = field_name in request.POST
+                default_val = mod_key in DEFAULT_ROLE_MODULES.get(r_code, set())
+
+                if desired == default_val:
+                    # Remove override if matches system default
+                    deleted, _ = RoleModuleAccess.objects.filter(role=r_code, module_key=mod_key).delete()
+                    changes += deleted
+                else:
+                    obj, created = RoleModuleAccess.objects.update_or_create(
+                        role=r_code,
+                        module_key=mod_key,
+                        defaults={'is_enabled': desired, 'updated_by': request.user}
+                    )
+                    changes += 1
+
+        AuditEvent.log(
+            action='ACCESS_CONTROL_UPDATED',
+            user=request.user,
+            request=request,
+            resource_type='RoleModuleAccess',
+            details=f"Admin updated Role x Module access matrix ({changes} override updates)."
+        )
+        messages.success(request, "Role-based module permissions saved. Visible navigation and access control updated immediately.")
+        return redirect('accounts:access_control')

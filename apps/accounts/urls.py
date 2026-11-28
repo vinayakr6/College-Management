@@ -14,8 +14,9 @@ urlpatterns = [
     path('profile/', views.ProfileView.as_view(), name='profile'),
     path('audit-log/', views.AuditLogListView.as_view(), name='audit_log'),
 
-    # User Administration
+    # User Administration & Module Access Control
     path('users/', views.UserListView.as_view(), name='user_list'),
     path('users/new/', views.UserCreateView.as_view(), name='user_create'),
     path('users/<int:pk>/edit/', views.UserUpdateView.as_view(), name='user_update'),
+    path('access-control/', views.AccessControlMatrixView.as_view(), name='access_control'),
 ]

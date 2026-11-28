@@ -9,171 +9,140 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body>
+  <script>
+    (function () {
+      try {
+        if (window.innerWidth > 900 && localStorage.getItem('erp_sidebar_collapsed') === '1') {
+          document.body.classList.add('sidebar-collapsed');
+        }
+      } catch (e) {}
+    })();
+  </script>
 
-  <!-- Top Navigation -->
-  <header class="navbar">
-    <div class="nav-container">
+  <!-- Clean Slim Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      {% if user.is_authenticated %}
+      <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" title="Collapse / Expand Menu" aria-label="Toggle Navigation Menu">
+        &#9776;
+      </button>
+      {% endif %}
       <a href="{% url 'accounts:dashboard' %}" class="nav-brand">
         <div>
           <div class="nav-brand-title">College ERP</div>
-          <div class="nav-brand-tagline">VTU Scheme Management & NBA Accreditation System</div>
+          <div class="nav-brand-tagline">Academic, OBE &amp; NBA Platform</div>
         </div>
       </a>
-
-      {% if user.is_authenticated %}
-      <nav class="nav-links">
-        <a href="{% url 'accounts:dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
-          Dashboard
-        </a>
-        <a href="{% url 'institution:department_list' %}" class="nav-link {% if 'department' in request.path %}active{% endif %}">
-          Departments
-        </a>
-        <a href="{% url 'institution:scheme_list' %}" class="nav-link {% if 'scheme' in request.path %}active{% endif %}">
-          VTU Schemes
-        </a>
-        <a href="{% url 'institution:cohort_list' %}" class="nav-link {% if 'cohort' in request.path %}active{% endif %}">
-          Cohorts
-        </a>
-        <a href="{% url 'academics:course_list' %}" class="nav-link {% if 'academic' in request.path %}active{% endif %}">
-          Courses
-        </a>
-        <a href="{% url 'timetable:grid' %}" class="nav-link {% if 'timetable' in request.path %}active{% endif %}">
-          Timetable & Calendar
-        </a>
-        <a href="{% url 'attendance:dashboard' %}" class="nav-link {% if 'attendance' in request.path %}active{% endif %}">
-          Attendance
-        </a>
-        <a href="{% url 'assessment:workspace' %}" class="nav-link {% if 'assessment' in request.path %}active{% endif %}">
-          CIE & Marks
-        </a>
-        <a href="{% url 'examinations:session_list' %}" class="nav-link {% if 'examinations' in request.path %}active{% endif %}">
-          Examinations
-        </a>
-        <a href="{% url 'obe:dashboard' %}" class="nav-link {% if 'obe' in request.path %}active{% endif %}">
-          OBE
-        </a>
-        <a href="{% url 'nba:dashboard' %}" class="nav-link {% if 'nba' in request.path %}active{% endif %}">
-          NBA Accreditation
-        </a>
-        {% if user.profile.role != 'STUDENT' or user.is_superuser %}
-        <a href="{% url 'iqac:dashboard' %}" class="nav-link {% if 'iqac' in request.path %}active{% endif %}">
-          IQAC &amp; Events
-        </a>
-        {% else %}
-        <a href="{% url 'iqac:event_list' %}" class="nav-link {% if 'iqac' in request.path %}active{% endif %}">
-          Workshops &amp; Events
-        </a>
-        {% endif %}
-        {% if user.profile.role != 'STUDENT' or user.is_superuser %}
-        <a href="{% url 'research:dashboard' %}" class="nav-link {% if 'research' in request.path %}active{% endif %}">
-          Research &amp; Projects
-        </a>
-        {% else %}
-        <a href="{% url 'research:project_list' %}" class="nav-link {% if 'research' in request.path %}active{% endif %}">
-          Student Projects
-        </a>
-        {% endif %}
-        {% if user.profile.role != 'STUDENT' or user.is_superuser %}
-        <a href="{% url 'placements:dashboard' %}" class="nav-link {% if 'placements' in request.path %}active{% endif %}">
-          Placements
-        </a>
-        {% else %}
-        <a href="{% url 'placements:drive_list' %}" class="nav-link {% if 'placements' in request.path %}active{% endif %}">
-          Drives &amp; Internships
-        </a>
-        {% endif %}
-        {% if user.profile.role != 'STUDENT' or user.is_superuser %}
-        <a href="{% url 'library:dashboard' %}" class="nav-link {% if 'library' in request.path %}active{% endif %}">
-          Library &amp; Labs
-        </a>
-        {% else %}
-        <a href="{% url 'library:catalogue_list' %}" class="nav-link {% if 'library' in request.path %}active{% endif %}">
-          Library
-        </a>
-        {% endif %}
-        <a href="{% url 'notifications:inbox' %}" class="nav-link {% if 'notifications' in request.path %}active{% endif %}">
-          Inbox &amp; Notices{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}
-        </a>
-        <a href="{% url 'historical_import:batch_list' %}" class="nav-link {% if 'historical-import' in request.path %}active{% endif %}">
-          Historical Import
-        </a>
-        <a href="{% url 'faculty:faculty_list' %}" class="nav-link {% if 'faculty' in request.path %}active{% endif %}">
-          Faculty
-        </a>
-        <a href="{% url 'students:student_list' %}" class="nav-link {% if 'student' in request.path %}active{% endif %}">
-          Students
-        </a>
-
-        {% if user.is_superuser or user.profile.role == 'SUPER_ADMIN' or user.profile.role == 'PRINCIPAL' %}
-        <a href="{% url 'accounts:user_list' %}" class="nav-link {% if 'users' in request.path %}active{% endif %}">
-          Users
-        </a>
-        {% endif %}
-
-        {% if user.is_superuser or user.profile.role == 'SUPER_ADMIN' or user.profile.role == 'AUDITOR' %}
-        <a href="{% url 'accounts:audit_log' %}" class="nav-link {% if request.resolver_match.url_name == 'audit_log' %}active{% endif %}">
-          Audit Trail
-        </a>
-        {% endif %}
-
-        <a href="{% url 'accounts:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
-          Profile
-        </a>
-
-        {% if user.is_staff or user.is_superuser %}
-        <a href="{% url 'admin:index' %}" class="nav-link" target="_blank">
-          Admin
-        </a>
-        {% endif %}
-      </nav>
-
-      <div class="nav-user">
-        <span class="user-badge">{{ user.profile.get_role_display|default:"Authenticated" }}</span>
-        <span style="font-size: 0.875rem; font-weight: 500;">{{ user.get_full_name|default:user.username }}</span>
-        
-        <form method="post" action="{% url 'accounts:logout' %}" style="display: inline;">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-outline btn-sm" style="color: #ffffff; border-color: rgba(255,255,255,0.4); background: transparent;">
-            Logout
-          </button>
-        </form>
-      </div>
-      {% else %}
-      <div class="nav-links">
-        <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm" style="color: #ffffff; border-color: rgba(255,255,255,0.4); background: transparent;">
-          Login
-        </a>
-      </div>
-      {% endif %}
     </div>
-  </header>
 
-  <!-- Main Content Area -->
-  <main class="main-content">
-    {% if messages %}
-    <div class="alert-container">
-      {% for message in messages %}
-      <div class="alert alert-{{ message.tags|default:'info' }}">
-        <span>{{ message }}</span>
-        <button type="button" class="alert-close" aria-label="Close alert">&times;</button>
-      </div>
-      {% endfor %}
+    {% if user.is_authenticated %}
+    <div class="nav-user">
+      {% if 'notifications' in accessible_modules %}
+      <a href="{% url 'notifications:inbox' %}" class="topbar-pill" title="Inbox &amp; Circulars">
+        <span>&#128276;</span>
+        {% if unread_notifications_count %}
+        <span class="topbar-count">{{ unread_notifications_count }}</span>
+        {% endif %}
+      </a>
+      {% endif %}
+
+      <span class="user-badge">{{ user.profile.get_role_display|default:"Authenticated" }}</span>
+      <a href="{% url 'accounts:profile' %}" class="topbar-user-name" title="View Profile">
+        {{ user.get_full_name|default:user.username }}
+      </a>
+
+      <form method="post" action="{% url 'accounts:logout' %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline btn-sm" style="color: #ffffff; border-color: rgba(255,255,255,0.4); background: transparent;">
+          Logout
+        </button>
+      </form>
+    </div>
+    {% else %}
+    <div class="nav-user">
+      <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm" style="color: #ffffff; border-color: rgba(255,255,255,0.4); background: transparent;">
+        Login
+      </a>
     </div>
     {% endif %}
+  </header>
 
-    {% block content %}{% endblock %}
-  </main>
+  <div class="{% if user.is_authenticated %}app-shell{% endif %}">
+    {% if user.is_authenticated %}
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-  <!-- Global Footer -->
-  <footer class="footer">
-    <div><strong>College ERP & OBE Management System</strong> &bull; Compliant with VTU Curriculum Regulations & NBA Accreditation</div>
-    <div class="footer-meta">
-      <span>Database: <strong>SQLite (Local Development)</strong></span>
-      <span>Deployment Target: <strong>PostgreSQL (College LAN)</strong></span>
-      <span>Outcome Frameworks: <strong>11-PO (2025+) &amp; 12-PO (&lt;2025) Coexistence</strong></span>
-      <span>Security: <strong>Server-side Role Authorization Active</strong></span>
+    <!-- Collapsible Left Sidebar: Displays ONLY Admin-Permitted Options -->
+    <aside id="erpSidebar" class="sidebar" aria-label="Left Navigation Menu">
+      <div class="sidebar-scroll">
+        {% for section in sidebar_sections %}
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">{{ section.title }}</div>
+          {% for item in section.items %}
+          <a href="{{ item.url }}"
+             class="sidebar-link {% if item.is_active %}active{% endif %}"
+             title="{{ item.label }}">
+            <span class="sidebar-icon">{{ item.icon }}</span>
+            <span class="sidebar-label">{{ item.label }}</span>
+            {% if item.key == 'notifications' and unread_notifications_count %}
+            <span class="sidebar-badge">{{ unread_notifications_count }}</span>
+            {% endif %}
+          </a>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="sidebar-footer">
+        <a href="{% url 'accounts:profile' %}"
+           class="sidebar-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
+           title="My Profile">
+          <span class="sidebar-icon">&#128100;</span>
+          <span class="sidebar-label">My Profile</span>
+        </a>
+        {% if user.is_superuser or user.profile.role == 'SUPER_ADMIN' %}
+        <a href="{% url 'accounts:access_control' %}"
+           class="sidebar-link {% if request.resolver_match.url_name == 'access_control' %}active{% endif %}"
+           title="Role Access Control">
+          <span class="sidebar-icon">&#128274;</span>
+          <span class="sidebar-label">Access Control</span>
+        </a>
+        {% endif %}
+        {% if user.is_superuser %}
+        <a href="{% url 'admin:index' %}" class="sidebar-link" target="_blank" title="System Admin">
+          <span class="sidebar-icon">&#9881;&#65039;</span>
+          <span class="sidebar-label">System Admin</span>
+        </a>
+        {% endif %}
+      </div>
+    </aside>
+    {% endif %}
+
+    <div class="{% if user.is_authenticated %}app-workspace{% endif %}">
+      <main class="main-content">
+        {% if messages %}
+        <div class="alert-container">
+          {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">
+            <span>{{ message }}</span>
+            <button type="button" class="alert-close" aria-label="Close alert">&times;</button>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="footer">
+        <div><strong>College ERP &amp; OBE Management System</strong> &bull; VTU Curriculum Regulations &amp; NBA Accreditation</div>
+        <div class="footer-meta">
+          <span>Database: <strong>SQLite (Local Development)</strong></span>
+          <span>Outcome Frameworks: <strong>11-PO (2025+) &amp; 12-PO (&lt;2025)</strong></span>
+          <span>Authorization: <strong>Server-Side Role &amp; Module Controls Active</strong></span>
+        </div>
+      </footer>
     </div>
-  </footer>
+  </div>
 
   <script src="{% static 'js/main.js' %}"></script>
   {% block extra_js %}{% endblock %}

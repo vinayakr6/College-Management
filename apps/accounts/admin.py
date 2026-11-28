@@ -5,7 +5,7 @@ Admin site registrations for Accounts and Audit models.
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import User
-from .models import UserProfile, AuditEvent
+from .models import UserProfile, AuditEvent, RoleModuleAccess
 
 
 class UserProfileInline(admin.StackedInline):
@@ -47,3 +47,9 @@ class AuditEventAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False  # Audit records cannot be deleted via admin
+
+
+@admin.register(RoleModuleAccess)
+class RoleModuleAccessAdmin(admin.ModelAdmin):
+    list_display = ('role', 'module_key', 'is_enabled', 'updated_by', 'updated_at')
+    list_filter = ('role', 'is_enabled')

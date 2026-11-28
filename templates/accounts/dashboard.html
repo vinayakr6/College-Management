@@ -3,364 +3,220 @@
 {% block title %}Dashboard - College ERP{% endblock %}
 
 {% block content %}
-<div style="margin-bottom: 2rem;">
+<div style="margin-bottom: 1.5rem;">
   <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
     <div>
-      <h1 style="font-size: 1.75rem; font-weight: 700; color: var(--primary);">
+      <h1 style="font-size: 1.65rem; font-weight: 700; color: var(--primary);">
         Welcome, {{ user.get_full_name|default:user.username }}
       </h1>
-      <p style="color: var(--text-muted); font-size: 0.9375rem;">
-        Logged in as <strong>{{ role_display }}</strong> &bull; Department: {{ profile.department_name|default:"General Institutional" }} &bull; ID: {{ profile.employee_or_usn|default:"N/A" }}
+      <p style="color: var(--text-muted); font-size: 0.9rem;">
+        Role: <strong>{{ role_display }}</strong> &bull;
+        Department: {{ profile.department_name|default:"Institutional" }} &bull;
+        ID: {{ profile.employee_or_usn|default:"N/A" }}
       </p>
     </div>
-    <div>
-      <span class="badge badge-success" style="font-size: 0.8125rem; padding: 0.4rem 0.8rem;">
-        Local Development Mode (SQLite)
+    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+      {% if user.is_superuser or user.profile.role == 'SUPER_ADMIN' %}
+      <a href="{% url 'accounts:access_control' %}" class="btn btn-primary btn-sm">🛡️ Manage Module Access</a>
+      {% endif %}
+      <span class="badge badge-success" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;">
+        Only Accessible Modules Shown
       </span>
     </div>
   </div>
 </div>
 
-<!-- Institutional Quick Metrics Strip -->
+<!-- Quick Metrics (Strictly Filtered by Accessible Modules) -->
 <div class="grid grid-cols-4" style="margin-bottom: 1.5rem;">
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Departments</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: var(--primary);">{{ dept_count }}</div>
-    <a href="{% url 'institution:department_list' %}" style="font-size: 0.75rem; color: var(--primary); text-decoration: none;">View Departments &rarr;</a>
+  {% if 'notifications' in accessible_modules %}
+  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #d97706; border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Notices &amp; Requests</div>
+    <div style="font-size: 1.6rem; font-weight: 700; color: #d97706;">{{ published_notices_count|default:"0" }} / {{ pending_requests_count|default:"0" }}</div>
+    <a href="{% url 'notifications:inbox' %}" style="font-size: 0.75rem; color: #d97706; text-decoration: none;">Open Inbox &rarr;</a>
   </div>
+  {% endif %}
 
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Degree Programs</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: var(--secondary);">{{ prog_count }}</div>
-    <a href="{% url 'institution:program_list' %}" style="font-size: 0.75rem; color: var(--secondary); text-decoration: none;">View Programs &rarr;</a>
+  {% if 'institution' in accessible_modules %}
+  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Departments &amp; Schemes</div>
+    <div style="font-size: 1.6rem; font-weight: 700; color: var(--primary);">{{ dept_count }} / {{ scheme_count }}</div>
+    <a href="{% url 'institution:scheme_list' %}" style="font-size: 0.75rem; color: var(--primary); text-decoration: none;">Manage Schemes &rarr;</a>
   </div>
+  {% endif %}
 
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">VTU Schemes</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #b45309;">{{ scheme_count }}</div>
-    <a href="{% url 'institution:scheme_list' %}" style="font-size: 0.75rem; color: #b45309; text-decoration: none;">11-PO / 12-PO Schemes &rarr;</a>
-  </div>
-
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Active Cohorts</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: var(--info);">{{ cohort_count }}</div>
-    <a href="{% url 'institution:cohort_list' %}" style="font-size: 0.75rem; color: var(--info); text-decoration: none;">View Batches &rarr;</a>
-  </div>
-
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+  {% if 'academics' in accessible_modules %}
+  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid var(--secondary); border-radius: var(--radius-md); padding: 1rem;">
     <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Courses</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: var(--primary);">{{ course_count }}</div>
-    <a href="{% url 'academics:course_list' %}" style="font-size: 0.75rem; color: var(--primary); text-decoration: none;">Catalogue &rarr;</a>
+    <div style="font-size: 1.6rem; font-weight: 700; color: var(--secondary);">{{ course_count }}</div>
+    <a href="{% url 'academics:course_list' %}" style="font-size: 0.75rem; color: var(--secondary); text-decoration: none;">Course Catalogue &rarr;</a>
   </div>
+  {% endif %}
 
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Teaching Faculty</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: var(--secondary);">{{ faculty_count }}</div>
-    <a href="{% url 'faculty:faculty_list' %}" style="font-size: 0.75rem; color: var(--secondary); text-decoration: none;">Faculty Roster &rarr;</a>
-  </div>
-
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Enrolled Students</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #0284c7;">{{ student_count }}</div>
-    <a href="{% url 'students:student_list' %}" style="font-size: 0.75rem; color: #0284c7; text-decoration: none;">Student Roster &rarr;</a>
-  </div>
-
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+  {% if 'timetable' in accessible_modules %}
+  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #6366f1; border-radius: var(--radius-md); padding: 1rem;">
     <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Timetable Entries</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #6366f1;">{{ timetable_entry_count|default:"0" }}</div>
+    <div style="font-size: 1.6rem; font-weight: 700; color: #6366f1;">{{ timetable_entry_count|default:"0" }}</div>
     <a href="{% url 'timetable:grid' %}" style="font-size: 0.75rem; color: #6366f1; text-decoration: none;">Weekly Grid &rarr;</a>
   </div>
+  {% endif %}
 
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Class Sessions</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #059669;">{{ session_count|default:"0" }}</div>
-    <a href="{% url 'attendance:session_list' %}" style="font-size: 0.75rem; color: #059669; text-decoration: none;">Session Logs &rarr;</a>
+  {% if 'attendance' in accessible_modules %}
+  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #059669; border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Attendance Sessions</div>
+    <div style="font-size: 1.6rem; font-weight: 700; color: #059669;">{{ session_count|default:"0" }}</div>
+    {% if user.profile.role == 'STUDENT' and not user.is_superuser %}
+    <a href="{% url 'attendance:student_attendance' %}" style="font-size: 0.75rem; color: #059669; text-decoration: none;">My Attendance &rarr;</a>
+    {% else %}
+    <a href="{% url 'attendance:dashboard' %}" style="font-size: 0.75rem; color: #059669; text-decoration: none;">Attendance Hub &rarr;</a>
+    {% endif %}
   </div>
+  {% endif %}
 
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">CIE Consolidations</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #0284c7;">{{ cie_records_count|default:"0" }}</div>
+  {% if 'assessment' in accessible_modules %}
+  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #0284c7; border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">CIE Marks</div>
+    <div style="font-size: 1.6rem; font-weight: 700; color: #0284c7;">{{ cie_records_count|default:"0" }}</div>
+    {% if user.profile.role == 'STUDENT' and not user.is_superuser %}
+    <a href="{% url 'assessment:student_cie' %}" style="font-size: 0.75rem; color: #0284c7; text-decoration: none;">My CIE Marks &rarr;</a>
+    {% else %}
     <a href="{% url 'assessment:workspace' %}" style="font-size: 0.75rem; color: #0284c7; text-decoration: none;">CIE Workspace &rarr;</a>
+    {% endif %}
   </div>
+  {% endif %}
 
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Exam Sessions</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #7c3aed;">{{ exam_session_count|default:"0" }}</div>
-    <a href="{% url 'examinations:marks_ledger' %}" style="font-size: 0.75rem; color: #7c3aed; text-decoration: none;">Marks Ledger &rarr;</a>
+  {% if 'examinations' in accessible_modules %}
+  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #7c3aed; border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Examinations</div>
+    <div style="font-size: 1.6rem; font-weight: 700; color: #7c3aed;">{{ exam_session_count|default:"0" }}</div>
+    {% if user.profile.role == 'STUDENT' and not user.is_superuser %}
+    <a href="{% url 'examinations:student_grade_card' %}" style="font-size: 0.75rem; color: #7c3aed; text-decoration: none;">My Grade Card &rarr;</a>
+    {% else %}
+    <a href="{% url 'examinations:session_list' %}" style="font-size: 0.75rem; color: #7c3aed; text-decoration: none;">Exam Sessions &rarr;</a>
+    {% endif %}
   </div>
+  {% endif %}
 
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">OBE Attainment Runs</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #16a34a;">{{ attainment_runs_count|default:"0" }}</div>
-    <a href="{% url 'obe:attainment_list' %}" style="font-size: 0.75rem; color: #16a34a; text-decoration: none;">Attainment Runs &rarr;</a>
-  </div>
-
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">NBA Evidence</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #d97706;">{{ nba_evidence_count|default:"0" }}</div>
-    <a href="{% url 'obe:evidence_list' %}" style="font-size: 0.75rem; color: #d97706; text-decoration: none;">Evidence Vault &rarr;</a>
-  </div>
-
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+  {% if 'nba' in accessible_modules %}
+  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #0284c7; border-radius: var(--radius-md); padding: 1rem;">
     <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">NBA Cycles &amp; SAR</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #0284c7;">{{ nba_cycles_count|default:"0" }}</div>
+    <div style="font-size: 1.6rem; font-weight: 700; color: #0284c7;">{{ nba_cycles_count|default:"0" }}</div>
     <a href="{% url 'nba:dashboard' %}" style="font-size: 0.75rem; color: #0284c7; text-decoration: none;">Accreditation Center &rarr;</a>
   </div>
+  {% endif %}
 
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+  {% if 'iqac' in accessible_modules %}
+  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #0f766e; border-radius: var(--radius-md); padding: 1rem;">
     <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">IQAC &amp; Events</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #0f766e;">{{ iqac_committees_count|default:"0" }} / {{ iqac_events_count|default:"0" }}</div>
-    <a href="{% url 'iqac:dashboard' %}" style="font-size: 0.75rem; color: #0f766e; text-decoration: none;">Committees &amp; FDPs &rarr;</a>
+    <div style="font-size: 1.6rem; font-weight: 700; color: #0f766e;">{{ iqac_committees_count|default:"0" }} / {{ iqac_events_count|default:"0" }}</div>
+    {% if user.profile.role == 'STUDENT' and not user.is_superuser %}
+    <a href="{% url 'iqac:event_list' %}" style="font-size: 0.75rem; color: #0f766e; text-decoration: none;">Workshops &amp; Events &rarr;</a>
+    {% else %}
+    <a href="{% url 'iqac:dashboard' %}" style="font-size: 0.75rem; color: #0f766e; text-decoration: none;">IQAC Portal &rarr;</a>
+    {% endif %}
   </div>
+  {% endif %}
 
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+  {% if 'research' in accessible_modules %}
+  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #7c3aed; border-radius: var(--radius-md); padding: 1rem;">
     <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Research &amp; Projects</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #7c3aed;">{{ research_pubs_count|default:"0" }} / {{ research_projects_count|default:"0" }}</div>
+    <div style="font-size: 1.6rem; font-weight: 700; color: #7c3aed;">{{ research_projects_count|default:"0" }}</div>
+    {% if user.profile.role == 'STUDENT' and not user.is_superuser %}
+    <a href="{% url 'research:project_list' %}" style="font-size: 0.75rem; color: #7c3aed; text-decoration: none;">Student Projects &rarr;</a>
+    {% else %}
     <a href="{% url 'research:dashboard' %}" style="font-size: 0.75rem; color: #7c3aed; text-decoration: none;">R&amp;D Portal &rarr;</a>
+    {% endif %}
   </div>
+  {% endif %}
 
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Drives &amp; Offers</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #16a34a;">{{ placements_drives_count|default:"0" }} / {{ placements_offers_count|default:"0" }}</div>
+  {% if 'placements' in accessible_modules %}
+  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #16a34a; border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Placements &amp; Drives</div>
+    <div style="font-size: 1.6rem; font-weight: 700; color: #16a34a;">{{ placements_drives_count|default:"0" }}</div>
+    {% if user.profile.role == 'STUDENT' and not user.is_superuser %}
+    <a href="{% url 'placements:drive_list' %}" style="font-size: 0.75rem; color: #16a34a; text-decoration: none;">Drives &amp; Internships &rarr;</a>
+    {% else %}
     <a href="{% url 'placements:dashboard' %}" style="font-size: 0.75rem; color: #16a34a; text-decoration: none;">Placement Cell &rarr;</a>
+    {% endif %}
   </div>
+  {% endif %}
 
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+  {% if 'library' in accessible_modules %}
+  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #0284c7; border-radius: var(--radius-md); padding: 1rem;">
     <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Library &amp; Labs</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #0284c7;">{{ library_titles_count|default:"0" }} / {{ labs_count|default:"0" }}</div>
+    <div style="font-size: 1.6rem; font-weight: 700; color: #0284c7;">{{ library_titles_count|default:"0" }}</div>
+    {% if user.profile.role == 'STUDENT' and not user.is_superuser %}
+    <a href="{% url 'library:catalogue_list' %}" style="font-size: 0.75rem; color: #0284c7; text-decoration: none;">Browse Catalogue &rarr;</a>
+    {% else %}
     <a href="{% url 'library:dashboard' %}" style="font-size: 0.75rem; color: #0284c7; text-decoration: none;">Facilities Hub &rarr;</a>
+    {% endif %}
   </div>
+  {% endif %}
+</div>
 
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Notices &amp; Requests</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #d97706;">{{ published_notices_count|default:"0" }} / {{ pending_requests_count|default:"0" }}</div>
-    <a href="{% url 'notifications:inbox' %}" style="font-size: 0.75rem; color: #d97706; text-decoration: none;">Inbox &amp; Circulars &rarr;</a>
+<!-- Accessible Quick Navigation Cards -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Your Accessible Modules</h2>
+      <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.15rem;">
+        Quick launch cards matching your active sidebar permissions (use &#9776; on the top-left to collapse or expand the menu).
+      </p>
+    </div>
   </div>
-
-  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Institutional Users</div>
-    <div style="font-size: 1.75rem; font-weight: 700; color: #4b5563;">{{ total_users }}</div>
-    <a href="{% url 'accounts:user_list' %}" style="font-size: 0.75rem; color: #4b5563; text-decoration: none;">User Admin &rarr;</a>
+  <div class="grid grid-cols-3">
+    {% for section in sidebar_sections %}
+      {% for item in section.items %}
+        {% if item.key != 'dashboard' %}
+        <div class="module-item">
+          <div>
+            <div class="module-phase">{{ section.title }}</div>
+            <div class="module-title">
+              <a href="{{ item.url }}" style="color: inherit; text-decoration: none;">
+                {{ item.icon }} {{ item.label }}
+              </a>
+            </div>
+          </div>
+          <div style="margin-top: 0.35rem;">
+            <a href="{{ item.url }}" class="btn btn-outline btn-sm">Open &rarr;</a>
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
   </div>
 </div>
 
-<!-- OBE & Scheme Versioning Coexistence Card -->
+<!-- OBE Coexistence Reference Banner (Only shown if OBE or NBA accessible) -->
+{% if 'obe' in accessible_modules or 'nba' in accessible_modules or 'institution' in accessible_modules %}
 <div class="card" style="border-left: 4px solid var(--secondary);">
   <div class="card-header">
     <div>
-      <h2 class="card-title" style="margin-bottom: 0.25rem;">Outcome-Based Education (OBE) & Scheme Versioning Framework</h2>
+      <h2 class="card-title" style="margin-bottom: 0.25rem;">VTU 11-PO / 12-PO Scheme Coexistence</h2>
       <p style="font-size: 0.8125rem; color: var(--text-muted);">
-        Mandatory Coexistence Architecture per VTU Regulations & NBA Criterion 3
+        Pre-2025 cohorts preserve 12 POs; 2025+ cohorts strictly adhere to 11 POs without synthetic outcome fabrication.
       </p>
     </div>
-    <span class="badge badge-info">Zero Fake Metrics Rule</span>
+    <span class="badge badge-info">Active Policy</span>
   </div>
-  <div class="grid grid-cols-2" style="margin-top: 1rem;">
-    <div style="background-color: #f0fdfa; border: 1px solid #ccfbf1; padding: 1rem; border-radius: var(--radius-md);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-        <strong style="color: #0f766e; font-size: 0.9375rem;">VTU Pre-2025 Schemes (Legacy Cohorts)</strong>
-        <span class="badge badge-neutral">12-PO Framework</span>
-      </div>
-      <p style="font-size: 0.8125rem; color: #115e59;">
-        Supports PO1 through PO12 including historical attainment inputs, CO-to-PO mappings, and past course files. Never retroactively truncated or forced into 11 POs.
-      </p>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+    <div style="padding: 0.875rem; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+      <div style="font-weight: 600; font-size: 0.875rem; color: var(--text-main);">VTU Pre-2025 Schemes</div>
+      <div style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">12-PO Framework preserved cleanly for legacy cohorts (2018 / 2021 / 2022 Schemes).</div>
     </div>
-
-    <div style="background-color: #eff6ff; border: 1px solid #dbeafe; padding: 1rem; border-radius: var(--radius-md);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-        <strong style="color: #1e40af; font-size: 0.9375rem;">VTU 2025 Scheme Onwards (New Regulations)</strong>
-        <span class="badge badge-info">11-PO Framework</span>
-      </div>
-      <p style="font-size: 0.8125rem; color: #1e3a8a;">
-        Configured specifically for the 11 Program Outcomes. Never creates a synthetic PO12. All calculations strictly adhere to verified institutional policies.
-      </p>
+    <div style="padding: 0.875rem; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+      <div style="font-weight: 600; font-size: 0.875rem; color: var(--text-main);">VTU 2025 Scheme Onwards</div>
+      <div style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">11-PO Framework enforced directly for 2025+ regulations and NBA SAR reports.</div>
     </div>
   </div>
 </div>
-
-<!-- Modules & Phased Implementation Status -->
-<div class="card">
-  <div class="card-header">
-    <h2 class="card-title">College Management Modules & Phased Rollout</h2>
-    <span style="font-size: 0.8125rem; color: var(--text-muted);">Sequential, verified milestones</span>
-  </div>
-  <div class="grid grid-cols-3">
-    <!-- Phase 1: Completed Foundation -->
-    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
-      <div>
-        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 1 (Active)</div>
-        <div class="module-title">Authentication & Security</div>
-        <div class="module-desc">Role-based access, password hashing, session management, and server-side authorization.</div>
-      </div>
-      <div style="margin-top: 0.5rem;">
-        <span class="badge badge-success">Completed & Tested</span>
-      </div>
-    </div>
-
-    <!-- Phase 2: Completed -->
-    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
-      <div>
-        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 2 (Active)</div>
-        <div class="module-title">Institution & Schemes</div>
-        <div class="module-desc">Departments, programs, academic years, cohorts, semesters, and versioned regulations.</div>
-      </div>
-      <div style="margin-top: 0.5rem;">
-        <span class="badge badge-success">Completed & Tested</span>
-      </div>
-    </div>
-
-    <!-- Phase 3: Completed -->
-    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
-      <div>
-        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 3 (Active)</div>
-        <div class="module-title">Students & Faculty</div>
-        <div class="module-desc">Student records with scheme preservation, faculty profiles, and course catalog.</div>
-      </div>
-      <div style="margin-top: 0.5rem;">
-        <span class="badge badge-success">Completed & Tested</span>
-      </div>
-    </div>
-
-    <!-- Phase 4: Completed -->
-    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
-      <div>
-        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 4 (Active)</div>
-        <div class="module-title">Timetable & Attendance</div>
-        <div class="module-desc">Conflict detection, faculty session entry, attendance approvals, and student views.</div>
-      </div>
-      <div style="margin-top: 0.5rem;">
-        <span class="badge badge-success">Completed & Tested</span>
-      </div>
-    </div>
-
-    <!-- Phase 5: Completed -->
-    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
-      <div>
-        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 5 (Active)</div>
-        <div class="module-title">Assessments & Marks</div>
-        <div class="module-desc">CIE and SEE exams, moderation, publication states, and versioned score records.</div>
-      </div>
-      <div style="margin-top: 0.5rem;">
-        <span class="badge badge-success">Completed & Tested</span>
-      </div>
-    </div>
-
-    <!-- Phase 6: Completed -->
-    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
-      <div>
-        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 6 (Active)</div>
-        <div class="module-title">OBE & NBA Coexistence</div>
-        <div class="module-desc">11-PO &amp; 12-PO models, CO mappings, direct/indirect attainment versioned runs.</div>
-      </div>
-      <div style="margin-top: 0.5rem;">
-        <span class="badge badge-success">Completed & Tested</span>
-      </div>
-    </div>
-
-    <!-- Phase 7: Historical Data Migration -->
-    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
-      <div>
-        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 7 (Active)</div>
-        <div class="module-title"><a href="{% url 'historical_import:batch_list' %}" style="color: inherit; text-decoration: none;">Historical Data Migration &amp; Provenance</a></div>
-        <div class="module-desc">Safe XLSX/CSV dry-run importer, row validation, 11/12-PO preservation, duplicate detection, and provenance tracking.</div>
-      </div>
-      <div style="margin-top: 0.5rem;">
-        <a href="{% url 'historical_import:batch_list' %}" class="badge badge-success" style="text-decoration: none;">Launch Importer &rarr;</a>
-      </div>
-    </div>
-
-    <!-- Phase 8: Completed Active -->
-    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
-      <div>
-        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 8 (Active)</div>
-        <div class="module-title"><a href="{% url 'nba:dashboard' %}" style="color: inherit; text-decoration: none;">NBA &amp; IQAC Dashboards &amp; SAR Reports</a></div>
-        <div class="module-desc">Criterion 1-10 evidence readiness matrix, traceable attainment dashboards, verified SAR Criterion 3 drafts, and peer review sign-offs.</div>
-      </div>
-      <div style="margin-top: 0.5rem;">
-        <a href="{% url 'nba:dashboard' %}" class="badge badge-success" style="text-decoration: none;">Launch Accreditation Center &rarr;</a>
-      </div>
-    </div>
-
-    <!-- Phase 9 (Module 1): IQAC, Committees & Events -->
-    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
-      <div>
-        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 9 &bull; Module 1 (Active)</div>
-        <div class="module-title"><a href="{% url 'iqac:dashboard' %}" style="color: inherit; text-decoration: none;">IQAC, Committees &amp; Events</a></div>
-        <div class="module-desc">Statutory committees, meeting minutes, action-item tracking, FDPs/workshops, quality initiatives, and AQAR annual snapshots.</div>
-      </div>
-      <div style="margin-top: 0.5rem;">
-        <a href="{% url 'iqac:dashboard' %}" class="badge badge-success" style="text-decoration: none;">Open IQAC Portal &rarr;</a>
-      </div>
-    </div>
-
-    <!-- Phase 9 (Module 2): Research, Grants, Patents & Student Projects -->
-    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
-      <div>
-        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 9 &bull; Module 2 (Active)</div>
-        <div class="module-title"><a href="{% url 'research:dashboard' %}" style="color: inherit; text-decoration: none;">Research, Patents &amp; Student Projects</a></div>
-        <div class="module-desc">Publications, sponsored grants/consultancy, patents, and scheme-aware student projects (11-PO/12-PO) with NBA Criterion 5 evidence.</div>
-      </div>
-      <div style="margin-top: 0.5rem;">
-        <a href="{% url 'research:dashboard' %}" class="badge badge-success" style="text-decoration: none;">Open R&amp;D Portal &rarr;</a>
-      </div>
-    </div>
-
-    <!-- Phase 9 (Module 3): Training, Internships & Placements -->
-    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
-      <div>
-        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 9 &bull; Module 3 (Active)</div>
-        <div class="module-title"><a href="{% url 'placements:dashboard' %}" style="color: inherit; text-decoration: none;">Training, Internships &amp; Placements</a></div>
-        <div class="module-desc">Campus drives, eligibility-validated applications, offer verification, student internships, trainings, and NBA Criterion 4 evidence.</div>
-      </div>
-      <div style="margin-top: 0.5rem;">
-        <a href="{% url 'placements:dashboard' %}" class="badge badge-success" style="text-decoration: none;">Open Placement Cell &rarr;</a>
-      </div>
-    </div>
-
-    <!-- Phase 9 (Module 4): Library, Laboratories & Asset Inventory -->
-    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
-      <div>
-        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 9 &bull; Module 4 (Active)</div>
-        <div class="module-title"><a href="{% url 'library:dashboard' %}" style="color: inherit; text-decoration: none;">Library, Labs &amp; Asset Inventory</a></div>
-        <div class="module-desc">Atomic library circulation, laboratory safety compliance, equipment valuation, maintenance logs, and NBA Criterion 6 evidence.</div>
-      </div>
-      <div style="margin-top: 0.5rem;">
-        <a href="{% url 'library:dashboard' %}" class="badge badge-success" style="text-decoration: none;">Open Facilities Hub &rarr;</a>
-      </div>
-    </div>
-
-    <!-- Phase 9 (Module 5): Notices, Requests & In-App Notifications -->
-    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
-      <div>
-        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 9 &bull; Module 5 (Active)</div>
-        <div class="module-title"><a href="{% url 'notifications:inbox' %}" style="color: inherit; text-decoration: none;">Notices, Requests &amp; Notifications</a></div>
-        <div class="module-desc">Audience-targeted circulars, multi-stage request approvals, audit timelines, and isolated in-app notification inboxes.</div>
-      </div>
-      <div style="margin-top: 0.5rem;">
-        <a href="{% url 'notifications:inbox' %}" class="badge badge-success" style="text-decoration: none;">Open Inbox &rarr;</a>
-      </div>
-    </div>
-
-    <!-- Phase 10 -->
-    <div class="module-item">
-      <div>
-        <div class="module-phase">Phase 10</div>
-        <div class="module-title">LAN Security & PostgreSQL</div>
-        <div class="module-desc">Production WSGI server, campus LAN firewall, HTTPS, and automated backup drills.</div>
-      </div>
-      <div style="margin-top: 0.5rem;">
-        <span class="badge badge-neutral">Planned Deployment</span>
-      </div>
-    </div>
-  </div>
-</div>
+{% endif %}
 
 <!-- Recent Security Audit Trail -->
 {% if recent_audits %}
 <div class="card">
   <div class="card-header">
-    <h2 class="card-title">Recent Security & Activity Audit Log</h2>
-    {% if user.is_superuser or user.profile.role == 'SUPER_ADMIN' or user.profile.role == 'AUDITOR' %}
+    <h2 class="card-title">Recent Security &amp; Activity Audit Log</h2>
+    {% if 'audit_log' in accessible_modules %}
     <a href="{% url 'accounts:audit_log' %}" class="btn btn-outline btn-sm">View Full Audit Trail &rarr;</a>
     {% endif %}
   </div>
@@ -381,9 +237,7 @@
           <td style="white-space: nowrap; font-size: 0.8125rem; color: var(--text-muted);">
             {{ event.timestamp|date:"Y-m-d H:i:s" }}
           </td>
-          <td>
-            <strong>{{ event.actor_name }}</strong>
-          </td>
+          <td><strong>{{ event.actor_name }}</strong></td>
           <td>
             {% if event.action == 'LOGIN_SUCCESS' %}
             <span class="badge badge-success">{{ event.action }}</span>
@@ -395,12 +249,8 @@
             <span class="badge badge-info">{{ event.action }}</span>
             {% endif %}
           </td>
-          <td style="font-family: monospace; font-size: 0.8125rem;">
-            {{ event.ip_address|default:"127.0.0.1" }}
-          </td>
-          <td style="font-size: 0.8125rem;">
-            {{ event.details }}
-          </td>
+          <td style="font-family: monospace; font-size: 0.8125rem;">{{ event.ip_address|default:"127.0.0.1" }}</td>
+          <td style="font-size: 0.8125rem;">{{ event.details }}</td>
         </tr>
         {% endfor %}
       </tbody>
