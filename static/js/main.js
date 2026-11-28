@@ -27,6 +27,29 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // 1b. User dropdown menu toggle in topbar
+  const userBtn = document.getElementById('userDropdownTrigger');
+  const userMenu = document.getElementById('userDropdownMenu');
+  if (userBtn && userMenu) {
+    userBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      const open = userMenu.classList.toggle('open');
+      userBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (!userMenu.contains(e.target) && !userBtn.contains(e.target)) {
+        userMenu.classList.remove('open');
+        userBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        userMenu.classList.remove('open');
+        userBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
   // 2. Alert dismissal
   const closeButtons = document.querySelectorAll('.alert-close');
   closeButtons.forEach(function (btn) {

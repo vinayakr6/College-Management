@@ -261,3 +261,29 @@ class AccountsSecurityAndAuthTests(TestCase):
         self.assertNotContains(dash_override, reverse('placements:drive_list'))
         self.assertEqual(self.client.get(reverse('academics:course_list')).status_code, 200)
         self.assertEqual(self.client.get(reverse('placements:drive_list')).status_code, 403)
+
+    def test_role_tailored_dashboards_render_widgets(self):
+        """Verifies all 5 reference role dashboards render pastel KPIs and analytical panels."""
+        principal = User.objects.create_user(username='principal_test', password=self.password)
+        principal.profile.role = Role.PRINCIPAL
+        principal.profile.save()
+
+        hod = User.objects.create_user(username='hod_test', password=self.password)
+        hod.profile.role = Role.HOD
+        hod.profile.save()
+
+        checks = [
+            ('admin_test', 'Administrator Dashboard', 'User Distribution', 'Recent Activities'),
+            ('principal_test', 'Principal Dashboard', 'Key Performance', 'Pending Approvals'),
+            ('hod_test', 'HOD Dashboard', 'PO / CO Attainment', 'Department Actions'),
+            ('faculty_test', 'Faculty Dashboard', 'My Classes', 'Quick Actions'),
+            ('student_test', 'Student Dashboard', 'My Courses', 'Quick Links'),
+        ]
+        for uname, title, left_panel, right_panel in checks:
+            self.client.login(username=uname, password=self.password)
+            resp = self.client.get(reverse('accounts:dashboard'))
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, title)
+            self.assertContains(resp, left_panel)
+            self.assertContains(resp, right_panel)
+            self.assertContains(resp, 'kpi-pastel-card')

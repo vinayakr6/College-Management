@@ -1,197 +1,676 @@
 {% extends 'base.html' %}
 
-{% block title %}Dashboard - College ERP{% endblock %}
+{% block title %}Dashboard - College Management System{% endblock %}
 
 {% block content %}
-<div style="margin-bottom: 1.5rem;">
-  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <h1 style="font-size: 1.65rem; font-weight: 700; color: var(--primary);">
-        Welcome, {{ user.get_full_name|default:user.username }}
-      </h1>
-      <p style="color: var(--text-muted); font-size: 0.9rem;">
-        Role: <strong>{{ role_display }}</strong> &bull;
-        Department: {{ profile.department_name|default:"Institutional" }} &bull;
-        ID: {{ profile.employee_or_usn|default:"N/A" }}
-      </p>
-    </div>
-    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-      {% if user.is_superuser or user.profile.role == 'SUPER_ADMIN' %}
-      <a href="{% url 'accounts:access_control' %}" class="btn btn-primary btn-sm">🛡️ Manage Module Access</a>
+<!-- Role-Tailored Header -->
+<div class="dash-header">
+  <div>
+    <h1 class="dash-title">
+      {% if dash_role_code == 'SUPER_ADMIN' %}
+        Administrator Dashboard
+      {% elif dash_role_code == 'PRINCIPAL' %}
+        Principal Dashboard
+      {% elif dash_role_code == 'HOD' %}
+        HOD Dashboard{% if hod_dept %} &mdash; {{ hod_dept.name }}{% endif %}
+      {% elif dash_role_code == 'FACULTY' %}
+        Faculty Dashboard
+      {% elif dash_role_code == 'STUDENT' %}
+        Student Dashboard
+      {% else %}
+        {{ role_display }} Dashboard
       {% endif %}
-      <span class="badge badge-success" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;">
-        Only Accessible Modules Shown
-      </span>
-    </div>
+    </h1>
+    <p class="dash-subtitle">
+      Welcome, <strong>{{ user.get_full_name|default:user.username }}</strong>
+      &bull; {{ role_display }}
+      {% if profile.department_name %}&bull; {{ profile.department_name }}{% endif %}
+      {% if profile.employee_or_usn %}&bull; ID: {{ profile.employee_or_usn }}{% endif %}
+    </p>
+  </div>
+  <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+    {% if user.is_superuser or profile.role == 'SUPER_ADMIN' %}
+    <a href="{% url 'accounts:access_control' %}" class="btn btn-primary btn-sm">
+      Manage Role Access
+    </a>
+    {% endif %}
+    {% if 'notifications' in accessible_modules %}
+    <a href="{% url 'notifications:inbox' %}" class="btn btn-outline btn-sm">
+      Inbox{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}
+    </a>
+    {% endif %}
   </div>
 </div>
 
-<!-- Quick Metrics (Strictly Filtered by Accessible Modules) -->
-<div class="grid grid-cols-4" style="margin-bottom: 1.5rem;">
-  {% if 'notifications' in accessible_modules %}
-  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #d97706; border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Notices &amp; Requests</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: #d97706;">{{ published_notices_count|default:"0" }} / {{ pending_requests_count|default:"0" }}</div>
-    <a href="{% url 'notifications:inbox' %}" style="font-size: 0.75rem; color: #d97706; text-decoration: none;">Open Inbox &rarr;</a>
-  </div>
-  {% endif %}
-
-  {% if 'institution' in accessible_modules %}
-  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Departments &amp; Schemes</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: var(--primary);">{{ dept_count }} / {{ scheme_count }}</div>
-    <a href="{% url 'institution:scheme_list' %}" style="font-size: 0.75rem; color: var(--primary); text-decoration: none;">Manage Schemes &rarr;</a>
-  </div>
-  {% endif %}
-
-  {% if 'academics' in accessible_modules %}
-  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid var(--secondary); border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Courses</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: var(--secondary);">{{ course_count }}</div>
-    <a href="{% url 'academics:course_list' %}" style="font-size: 0.75rem; color: var(--secondary); text-decoration: none;">Course Catalogue &rarr;</a>
-  </div>
-  {% endif %}
-
-  {% if 'timetable' in accessible_modules %}
-  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #6366f1; border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Timetable Entries</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: #6366f1;">{{ timetable_entry_count|default:"0" }}</div>
-    <a href="{% url 'timetable:grid' %}" style="font-size: 0.75rem; color: #6366f1; text-decoration: none;">Weekly Grid &rarr;</a>
-  </div>
-  {% endif %}
-
-  {% if 'attendance' in accessible_modules %}
-  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #059669; border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Attendance Sessions</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: #059669;">{{ session_count|default:"0" }}</div>
-    {% if user.profile.role == 'STUDENT' and not user.is_superuser %}
-    <a href="{% url 'attendance:student_attendance' %}" style="font-size: 0.75rem; color: #059669; text-decoration: none;">My Attendance &rarr;</a>
-    {% else %}
-    <a href="{% url 'attendance:dashboard' %}" style="font-size: 0.75rem; color: #059669; text-decoration: none;">Attendance Hub &rarr;</a>
+<!-- Mobile Quick Tiles (Matches Smartphone Layout on <= 640px) -->
+<div class="mobile-quick-panel">
+  <div class="mobile-tiles-grid">
+    {% if 'attendance' in accessible_modules %}
+    <a href="{% if dash_role_code == 'STUDENT' %}{% url 'attendance:student_attendance' %}{% else %}{% url 'attendance:dashboard' %}{% endif %}" class="mobile-tile mobile-tile-blue">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Attendance</span>
+    </a>
+    {% endif %}
+    {% if 'assessment' in accessible_modules %}
+    <a href="{% if dash_role_code == 'STUDENT' %}{% url 'assessment:student_cie' %}{% else %}{% url 'assessment:workspace' %}{% endif %}" class="mobile-tile mobile-tile-green">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>
+      <span>Marks</span>
+    </a>
+    {% endif %}
+    {% if 'timetable' in accessible_modules %}
+    <a href="{% url 'timetable:grid' %}" class="mobile-tile mobile-tile-purple">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Timetable</span>
+    </a>
+    {% endif %}
+    {% if 'examinations' in accessible_modules %}
+    <a href="{% if dash_role_code == 'STUDENT' %}{% url 'examinations:student_grade_card' %}{% else %}{% url 'examinations:session_list' %}{% endif %}" class="mobile-tile mobile-tile-amber">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+      <span>Results</span>
+    </a>
     {% endif %}
   </div>
-  {% endif %}
+</div>
 
-  {% if 'assessment' in accessible_modules %}
-  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #0284c7; border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">CIE Marks</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: #0284c7;">{{ cie_records_count|default:"0" }}</div>
-    {% if user.profile.role == 'STUDENT' and not user.is_superuser %}
-    <a href="{% url 'assessment:student_cie' %}" style="font-size: 0.75rem; color: #0284c7; text-decoration: none;">My CIE Marks &rarr;</a>
-    {% else %}
-    <a href="{% url 'assessment:workspace' %}" style="font-size: 0.75rem; color: #0284c7; text-decoration: none;">CIE Workspace &rarr;</a>
+<!-- ===================================================================
+     1. 4-CARD PASTEL KPI ROW (Tailored per Role, Permission-Safe)
+     =================================================================== -->
+<div class="kpi-pastel-grid">
+  {% if dash_role_code == 'SUPER_ADMIN' %}
+    <a href="{% if 'students' in accessible_modules %}{% url 'students:student_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Total Students</div>
+        <div class="kpi-value">{{ student_count }}</div>
+      </div>
+    </a>
+    <a href="{% if 'faculty' in accessible_modules %}{% url 'faculty:faculty_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Faculty</div>
+        <div class="kpi-value">{{ faculty_count }}</div>
+      </div>
+    </a>
+    <a href="{% if 'institution' in accessible_modules %}{% url 'institution:scheme_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-lavender">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Programs</div>
+        <div class="kpi-value">{{ prog_count }}</div>
+      </div>
+    </a>
+    <a href="{% if 'institution' in accessible_modules %}{% url 'institution:department_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-amber">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Departments</div>
+        <div class="kpi-value">{{ dept_count }}</div>
+      </div>
+    </a>
+
+  {% elif dash_role_code == 'PRINCIPAL' %}
+    <a href="{% if 'students' in accessible_modules %}{% url 'students:student_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Students</div>
+        <div class="kpi-value">{{ student_count }}</div>
+      </div>
+    </a>
+    <a href="{% if 'faculty' in accessible_modules %}{% url 'faculty:faculty_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Faculty</div>
+        <div class="kpi-value">{{ faculty_count }}</div>
+      </div>
+    </a>
+    <a href="{% if 'placements' in accessible_modules %}{% url 'placements:dashboard' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-lavender">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Placement (This Year)</div>
+        <div class="kpi-value">{{ inst_placement_pct }}%</div>
+      </div>
+    </a>
+    <a href="{% if 'nba' in accessible_modules %}{% url 'nba:dashboard' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-amber">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">NBA Readiness</div>
+        <div class="kpi-value">{{ nba_readiness_pct }}%</div>
+      </div>
+    </a>
+
+  {% elif dash_role_code == 'HOD' %}
+    <a href="{% if 'students' in accessible_modules %}{% url 'students:student_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Students</div>
+        <div class="kpi-value">{{ hod_student_count }}</div>
+      </div>
+    </a>
+    <a href="{% if 'faculty' in accessible_modules %}{% url 'faculty:faculty_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Faculty</div>
+        <div class="kpi-value">{{ hod_faculty_count }}</div>
+      </div>
+    </a>
+    <a href="{% if 'academics' in accessible_modules %}{% url 'academics:course_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-lavender">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Courses</div>
+        <div class="kpi-value">{{ hod_course_count }}</div>
+      </div>
+    </a>
+    <a href="{% if 'attendance' in accessible_modules %}{% url 'attendance:dashboard' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Avg. Attendance</div>
+        <div class="kpi-value">{{ hod_avg_attendance }}%</div>
+      </div>
+    </a>
+
+  {% elif dash_role_code == 'FACULTY' %}
+    <a href="{% if 'academics' in accessible_modules %}{% url 'academics:course_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">My Classes</div>
+        <div class="kpi-value">{{ faculty_classes_count }}</div>
+      </div>
+    </a>
+    <a href="{% if 'students' in accessible_modules %}{% url 'students:student_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Total Students</div>
+        <div class="kpi-value">{{ faculty_students_count }}</div>
+      </div>
+    </a>
+    <a href="{% if 'attendance' in accessible_modules %}{% url 'attendance:dashboard' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Attendance Rate</div>
+        <div class="kpi-value">{{ faculty_att_pct }}%</div>
+      </div>
+    </a>
+    <a href="{% if 'notifications' in accessible_modules %}{% url 'notifications:inbox' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-rose">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M9 15l2 2 4-4"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Pending Tasks</div>
+        <div class="kpi-value">{{ pending_requests_count }}</div>
+      </div>
+    </a>
+
+  {% elif dash_role_code == 'STUDENT' %}
+    <div class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Program</div>
+        <div class="kpi-value kpi-value-sm">{% if stu_profile %}{{ stu_profile.program.code }}{% else %}B.E.{% endif %}</div>
+      </div>
+    </div>
+    <div class="kpi-pastel-card kpi-lavender">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Semester</div>
+        <div class="kpi-value">Sem {{ stu_semester }}</div>
+      </div>
+    </div>
+    <a href="{% if 'attendance' in accessible_modules %}{% url 'attendance:student_attendance' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">My Attendance</div>
+        <div class="kpi-value">{{ stu_att_pct }}%</div>
+      </div>
+    </a>
+    <a href="{% if 'examinations' in accessible_modules %}{% url 'examinations:student_grade_card' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-amber">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">SGPA (Published)</div>
+        <div class="kpi-value">{{ stu_sgpa }}</div>
+      </div>
+    </a>
+
+  {% else %}
+    <!-- Exam Cell, IQAC / NBA, Auditor -->
+    {% if 'examinations' in accessible_modules %}
+    <a href="{% url 'examinations:session_list' %}" class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Exam Sessions</div>
+        <div class="kpi-value">{{ exam_session_count }}</div>
+      </div>
+    </a>
     {% endif %}
-  </div>
-  {% endif %}
-
-  {% if 'examinations' in accessible_modules %}
-  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #7c3aed; border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Examinations</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: #7c3aed;">{{ exam_session_count|default:"0" }}</div>
-    {% if user.profile.role == 'STUDENT' and not user.is_superuser %}
-    <a href="{% url 'examinations:student_grade_card' %}" style="font-size: 0.75rem; color: #7c3aed; text-decoration: none;">My Grade Card &rarr;</a>
-    {% else %}
-    <a href="{% url 'examinations:session_list' %}" style="font-size: 0.75rem; color: #7c3aed; text-decoration: none;">Exam Sessions &rarr;</a>
+    {% if 'nba' in accessible_modules %}
+    <a href="{% url 'nba:dashboard' %}" class="kpi-pastel-card kpi-lavender">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">NBA Readiness</div>
+        <div class="kpi-value">{{ nba_readiness_pct }}%</div>
+      </div>
+    </a>
     {% endif %}
-  </div>
-  {% endif %}
-
-  {% if 'nba' in accessible_modules %}
-  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #0284c7; border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">NBA Cycles &amp; SAR</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: #0284c7;">{{ nba_cycles_count|default:"0" }}</div>
-    <a href="{% url 'nba:dashboard' %}" style="font-size: 0.75rem; color: #0284c7; text-decoration: none;">Accreditation Center &rarr;</a>
-  </div>
-  {% endif %}
-
-  {% if 'iqac' in accessible_modules %}
-  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #0f766e; border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">IQAC &amp; Events</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: #0f766e;">{{ iqac_committees_count|default:"0" }} / {{ iqac_events_count|default:"0" }}</div>
-    {% if user.profile.role == 'STUDENT' and not user.is_superuser %}
-    <a href="{% url 'iqac:event_list' %}" style="font-size: 0.75rem; color: #0f766e; text-decoration: none;">Workshops &amp; Events &rarr;</a>
-    {% else %}
-    <a href="{% url 'iqac:dashboard' %}" style="font-size: 0.75rem; color: #0f766e; text-decoration: none;">IQAC Portal &rarr;</a>
+    {% if 'iqac' in accessible_modules %}
+    <a href="{% url 'iqac:dashboard' %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">IQAC Committees</div>
+        <div class="kpi-value">{{ iqac_committees_count }}</div>
+      </div>
+    </a>
     {% endif %}
-  </div>
-  {% endif %}
-
-  {% if 'research' in accessible_modules %}
-  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #7c3aed; border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Research &amp; Projects</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: #7c3aed;">{{ research_projects_count|default:"0" }}</div>
-    {% if user.profile.role == 'STUDENT' and not user.is_superuser %}
-    <a href="{% url 'research:project_list' %}" style="font-size: 0.75rem; color: #7c3aed; text-decoration: none;">Student Projects &rarr;</a>
-    {% else %}
-    <a href="{% url 'research:dashboard' %}" style="font-size: 0.75rem; color: #7c3aed; text-decoration: none;">R&amp;D Portal &rarr;</a>
-    {% endif %}
-  </div>
-  {% endif %}
-
-  {% if 'placements' in accessible_modules %}
-  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #16a34a; border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Placements &amp; Drives</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: #16a34a;">{{ placements_drives_count|default:"0" }}</div>
-    {% if user.profile.role == 'STUDENT' and not user.is_superuser %}
-    <a href="{% url 'placements:drive_list' %}" style="font-size: 0.75rem; color: #16a34a; text-decoration: none;">Drives &amp; Internships &rarr;</a>
-    {% else %}
-    <a href="{% url 'placements:dashboard' %}" style="font-size: 0.75rem; color: #16a34a; text-decoration: none;">Placement Cell &rarr;</a>
-    {% endif %}
-  </div>
-  {% endif %}
-
-  {% if 'library' in accessible_modules %}
-  <div style="background: #ffffff; border: 1px solid var(--border); border-left: 4px solid #0284c7; border-radius: var(--radius-md); padding: 1rem;">
-    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Library &amp; Labs</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: #0284c7;">{{ library_titles_count|default:"0" }}</div>
-    {% if user.profile.role == 'STUDENT' and not user.is_superuser %}
-    <a href="{% url 'library:catalogue_list' %}" style="font-size: 0.75rem; color: #0284c7; text-decoration: none;">Browse Catalogue &rarr;</a>
-    {% else %}
-    <a href="{% url 'library:dashboard' %}" style="font-size: 0.75rem; color: #0284c7; text-decoration: none;">Facilities Hub &rarr;</a>
-    {% endif %}
-  </div>
+    <a href="{% if 'notifications' in accessible_modules %}{% url 'notifications:inbox' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-amber">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg></span>
+      <div class="kpi-meta">
+        <div class="kpi-label">Active Notices</div>
+        <div class="kpi-value">{{ published_notices_count }}</div>
+      </div>
+    </a>
   {% endif %}
 </div>
 
-<!-- Accessible Quick Navigation Cards -->
-<div class="card">
-  <div class="card-header">
-    <div>
-      <h2 class="card-title">Your Accessible Modules</h2>
-      <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.15rem;">
-        Quick launch cards matching your active sidebar permissions (use &#9776; on the top-left to collapse or expand the menu).
-      </p>
-    </div>
-  </div>
-  <div class="grid grid-cols-3">
-    {% for section in sidebar_sections %}
-      {% for item in section.items %}
-        {% if item.key != 'dashboard' %}
-        <div class="module-item">
-          <div>
-            <div class="module-phase">{{ section.title }}</div>
-            <div class="module-title">
-              <a href="{{ item.url }}" style="color: inherit; text-decoration: none;">
-                {{ item.icon }} {{ item.label }}
-              </a>
-            </div>
+<!-- ===================================================================
+     2. MAIN SPLIT GRID (Left Analytics / Roster | Right Feed / Actions)
+     =================================================================== -->
+<div class="dash-split-grid">
+
+  <!-- LEFT PANEL -->
+  <div class="dash-panel">
+    {% if dash_role_code == 'SUPER_ADMIN' %}
+      <div class="dash-panel-header">
+        <h2 class="dash-panel-title">User Distribution</h2>
+        <span class="dash-panel-sub">Institutional Accounts</span>
+      </div>
+      <div class="donut-wrap">
+        <svg class="donut-svg" viewBox="0 0 160 160" role="img" aria-label="User Distribution Donut Chart">
+          <g transform="rotate(-90 80 80)">
+            <circle cx="80" cy="80" r="54" fill="none" stroke="#e2e8f0" stroke-width="22"></circle>
+            {% if user_dist.students > 0 %}
+            <circle cx="80" cy="80" r="54" fill="none" stroke="#3b82f6" stroke-width="22"
+                    stroke-dasharray="{{ user_dist.stu_dash }}" stroke-dashoffset="{{ user_dist.stu_offset }}"></circle>
+            {% endif %}
+            {% if user_dist.faculty > 0 %}
+            <circle cx="80" cy="80" r="54" fill="none" stroke="#10b981" stroke-width="22"
+                    stroke-dasharray="{{ user_dist.fac_dash }}" stroke-dashoffset="{{ user_dist.fac_offset }}"></circle>
+            {% endif %}
+            {% if user_dist.admin > 0 %}
+            <circle cx="80" cy="80" r="54" fill="none" stroke="#8b5cf6" stroke-width="22"
+                    stroke-dasharray="{{ user_dist.adm_dash }}" stroke-dashoffset="{{ user_dist.adm_offset }}"></circle>
+            {% endif %}
+          </g>
+          <text x="80" y="77" text-anchor="middle" font-size="20" font-weight="700" fill="#162244">{{ user_dist.total }}</text>
+          <text x="80" y="96" text-anchor="middle" font-size="11" fill="#64748b">Users</text>
+        </svg>
+
+        <div class="donut-legend">
+          <div class="legend-item">
+            <span class="legend-dot" style="background: #3b82f6;"></span>
+            <span>Students (<strong>{{ user_dist.students_pct }}%</strong> &bull; {{ user_dist.students }})</span>
           </div>
-          <div style="margin-top: 0.35rem;">
-            <a href="{{ item.url }}" class="btn btn-outline btn-sm">Open &rarr;</a>
+          <div class="legend-item">
+            <span class="legend-dot" style="background: #10b981;"></span>
+            <span>Faculty &amp; HOD (<strong>{{ user_dist.faculty_pct }}%</strong> &bull; {{ user_dist.faculty }})</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background: #8b5cf6;"></span>
+            <span>Admin &amp; Staff (<strong>{{ user_dist.admin_pct }}%</strong> &bull; {{ user_dist.admin }})</span>
           </div>
         </div>
+      </div>
+
+    {% elif dash_role_code == 'PRINCIPAL' %}
+      <div class="dash-panel-header">
+        <h2 class="dash-panel-title">Key Performance</h2>
+        <div style="display: flex; gap: 1rem; font-size: 0.78rem; color: var(--text-muted);">
+          <span><span style="display:inline-block;width:10px;height:10px;background:#93c5fd;border-radius:2px;margin-right:4px;"></span>Target</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#1d4ed8;border-radius:2px;margin-right:4px;"></span>Achieved</span>
+        </div>
+      </div>
+      <svg viewBox="0 0 500 185" style="width: 100%; height: auto; max-height: 215px;" role="img" aria-label="Institutional Key Performance Chart">
+        <!-- Y Gridlines -->
+        <text x="8" y="29" font-size="10" fill="#64748b">100%</text>
+        <line x1="38" y1="25" x2="485" y2="25" stroke="#eef2f7" stroke-width="1"/>
+        <text x="12" y="55" font-size="10" fill="#64748b">80%</text>
+        <line x1="38" y1="51" x2="485" y2="51" stroke="#eef2f7" stroke-width="1"/>
+        <text x="12" y="81" font-size="10" fill="#64748b">60%</text>
+        <line x1="38" y1="77" x2="485" y2="77" stroke="#eef2f7" stroke-width="1"/>
+        <text x="12" y="107" font-size="10" fill="#64748b">40%</text>
+        <line x1="38" y1="103" x2="485" y2="103" stroke="#eef2f7" stroke-width="1"/>
+        <text x="12" y="133" font-size="10" fill="#64748b">20%</text>
+        <line x1="38" y1="129" x2="485" y2="129" stroke="#eef2f7" stroke-width="1"/>
+        <text x="18" y="159" font-size="10" fill="#64748b">0%</text>
+        <line x1="38" y1="155" x2="485" y2="155" stroke="#cbd5e1" stroke-width="1.2"/>
+
+        {% for bar in principal_perf_bars %}
+        <rect x="{{ bar.x_target }}" y="{{ bar.y_target }}" width="18" height="{{ bar.h_target }}" rx="3" fill="#93c5fd">
+          <title>{{ bar.label }} Target: {{ bar.target }}%</title>
+        </rect>
+        <rect x="{{ bar.x_achieved }}" y="{{ bar.y_achieved }}" width="18" height="{{ bar.h_achieved }}" rx="3" fill="#1d4ed8">
+          <title>{{ bar.label }} Achieved: {{ bar.achieved }}%</title>
+        </rect>
+        <text x="{{ bar.x_center }}" y="172" text-anchor="middle" font-size="10.5" fill="#475569">{{ bar.label }}</text>
+        {% endfor %}
+      </svg>
+
+    {% elif dash_role_code == 'HOD' %}
+      <div class="dash-panel-header">
+        <h2 class="dash-panel-title">PO / CO Attainment (Current Cycle)</h2>
+        <span class="dash-panel-sub">3.0 Scale (NBA Rubric)</span>
+      </div>
+      <svg viewBox="0 0 490 185" style="width: 100%; height: auto; max-height: 215px;" role="img" aria-label="PO Attainment Chart">
+        <text x="10" y="29" font-size="10" fill="#64748b">3.0</text>
+        <line x1="32" y1="25" x2="478" y2="25" stroke="#eef2f7" stroke-width="1"/>
+        <text x="10" y="72" font-size="10" fill="#64748b">2.0</text>
+        <line x1="32" y1="68" x2="478" y2="68" stroke="#eef2f7" stroke-width="1"/>
+        <text x="10" y="116" font-size="10" fill="#64748b">1.0</text>
+        <line x1="32" y1="112" x2="478" y2="112" stroke="#eef2f7" stroke-width="1"/>
+        <text x="10" y="159" font-size="10" fill="#64748b">0.0</text>
+        <line x1="32" y1="155" x2="478" y2="155" stroke="#cbd5e1" stroke-width="1.2"/>
+
+        {% for po in hod_po_bars %}
+        <rect x="{{ po.x }}" y="{{ po.y }}" width="24" height="{{ po.h }}" rx="4"
+              fill="{% if po.empty %}#e2e8f0{% else %}#3b82f6{% endif %}">
+          <title>{{ po.code }}: {{ po.value }} / 3.0</title>
+        </rect>
+        <text x="{{ po.x|add:12 }}" y="172" text-anchor="middle" font-size="10" fill="#475569">{{ po.code }}</text>
+        {% endfor %}
+      </svg>
+      {% if not hod_has_po_data %}
+      <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.4rem;">
+        No attainment runs computed yet for this department. Open OBE Outcomes to run course attainment.
+      </p>
+      {% endif %}
+
+    {% elif dash_role_code == 'FACULTY' %}
+      <div class="dash-panel-header">
+        <h2 class="dash-panel-title">My Classes (Current Semester)</h2>
+        {% if 'academics' in accessible_modules %}
+        <a href="{% url 'academics:course_list' %}" class="btn btn-outline btn-sm">All Courses</a>
         {% endif %}
-      {% endfor %}
-    {% endfor %}
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Course Code</th>
+              <th>Course Title</th>
+              <th>Students</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cls in faculty_classes %}
+            <tr>
+              <td><strong>{{ cls.code }}</strong></td>
+              <td>{{ cls.title }}</td>
+              <td>{{ cls.students }}</td>
+              <td>
+                {% if 'attendance' in accessible_modules %}
+                <a href="{% url 'attendance:dashboard' %}" class="btn btn-outline btn-sm">View</a>
+                {% elif 'academics' in accessible_modules %}
+                <a href="{% url 'academics:course_list' %}" class="btn btn-outline btn-sm">View</a>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4" style="color: var(--text-muted); text-align: center; padding: 1.5rem;">
+                No active course offerings assigned yet.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    {% elif dash_role_code == 'STUDENT' %}
+      <div class="dash-panel-header">
+        <h2 class="dash-panel-title">My Courses</h2>
+        {% if 'academics' in accessible_modules %}
+        <a href="{% url 'academics:course_list' %}" class="btn btn-outline btn-sm">Course Catalogue</a>
+        {% endif %}
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Course Code</th>
+              <th>Course Title</th>
+              <th>Faculty</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in student_courses %}
+            <tr>
+              <td><strong>{{ c.code }}</strong></td>
+              <td>{{ c.title }}</td>
+              <td>{{ c.faculty }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="3" style="color: var(--text-muted); text-align: center; padding: 1.5rem;">
+                No course enrollments recorded for the current semester.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    {% else %}
+      <!-- Exam Cell / IQAC / Auditor Institutional Summary -->
+      <div class="dash-panel-header">
+        <h2 class="dash-panel-title">Active Regulation Schemes &amp; Snapshot</h2>
+        {% if 'institution' in accessible_modules %}
+        <a href="{% url 'institution:scheme_list' %}" class="btn btn-outline btn-sm">View Schemes</a>
+        {% endif %}
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Scheme</th>
+              <th>Year</th>
+              <th>PO Framework</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in recent_schemes %}
+            <tr>
+              <td><strong>{{ s.name }}</strong></td>
+              <td>{{ s.scheme_year }}</td>
+              <td>{{ s.po_count }}-PO</td>
+              <td><span class="badge badge-info">{{ s.get_verification_status_display }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" style="color: var(--text-muted); text-align: center;">No regulation schemes configured.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="dash-panel">
+    {% if dash_role_code == 'SUPER_ADMIN' %}
+      <div class="dash-panel-header">
+        <h2 class="dash-panel-title">Recent Activities</h2>
+        {% if 'audit_log' in accessible_modules %}
+        <a href="{% url 'accounts:audit_log' %}" class="dash-panel-sub" style="text-decoration:none;color:var(--royal);font-weight:600;">View all &rarr;</a>
+        {% endif %}
+      </div>
+      <div class="activity-list">
+        {% for ev in recent_audits|slice:":5" %}
+        <div class="activity-row">
+          <div class="activity-left">
+            <span class="activity-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <span class="activity-text" title="{{ ev.details }}">{{ ev.actor_name }} &bull; {{ ev.action }}</span>
+          </div>
+          <span class="activity-time">{{ ev.timestamp|timesince }} ago</span>
+        </div>
+        {% empty %}
+        <div style="color: var(--text-muted); font-size: 0.85rem; padding: 1rem 0;">No recent audit events recorded.</div>
+        {% endfor %}
+      </div>
+
+    {% elif dash_role_code == 'PRINCIPAL' %}
+      <div class="dash-panel-header">
+        <h2 class="dash-panel-title">Pending Approvals</h2>
+      </div>
+      <div class="action-list">
+        {% if 'examinations' in accessible_modules %}
+        <a href="{% url 'examinations:session_list' %}" class="action-row">
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/></svg></span>
+            <span>Exam sessions pending publish ({{ pending_exam_drafts_count }})</span>
+          </span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+        {% if 'nba' in accessible_modules %}
+        <a href="{% url 'nba:dashboard' %}" class="action-row">
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            <span>SAR snapshots pending freeze ({{ pending_sar_count }})</span>
+          </span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+        {% if 'notifications' in accessible_modules %}
+        <a href="{% url 'notifications:inbox' %}" class="action-row">
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4"/></svg></span>
+            <span>Service requests in queue ({{ pending_requests_count }})</span>
+          </span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+      </div>
+
+    {% elif dash_role_code == 'HOD' %}
+      <div class="dash-panel-header">
+        <h2 class="dash-panel-title">Department Actions</h2>
+      </div>
+      <div class="action-list">
+        {% if 'assessment' in accessible_modules %}
+        <a href="{% url 'assessment:workspace' %}" class="action-row">
+          <span class="action-row-left"><span class="action-row-icon">&#10003;</span><span>Approve Internal Marks</span></span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+        {% if 'attendance' in accessible_modules %}
+        <a href="{% url 'attendance:dashboard' %}" class="action-row">
+          <span class="action-row-left"><span class="action-row-icon">&#9776;</span><span>Review Attendance</span></span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+        {% if 'obe' in accessible_modules %}
+        <a href="{% url 'obe:dashboard' %}" class="action-row">
+          <span class="action-row-left"><span class="action-row-icon">&#9673;</span><span>Program Outcomes (POs)</span></span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+        {% if 'nba' in accessible_modules %}
+        <a href="{% url 'nba:dashboard' %}" class="action-row">
+          <span class="action-row-left"><span class="action-row-icon">&#9733;</span><span>Generate NBA Reports</span></span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+      </div>
+
+    {% elif dash_role_code == 'FACULTY' %}
+      <div class="dash-panel-header">
+        <h2 class="dash-panel-title">Quick Actions</h2>
+      </div>
+      <div class="action-list">
+        {% if 'attendance' in accessible_modules %}
+        <a href="{% url 'attendance:dashboard' %}" class="action-row">
+          <span class="action-row-left"><span class="action-row-icon">&#10003;</span><span>Mark Attendance</span></span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+        {% if 'assessment' in accessible_modules %}
+        <a href="{% url 'assessment:workspace' %}" class="action-row">
+          <span class="action-row-left"><span class="action-row-icon">&#9998;</span><span>Enter Internal Marks</span></span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+        {% if 'obe' in accessible_modules %}
+        <a href="{% url 'obe:dashboard' %}" class="action-row">
+          <span class="action-row-left"><span class="action-row-icon">&#9673;</span><span>Update CO Attainment</span></span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+        {% if 'timetable' in accessible_modules %}
+        <a href="{% url 'timetable:grid' %}" class="action-row">
+          <span class="action-row-left"><span class="action-row-icon">&#128197;</span><span>View Timetable</span></span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+      </div>
+
+    {% elif dash_role_code == 'STUDENT' %}
+      <div class="dash-panel-header">
+        <h2 class="dash-panel-title">Quick Links</h2>
+      </div>
+      <div class="action-list">
+        {% if 'attendance' in accessible_modules %}
+        <a href="{% url 'attendance:student_attendance' %}" class="action-row">
+          <span class="action-row-left"><span class="action-row-icon">&#10003;</span><span>View Attendance</span></span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+        {% if 'assessment' in accessible_modules %}
+        <a href="{% url 'assessment:student_cie' %}" class="action-row">
+          <span class="action-row-left"><span class="action-row-icon">&#9998;</span><span>View Marks &amp; CIE</span></span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+        {% if 'examinations' in accessible_modules %}
+        <a href="{% url 'examinations:student_grade_card' %}" class="action-row">
+          <span class="action-row-left"><span class="action-row-icon">&#127891;</span><span>Download Grade Card</span></span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+        {% if 'timetable' in accessible_modules %}
+        <a href="{% url 'timetable:grid' %}" class="action-row">
+          <span class="action-row-left"><span class="action-row-icon">&#128197;</span><span>Academic Calendar &amp; Timetable</span></span>
+          <span class="action-chevron">&rsaquo;</span>
+        </a>
+        {% endif %}
+      </div>
+
+    {% else %}
+      <div class="dash-panel-header">
+        <h2 class="dash-panel-title">Quick Workspace Links</h2>
+      </div>
+      <div class="action-list">
+        {% for section in sidebar_sections %}
+          {% for item in section.items %}
+            {% if item.key != 'dashboard' %}
+            <a href="{{ item.url }}" class="action-row">
+              <span class="action-row-left">
+                <span class="action-row-icon">{% include 'includes/sidebar_icon.html' with key=item.key %}</span>
+                <span>{{ item.label }}</span>
+              </span>
+              <span class="action-chevron">&rsaquo;</span>
+            </a>
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+      </div>
+    {% endif %}
   </div>
 </div>
 
-<!-- OBE Coexistence Reference Banner (Only shown if OBE or NBA accessible) -->
+<!-- ===================================================================
+     3. VTU 11-PO / 12-PO COEXISTENCE REFERENCE (Shown if OBE/NBA/Inst permitted)
+     =================================================================== -->
 {% if 'obe' in accessible_modules or 'nba' in accessible_modules or 'institution' in accessible_modules %}
-<div class="card" style="border-left: 4px solid var(--secondary);">
+<div class="card" style="border-left: 4px solid var(--royal);">
   <div class="card-header">
     <div>
-      <h2 class="card-title" style="margin-bottom: 0.25rem;">VTU 11-PO / 12-PO Scheme Coexistence</h2>
+      <h2 class="card-title" style="margin-bottom: 0.2rem;">VTU 11-PO / 12-PO Scheme Coexistence</h2>
       <p style="font-size: 0.8125rem; color: var(--text-muted);">
         Pre-2025 cohorts preserve 12 POs; 2025+ cohorts strictly adhere to 11 POs without synthetic outcome fabrication.
       </p>
@@ -211,51 +690,4 @@
 </div>
 {% endif %}
 
-<!-- Recent Security Audit Trail -->
-{% if recent_audits %}
-<div class="card">
-  <div class="card-header">
-    <h2 class="card-title">Recent Security &amp; Activity Audit Log</h2>
-    {% if 'audit_log' in accessible_modules %}
-    <a href="{% url 'accounts:audit_log' %}" class="btn btn-outline btn-sm">View Full Audit Trail &rarr;</a>
-    {% endif %}
-  </div>
-  <div class="table-responsive">
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Timestamp</th>
-          <th>User</th>
-          <th>Action</th>
-          <th>IP Address</th>
-          <th>Details</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for event in recent_audits %}
-        <tr>
-          <td style="white-space: nowrap; font-size: 0.8125rem; color: var(--text-muted);">
-            {{ event.timestamp|date:"Y-m-d H:i:s" }}
-          </td>
-          <td><strong>{{ event.actor_name }}</strong></td>
-          <td>
-            {% if event.action == 'LOGIN_SUCCESS' %}
-            <span class="badge badge-success">{{ event.action }}</span>
-            {% elif event.action == 'LOGIN_FAILED' or event.action == 'PERMISSION_DENIED' %}
-            <span class="badge badge-danger">{{ event.action }}</span>
-            {% elif event.action == 'LOGOUT' %}
-            <span class="badge badge-neutral">{{ event.action }}</span>
-            {% else %}
-            <span class="badge badge-info">{{ event.action }}</span>
-            {% endif %}
-          </td>
-          <td style="font-family: monospace; font-size: 0.8125rem;">{{ event.ip_address|default:"127.0.0.1" }}</td>
-          <td style="font-size: 0.8125rem;">{{ event.details }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
-{% endif %}
 {% endblock %}
