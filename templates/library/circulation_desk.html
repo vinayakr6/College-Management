@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Library Circulation Desk - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Library Circulation Desk (Issue &amp; Return)</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">Atomic stock-decrementing book issue and return transactions.</p>
+    </div>
+    <a href="{% url 'library:dashboard' %}" class="btn btn-outline">&larr; Library &amp; Lab Dashboard</a>
+  </div>
+</div>
+
+<div class="card mb-4" style="background: #f8fafc;">
+  <h3 style="margin: 0 0 0.75rem 0; font-size: 1rem;">Issue Library Book / Resource</h3>
+  <form method="post" action="{% url 'library:issue_book' %}" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr auto; gap: 0.5rem; align-items: end;">
+    {% csrf_token %}
+    <div><label style="font-size: 0.75rem; font-weight: 600;">Available Resource *</label>{{ issue_form.resource }}</div>
+    <div><label style="font-size: 0.75rem; font-weight: 600;">Borrower *</label>{{ issue_form.borrower }}</div>
+    <div><label style="font-size: 0.75rem; font-weight: 600;">Due Date *</label>{{ issue_form.due_date }}</div>
+    <div><label style="font-size: 0.75rem; font-weight: 600;">Remarks</label>{{ issue_form.remarks }}</div>
+    <div><button type="submit" class="btn btn-primary btn-sm">Issue Book</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped" style="font-size: 0.8125rem;">
+      <thead><tr><th>Resource</th><th>Borrower</th><th>Issue / Due Date</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for ln in loans %}
+        <tr>
+          <td><strong>{{ ln.resource.accession_number }}</strong> &mdash; {{ ln.resource.title }}</td>
+          <td>{{ ln.borrower.get_full_name|default:ln.borrower.username }}</td>
+          <td>Issued: {{ ln.issue_date|date:"d M Y" }} &bull; Due: {{ ln.due_date|date:"d M Y" }}</td>
+          <td>
+            <span class="badge {% if ln.status == 'RETURNED' %}badge-success{% elif ln.is_overdue %}badge-danger{% else %}badge-info{% endif %}">
+              {% if ln.is_overdue %}Overdue{% else %}{{ ln.get_status_display }}{% endif %}
+            </span>
+          </td>
+          <td>
+            {% if ln.status == 'ISSUED' %}
+            <form method="post" action="{% url 'library:return_book' pk=ln.pk %}" style="display: flex; gap: 0.25rem;">
+              {% csrf_token %}
+              <input type="number" step="0.01" name="fine_inr" value="0" class="form-input" style="width: 70px; font-size: 0.75rem; padding: 0.2rem;" placeholder="Fine">
+              <button type="submit" class="btn btn-primary btn-sm" style="font-size: 0.72rem;">Mark Returned</button>
+            </form>
+            {% else %}
+            Returned {{ ln.return_date|date:"d M Y" }}
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--color-text-secondary);">No circulation records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

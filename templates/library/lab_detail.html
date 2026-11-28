@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lab.lab_code }} - {{ lab.name }} - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">{{ lab.lab_code }}: {{ lab.name }}</h1>
+        <span class="badge {% if lab.safety_compliance_status == 'COMPLIANT' %}badge-success{% else %}badge-warning{% endif %}">{{ lab.get_safety_compliance_status_display }}</span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Dept: <strong>{{ lab.department.name }}</strong> &bull; Room: <strong>{{ lab.room_number }}</strong> &bull;
+        Capacity: <strong>{{ lab.seating_capacity }}</strong> &bull; In-Charge: <strong>{{ lab.in_charge.get_full_name|default:lab.in_charge.username }}</strong>
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'library:lab_list' %}" class="btn btn-outline">&larr; All Labs</a>
+      {% if can_link_evidence and not lab.linked_evidence %}
+      <form method="post" action="{% url 'library:lab_link_nba' pk=lab.pk %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">+ Promote to NBA Criterion 6 Evidence</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% if lab.safety_notes %}
+  <p style="margin: 0.75rem 0 0 0; font-size: 0.875rem;"><strong>Safety Audit Notes:</strong> {{ lab.safety_notes }} {% if lab.last_safety_audit_date %}(Audited {{ lab.last_safety_audit_date|date:"d M Y" }}){% endif %}</p>
+  {% endif %}
+  {% if lab.linked_evidence %}
+  <div class="alert alert-success" style="margin-top: 0.75rem; margin-bottom: 0;">
+    Linked NBA Evidence Record: <strong>{{ lab.linked_evidence.title }}</strong>
+  </div>
+  {% endif %}
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.5rem;">
+  <!-- Lab Equipment Assets -->
+  <div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <h2 class="card-title" style="margin: 0;">Allocated Equipment &amp; Assets</h2>
+      {% if can_manage %}<a href="{% url 'library:asset_add' %}" class="btn btn-outline btn-sm">+ Add Asset</a>{% endif %}
+    </div>
+    <div class="table-responsive" style="margin-top: 0.75rem;">
+      <table class="table table-striped" style="font-size: 0.8125rem;">
+        <thead><tr><th>Tag</th><th>Asset</th><th>Qty</th><th>Cost (INR)</th><th>Condition</th></tr></thead>
+        <tbody>
+          {% for a in assets %}
+          <tr>
+            <td><strong>{{ a.asset_tag }}</strong></td>
+            <td>{{ a.name }}</td>
+            <td>{{ a.quantity }}</td>
+            <td>&#8377;{{ a.purchase_cost_inr }}</td>
+            <td><span class="badge {% if a.condition == 'OPERATIONAL' %}badge-success{% else %}badge-warning{% endif %}">{{ a.get_condition_display }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align: center; color: var(--color-text-secondary); padding: 1.25rem;">No equipment allocated to this lab yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Lab Utilization Log -->
+  <div class="card">
+    <div class="card-header"><h2 class="card-title" style="margin: 0;">Utilization &amp; Safety Session Logs</h2></div>
+    <div class="table-responsive" style="margin-top: 0.75rem;">
+      <table class="table table-striped" style="font-size: 0.8125rem;">
+        <thead><tr><th>Date</th><th>Hours</th><th>Students</th><th>Activity</th><th>Safety</th></tr></thead>
+        <tbody>
+          {% for u in utilizations %}
+          <tr>
+            <td>{{ u.session_date|date:"d M Y" }}</td>
+            <td>{{ u.hours_used }}h</td>
+            <td>{{ u.student_count }}</td>
+            <td>{{ u.activity_description }}</td>
+            <td>{% if u.safety_briefing_confirmed %}<span class="badge badge-success">Briefed</span>{% else %}<span class="badge badge-warning">Unconfirmed</span>{% endif %}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align: center; color: var(--color-text-secondary); padding: 1.25rem;">No utilization sessions logged yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if can_manage %}
+    <form method="post" action="{% url 'library:lab_utilization_add' lab_id=lab.pk %}" style="margin-top: 1rem; display: grid; grid-template-columns: 1fr 0.7fr 0.7fr 1.5fr auto; gap: 0.4rem; align-items: end;">
+      {% csrf_token %}
+      <div><label style="font-size: 0.75rem;">Date</label>{{ utilization_form.session_date }}</div>
+      <div><label style="font-size: 0.75rem;">Hours</label>{{ utilization_form.hours_used }}</div>
+      <div><label style="font-size: 0.75rem;">Students</label>{{ utilization_form.student_count }}</div>
+      <div><label style="font-size: 0.75rem;">Activity</label>{{ utilization_form.activity_description }}</div>
+      <div><button type="submit" class="btn btn-primary btn-sm">+ Log</button></div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

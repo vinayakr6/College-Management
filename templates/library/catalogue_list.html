@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Library Catalogue - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Library Catalogue &amp; Digital Holdings</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Textbooks, reference volumes, journals, and thesis holdings with live copy availability.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'library:my_loans' %}" class="btn btn-outline">My Borrowed Books</a>
+      {% if is_staff_user %}
+      <a href="{% url 'library:dashboard' %}" class="btn btn-outline">&larr; Library Dashboard</a>
+      <a href="{% url 'library:catalogue_export_csv' %}" class="btn btn-outline">Export CSV</a>
+      {% endif %}
+      {% if can_manage %}
+      <a href="{% url 'library:circulation_desk' %}" class="btn btn-outline">Circulation Desk</a>
+      <a href="{% url 'library:resource_add' %}" class="btn btn-primary">+ Add Resource</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4" style="background: #f8fafc; padding: 0.75rem 1rem;">
+  <form method="get" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+    <input type="text" name="q" value="{{ search_q }}" placeholder="Search title, author, accession #..." class="form-input" style="max-width: 280px;">
+    <select name="category" class="form-select" style="max-width: 220px;" onchange="this.form.submit()">
+      <option value="">All Categories</option>
+      {% for code, label in categories %}
+      <option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped" style="font-size: 0.8125rem;">
+      <thead>
+        <tr>
+          <th>Accession #</th>
+          <th>Title &amp; Authors</th>
+          <th>Category</th>
+          <th>Shelf / Dept</th>
+          <th>Availability</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in resources %}
+        <tr>
+          <td><strong>{{ r.accession_number }}</strong></td>
+          <td><strong>{{ r.title }}</strong><div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ r.authors }}{% if r.isbn_issn %} &bull; ISBN: {{ r.isbn_issn }}{% endif %}</div></td>
+          <td><span class="badge badge-info">{{ r.get_category_display }}</span></td>
+          <td>{{ r.shelf_location }}<div style="font-size: 0.75rem;">{{ r.department.code|default:"Central" }}</div></td>
+          <td>
+            <span class="badge {% if r.available_copies > 0 %}badge-success{% else %}badge-danger{% endif %}">
+              {{ r.available_copies }} / {{ r.total_copies }} Available
+            </span>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No library resources match the query.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

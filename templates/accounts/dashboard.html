@@ -126,6 +126,12 @@
   </div>
 
   <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Library &amp; Labs</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #0284c7;">{{ library_titles_count|default:"0" }} / {{ labs_count|default:"0" }}</div>
+    <a href="{% url 'library:dashboard' %}" style="font-size: 0.75rem; color: #0284c7; text-decoration: none;">Facilities Hub &rarr;</a>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem;">
     <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Institutional Users</div>
     <div style="font-size: 1.75rem; font-weight: 700; color: #4b5563;">{{ total_users }}</div>
     <a href="{% url 'accounts:user_list' %}" style="font-size: 0.75rem; color: #4b5563; text-decoration: none;">User Admin &rarr;</a>
@@ -302,6 +308,18 @@
       </div>
       <div style="margin-top: 0.5rem;">
         <a href="{% url 'placements:dashboard' %}" class="badge badge-success" style="text-decoration: none;">Open Placement Cell &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Phase 9 (Module 4): Library, Laboratories & Asset Inventory -->
+    <div class="module-item" style="border-color: #86efac; background-color: #f0fdf4;">
+      <div>
+        <div class="module-phase" style="color: var(--success);">&#x2714; Phase 9 &bull; Module 4 (Active)</div>
+        <div class="module-title"><a href="{% url 'library:dashboard' %}" style="color: inherit; text-decoration: none;">Library, Labs &amp; Asset Inventory</a></div>
+        <div class="module-desc">Atomic library circulation, laboratory safety compliance, equipment valuation, maintenance logs, and NBA Criterion 6 evidence.</div>
+      </div>
+      <div style="margin-top: 0.5rem;">
+        <a href="{% url 'library:dashboard' %}" class="badge badge-success" style="text-decoration: none;">Open Facilities Hub &rarr;</a>
       </div>
     </div>
 

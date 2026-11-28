@@ -24,6 +24,7 @@ urlpatterns = [
     path('iqac/', include('apps.iqac.urls', namespace='iqac')),
     path('research/', include('apps.research.urls', namespace='research')),
     path('placements/', include('apps.placements.urls', namespace='placements')),
+    path('library/', include('apps.library.urls', namespace='library')),
 ]
 
 if settings.DEBUG:

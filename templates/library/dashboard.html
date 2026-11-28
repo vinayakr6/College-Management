@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Library, Laboratories & Asset Inventory - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Library, Laboratories &amp; Asset Inventory</h1>
+        <span class="badge badge-info">Phase 9 &bull; Module 4</span>
+      </div>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
+        Library Holdings &amp; Circulation &bull; Lab Safety &amp; Utilization &bull; Equipment Maintenance &bull; NBA Criterion 6 Evidence
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{% url 'library:catalogue_list' %}" class="btn btn-outline">Catalogue</a>
+      {% if can_manage %}<a href="{% url 'library:circulation_desk' %}" class="btn btn-outline">Circulation Desk</a>{% endif %}
+      <a href="{% url 'library:lab_list' %}" class="btn btn-outline">Laboratories</a>
+      <a href="{% url 'library:asset_list' %}" class="btn btn-outline">Asset Inventory</a>
+      <a href="{% url 'library:maintenance_list' %}" class="btn btn-primary">Maintenance</a>
+    </div>
+  </div>
+</div>
+
+<!-- Department Filter -->
+<div class="card mb-4" style="background: #f8fafc; padding: 0.75rem 1rem;">
+  <form method="get" style="display: flex; gap: 1rem; align-items: center;">
+    <strong style="font-size: 0.875rem;">Department Scope:</strong>
+    <select name="dept" class="form-select" style="max-width: 260px;" onchange="this.form.submit()">
+      <option value="">All Departments (incl. Central Library)</option>
+      {% for d in departments %}
+      <option value="{{ d.id }}" {% if selected_dept and selected_dept.id == d.id %}selected{% endif %}>{{ d.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+{% if summary.warnings %}
+<div class="alert alert-warning mb-4">
+  <strong>Inventory, Safety &amp; Circulation Alerts:</strong>
+  <ul style="margin: 0.25rem 0 0 1.25rem; font-size: 0.85rem;">
+    {% for w in summary.warnings %}
+    <li>{{ w }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- KPI Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 1rem;" class="mb-4">
+  <div class="card" style="border-left: 4px solid #0284c7;">
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Library Holdings</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #0284c7;">{{ summary.titles_count }}</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ summary.available_copies }}/{{ summary.total_copies }} copies available</div>
+  </div>
+  <div class="card" style="border-left: 4px solid {% if summary.overdue_loans_count > 0 %}#dc2626{% else %}#16a34a{% endif %};">
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Active Loans</div>
+    <div style="font-size: 1.75rem; font-weight: 700;">{{ summary.active_loans_count }}</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ summary.overdue_loans_count }} overdue</div>
+  </div>
+  <div class="card" style="border-left: 4px solid #7c3aed;">
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Laboratories</div>
+    <div style="font-size: 1.75rem; font-weight: 700; color: #7c3aed;">{{ summary.labs_count }}</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ summary.labs_compliant_count }} safety compliant &bull; {{ summary.total_lab_hours }}h logged</div>
+  </div>
+  <div class="card" style="border-left: 4px solid #d97706;">
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase; font-weight: 600;">Assets Valuation</div>
+    <div style="font-size: 1.4rem; font-weight: 700; color: #d97706;">&#8377;{{ summary.total_asset_value_inr|floatformat:0 }}</div>
+    <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ summary.assets_total_qty }} units &bull; {{ summary.open_maintenances_count }} maintenance open</div>
+  </div>
+</div>
+
+<!-- Labs & Maintenance Panels -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.5rem;">
+  <div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <h2 class="card-title" style="margin: 0;">Laboratories &amp; Safety Status</h2>
+      <a href="{% url 'library:lab_list' %}" class="btn btn-outline btn-sm">All Labs &rarr;</a>
+    </div>
+    <div style="margin-top: 0.75rem;">
+      {% for lab in labs %}
+      <div style="padding: 0.6rem 0; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <a href="{% url 'library:lab_detail' pk=lab.pk %}" style="font-weight: 600; font-size: 0.85rem;">{{ lab.lab_code }}: {{ lab.name }}</a>
+          <div style="font-size: 0.75rem; color: var(--color-text-secondary);">Room {{ lab.room_number }} &bull; Cap {{ lab.seating_capacity }}</div>
+        </div>
+        <span class="badge {% if lab.safety_compliance_status == 'COMPLIANT' %}badge-success{% else %}badge-warning{% endif %}">
+          {{ lab.get_safety_compliance_status_display }}
+        </span>
+      </div>
+      {% empty %}
+      <p style="color: var(--color-text-secondary); text-align: center;">No laboratories registered yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <h2 class="card-title" style="margin: 0;">Recent Maintenance &amp; Calibration</h2>
+      <a href="{% url 'library:maintenance_list' %}" class="btn btn-outline btn-sm">All Logs &rarr;</a>
+    </div>
+    <div style="margin-top: 0.75rem;">
+      {% for m in recent_maintenances %}
+      <div style="padding: 0.6rem 0; border-bottom: 1px solid var(--color-border);">
+        <div style="display: flex; justify-content: space-between;">
+          <strong style="font-size: 0.85rem;">{{ m.asset.asset_tag }}: {{ m.asset.name|truncatechars:35 }}</strong>
+          <span class="badge {% if m.status == 'COMPLETED' %}badge-success{% else %}badge-warning{% endif %}">{{ m.get_status_display }}</span>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ m.get_maintenance_type_display }} &bull; {{ m.performed_by }} ({{ m.reported_date|date:"d M Y" }})</div>
+      </div>
+      {% empty %}
+      <p style="color: var(--color-text-secondary); text-align: center;">No maintenance logs recorded.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

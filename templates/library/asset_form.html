@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Register Asset Item - College ERP{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+  <div class="card-header"><h1 class="card-title" style="margin: 0;">Register Equipment / Asset Item</h1></div>
+  <form method="post" style="margin-top: 1.25rem; display: flex; flex-direction: column; gap: 1rem;">
+    {% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger">{{ form.errors }}</div>{% endif %}
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Asset Tag *</label>{{ form.asset_tag }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Equipment / Asset Name *</label>{{ form.name }}</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Category *</label>{{ form.category }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Department *</label>{{ form.department }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Laboratory (optional)</label>{{ form.laboratory }}</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Purchase Date *</label>{{ form.purchase_date }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Unit Cost (INR) *</label>{{ form.purchase_cost_inr }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Quantity *</label>{{ form.quantity }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Condition *</label>{{ form.condition }}</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Custodian</label>{{ form.custodian }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Serial Number</label>{{ form.serial_number }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Warranty Expiry</label>{{ form.warranty_expiry_date }}</div>
+    </div>
+    <div><label style="font-weight: 600; font-size: 0.875rem;">Technical Specifications</label>{{ form.specifications }}</div>
+    <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+      <a href="{% url 'library:asset_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Asset</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

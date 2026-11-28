@@ -82,6 +82,15 @@
           Drives &amp; Internships
         </a>
         {% endif %}
+        {% if user.profile.role != 'STUDENT' or user.is_superuser %}
+        <a href="{% url 'library:dashboard' %}" class="nav-link {% if 'library' in request.path %}active{% endif %}">
+          Library &amp; Labs
+        </a>
+        {% else %}
+        <a href="{% url 'library:catalogue_list' %}" class="nav-link {% if 'library' in request.path %}active{% endif %}">
+          Library
+        </a>
+        {% endif %}
         <a href="{% url 'historical_import:batch_list' %}" class="nav-link {% if 'historical-import' in request.path %}active{% endif %}">
           Historical Import
         </a>

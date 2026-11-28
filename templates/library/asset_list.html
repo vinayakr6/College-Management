@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Asset & Equipment Inventory - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Campus &amp; Laboratory Asset Inventory</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">Equipment tags, custodianship, valuation, warranty, and operational condition.</p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'library:dashboard' %}" class="btn btn-outline">&larr; Library &amp; Lab Dashboard</a>
+      <a href="{% url 'library:asset_export_csv' %}" class="btn btn-outline">Export CSV</a>
+      {% if can_manage %}<a href="{% url 'library:asset_add' %}" class="btn btn-primary">+ Register Asset</a>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4" style="background: #f8fafc; padding: 0.75rem 1rem;">
+  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+    <select name="condition" class="form-select" style="max-width: 240px;" onchange="this.form.submit()">
+      <option value="">All Asset Conditions</option>
+      {% for code, label in conditions %}
+      <option value="{{ code }}" {% if selected_condition == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="dept" class="form-select" style="max-width: 240px;" onchange="this.form.submit()">
+      <option value="">All Departments</option>
+      {% for d in departments %}
+      <option value="{{ d.id }}" {% if selected_dept == d.id|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped" style="font-size: 0.8125rem;">
+      <thead><tr><th>Asset Tag</th><th>Equipment Name</th><th>Category</th><th>Dept / Lab</th><th>Qty &amp; Unit Cost</th><th>Condition</th></tr></thead>
+      <tbody>
+        {% for a in assets %}
+        <tr>
+          <td><strong>{{ a.asset_tag }}</strong></td>
+          <td><strong>{{ a.name }}</strong><div style="font-size: 0.75rem; color: var(--color-text-secondary);">S/N: {{ a.serial_number|default:"-" }}</div></td>
+          <td><span class="badge badge-info">{{ a.get_category_display }}</span></td>
+          <td>{{ a.department.code }} &bull; {{ a.laboratory.lab_code|default:"Dept General" }}</td>
+          <td>{{ a.quantity }} &times; &#8377;{{ a.purchase_cost_inr }}</td>
+          <td><span class="badge {% if a.condition == 'OPERATIONAL' %}badge-success{% else %}badge-warning{% endif %}">{{ a.get_condition_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No asset items found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

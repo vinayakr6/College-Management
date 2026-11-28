@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Log Asset Maintenance - College ERP{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 780px; margin: 0 auto;">
+  <div class="card-header"><h1 class="card-title" style="margin: 0;">Log Equipment Maintenance / Calibration</h1></div>
+  <form method="post" style="margin-top: 1.25rem; display: flex; flex-direction: column; gap: 1rem;">
+    {% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger">{{ form.errors }}</div>{% endif %}
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Asset Item *</label>{{ form.asset }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Maintenance Type *</label>{{ form.maintenance_type }}</div>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem;">
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Reported Date *</label>{{ form.reported_date }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Completed Date</label>{{ form.completed_date }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Status *</label>{{ form.status }}</div>
+      <div><label style="font-weight: 600; font-size: 0.875rem;">Cost (INR)</label>{{ form.cost_inr }}</div>
+    </div>
+    <div><label style="font-weight: 600; font-size: 0.875rem;">Performed By (Technician / Vendor) *</label>{{ form.performed_by }}</div>
+    <div><label style="font-weight: 600; font-size: 0.875rem;">Issue / Maintenance Scope *</label>{{ form.issue_or_scope }}</div>
+    <div><label style="font-weight: 600; font-size: 0.875rem;">Resolution Notes (required if Completed)</label>{{ form.resolution_notes }}</div>
+    <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+      <a href="{% url 'library:maintenance_list' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Maintenance Log</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

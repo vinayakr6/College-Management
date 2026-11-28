@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}My Borrowed Books - Library - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">My Library Loans</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">Personal book issue history and active due dates.</p>
+    </div>
+    <a href="{% url 'library:catalogue_list' %}" class="btn btn-outline">&larr; Library Catalogue</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead><tr><th>Book</th><th>Issue Date</th><th>Due Date</th><th>Return Date</th><th>Status</th><th>Fine (INR)</th></tr></thead>
+      <tbody>
+        {% for ln in loans %}
+        <tr>
+          <td><strong>{{ ln.resource.accession_number }}</strong> &mdash; {{ ln.resource.title }}</td>
+          <td>{{ ln.issue_date|date:"d M Y" }}</td>
+          <td>{{ ln.due_date|date:"d M Y" }} {% if ln.is_overdue %}<span class="badge badge-danger">Overdue</span>{% endif %}</td>
+          <td>{{ ln.return_date|date:"d M Y"|default:"-" }}</td>
+          <td><span class="badge {% if ln.status == 'RETURNED' %}badge-success{% else %}badge-info{% endif %}">{{ ln.get_status_display }}</span></td>
+          <td>&#8377;{{ ln.fine_inr }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No library loans recorded under your account.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

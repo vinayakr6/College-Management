@@ -27,6 +27,7 @@ from apps.nba.models import NBACycle, SARDraftSnapshot
 from apps.iqac.models import AcademicEvent, Committee
 from apps.research.models import ResearchPublication, StudentProject
 from apps.placements.models import ApplicationStatus, PlacementApplication, PlacementDrive
+from apps.library.models import Laboratory, LibraryResource
 
 
 class UserLoginView(LoginView):
@@ -92,6 +93,8 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context['placements_offers_count'] = PlacementApplication.objects.filter(
             status__in=[ApplicationStatus.OFFERED, ApplicationStatus.ACCEPTED]
         ).count()
+        context['library_titles_count'] = LibraryResource.objects.filter(is_active=True).count()
+        context['labs_count'] = Laboratory.objects.filter(is_active=True).count()
         context['total_users'] = UserProfile.objects.count()
 
         # Audit and system summary for administrators and auditors

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Equipment Maintenance & Calibration Logs - College ERP{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Equipment Maintenance &amp; Calibration History</h1>
+      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">Preventive checks, AMC repairs, calibration, and safety inspections.</p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{% url 'library:dashboard' %}" class="btn btn-outline">&larr; Library &amp; Lab Dashboard</a>
+      {% if can_manage %}<a href="{% url 'library:maintenance_add' %}" class="btn btn-primary">+ Log Maintenance</a>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped" style="font-size: 0.8125rem;">
+      <thead><tr><th>Asset</th><th>Type</th><th>Dates</th><th>Performed By</th><th>Cost (INR)</th><th>Scope / Resolution</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for m in logs %}
+        <tr>
+          <td><strong>{{ m.asset.asset_tag }}</strong> &mdash; {{ m.asset.name }}</td>
+          <td><span class="badge badge-info">{{ m.get_maintenance_type_display }}</span></td>
+          <td>Reported: {{ m.reported_date|date:"d M Y" }}{% if m.completed_date %}<br>Closed: {{ m.completed_date|date:"d M Y" }}{% endif %}</td>
+          <td>{{ m.performed_by }}</td>
+          <td>&#8377;{{ m.cost_inr }}</td>
+          <td>{{ m.issue_or_scope|truncatechars:50 }}{% if m.resolution_notes %}<div style="font-size: 0.75rem; color: #16a34a;">✓ {{ m.resolution_notes|truncatechars:45 }}</div>{% endif %}</td>
+          <td><span class="badge {% if m.status == 'COMPLETED' %}badge-success{% else %}badge-warning{% endif %}">{{ m.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No maintenance logs found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

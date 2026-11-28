@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'apps.iqac.apps.IqacConfig',
     'apps.research.apps.ResearchConfig',
     'apps.placements.apps.PlacementsConfig',
+    'apps.library.apps.LibraryConfig',
 ]
 
 MIDDLEWARE = [

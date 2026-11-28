@@ -92,6 +92,9 @@ pip install -r requirements.txt
 
 # Phase 9 (Module 3): Training, Internships & Placements
 .\.venv\Scripts\python.exe manage.py seed_placements_data
+
+# Phase 9 (Module 4): Library, Laboratories & Asset Inventory
+.\.venv\Scripts\python.exe manage.py seed_library_data
 ```
 
 This configuration seeds standard institutional groups and creates synthetic test accounts with password `CollegeAdmin@2026`:
@@ -104,7 +107,7 @@ This configuration seeds standard institutional groups and creates synthetic tes
 - `student_demo` (Student)
 - `auditor` (External Academic Auditor)
 
-### 5. Run System Verification Tests (All 111 Automated Tests Passing)
+### 5. Run System Verification Tests (All 115 Automated Tests Passing)
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
 .\.venv\Scripts\python.exe manage.py test
@@ -265,6 +268,15 @@ Implements placement cell operations and student career progression (`apps.place
 - **Eligibility-Enforced Applications & Offer Verification:** Server-side verification of student CGPA and program eligibility on applications, offer letter reference logging, and Coordinator/HOD verification.
 - **Student Internships & Mentor Evaluation:** Record-level student isolation, mandatory completion report check before grading, and faculty mentor scoring.
 - **Pre-Placement Trainings & NBA Criterion 4 Linkage:** Bootcamp/training logs, CSV exports, and one-click promotion of drive offers/internships to `NBAEvidenceRecord`.
+
+---
+
+## Phase 9 (Module 4): Library, Laboratories & Asset Inventory
+
+Implements learning resource circulation and laboratory/asset governance (`apps.library`):
+- **Library Catalogue & Atomic Circulation:** Resource holdings (`TEXTBOOK`, `REFERENCE_BOOK`, `JOURNAL`, `E_RESOURCE`), atomic issue/return stock guards (`select_for_update()`), overdue detection, and personal loan isolation (`/library/my-loans/`).
+- **Laboratories & Utilization Logs:** Department laboratories, seating capacity, safety audit compliance status, utilization session logs, and NBA Criterion 6 evidence promotion.
+- **Asset Inventory & Maintenance Logs:** Equipment valuation, warranty tracking, preventive/calibration/repair logs with automatic asset condition syncing, and CSV exports.
 
 ---
 
