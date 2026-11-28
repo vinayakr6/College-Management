@@ -40,9 +40,15 @@
           {% for row in matrix_rows %}
           <tr>
             <td>
-              <span style="margin-right: 0.35rem;">{{ row.icon }}</span>
-              <strong>{{ row.label }}</strong>
-              <div style="font-size: 0.7rem; color: var(--text-muted);">{{ row.section }}</div>
+              <div style="display: flex; align-items: center; gap: 0.65rem;">
+                <span style="width: 30px; height: 30px; border-radius: 6px; background: #eef2ff; color: var(--brand-secondary); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  {% include 'includes/sidebar_icon.html' with key=row.key %}
+                </span>
+                <div>
+                  <strong>{{ row.label }}</strong>
+                  <div style="font-size: 0.7rem; color: var(--text-muted);">{{ row.section }}</div>
+                </div>
+              </div>
             </td>
             {% for cell in row.cells %}
             <td style="text-align: center;">

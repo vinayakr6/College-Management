@@ -3,26 +3,6 @@
 {% block title %}Dashboard - College Management System{% endblock %}
 
 {% block content %}
-<!-- Role Overview Banner (from reference UI) -->
-<div class="role-overview-banner">
-  <span class="role-overview-badge">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-    {% if dash_role_code == 'SUPER_ADMIN' %}
-      Administrator (System Admin) &ndash; Manage users, roles, college setup and overall configuration
-    {% elif dash_role_code == 'PRINCIPAL' %}
-      Principal &ndash; View institutional performance, approvals and key reports
-    {% elif dash_role_code == 'HOD' %}
-      HOD (Head of Department) &ndash; Department management, academics, and outcome analysis
-    {% elif dash_role_code == 'FACULTY' %}
-      Faculty &ndash; Manage classes, attendance, assessments and CO attainment
-    {% elif dash_role_code == 'STUDENT' %}
-      Student &ndash; Access academic information, attendance, marks and results
-    {% else %}
-      {{ role_display }} &ndash; College Management ERP Portal
-    {% endif %}
-  </span>
-</div>
-
 <!-- Role-Tailored Header -->
 <div class="dash-header">
   <div>
@@ -43,7 +23,7 @@
     </h1>
     <p class="dash-subtitle">
       Welcome, <strong>{{ user.get_full_name|default:user.username }}</strong>
-      &bull; {{ role_display }}
+      &bull; {% if user.is_superuser %}Super Administrator{% else %}{{ role_display }}{% endif %}
       {% if profile.department_name %}&bull; {{ profile.department_name }}{% endif %}
       {% if profile.employee_or_usn %}&bull; ID: {{ profile.employee_or_usn }}{% endif %}
     </p>
@@ -62,7 +42,7 @@
   </div>
 </div>
 
-<!-- Mobile Quick Tiles (Matches Smartphone Layout on <= 640px) -->
+<!-- Mobile Quick Tiles (Matches Smartphone Layout on <= 768px) -->
 <div class="mobile-quick-panel">
   <div class="mobile-tiles-grid">
     {% if 'attendance' in accessible_modules %}
@@ -90,6 +70,18 @@
     </a>
     {% endif %}
   </div>
+  {% if 'notifications' in accessible_modules %}
+  <a href="{% url 'notifications:inbox' %}" class="mobile-notif-bar">
+    <span class="mobile-notif-left">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>Notifications</span>
+    </span>
+    <span class="mobile-notif-right">
+      {% if unread_notifications_count %}<span class="mobile-notif-badge">{{ unread_notifications_count }}</span>{% endif %}
+      <span>&rsaquo;</span>
+    </span>
+  </a>
+  {% endif %}
 </div>
 
 <!-- ===================================================================
@@ -574,25 +566,37 @@
       <div class="action-list">
         {% if 'assessment' in accessible_modules %}
         <a href="{% url 'assessment:workspace' %}" class="action-row">
-          <span class="action-row-left"><span class="action-row-icon">&#10003;</span><span>Approve Internal Marks</span></span>
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+            <span>Approve Internal Marks</span>
+          </span>
           <span class="action-chevron">&rsaquo;</span>
         </a>
         {% endif %}
         {% if 'attendance' in accessible_modules %}
         <a href="{% url 'attendance:dashboard' %}" class="action-row">
-          <span class="action-row-left"><span class="action-row-icon">&#9776;</span><span>Review Attendance</span></span>
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+            <span>Review Attendance</span>
+          </span>
           <span class="action-chevron">&rsaquo;</span>
         </a>
         {% endif %}
         {% if 'obe' in accessible_modules %}
         <a href="{% url 'obe:dashboard' %}" class="action-row">
-          <span class="action-row-left"><span class="action-row-icon">&#9673;</span><span>Program Outcomes (POs)</span></span>
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span>
+            <span>Program Outcomes (POs)</span>
+          </span>
           <span class="action-chevron">&rsaquo;</span>
         </a>
         {% endif %}
         {% if 'nba' in accessible_modules %}
         <a href="{% url 'nba:dashboard' %}" class="action-row">
-          <span class="action-row-left"><span class="action-row-icon">&#9733;</span><span>Generate NBA Reports</span></span>
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            <span>Generate NBA Reports</span>
+          </span>
           <span class="action-chevron">&rsaquo;</span>
         </a>
         {% endif %}
@@ -605,25 +609,37 @@
       <div class="action-list">
         {% if 'attendance' in accessible_modules %}
         <a href="{% url 'attendance:dashboard' %}" class="action-row">
-          <span class="action-row-left"><span class="action-row-icon">&#10003;</span><span>Mark Attendance</span></span>
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+            <span>Mark Attendance</span>
+          </span>
           <span class="action-chevron">&rsaquo;</span>
         </a>
         {% endif %}
         {% if 'assessment' in accessible_modules %}
         <a href="{% url 'assessment:workspace' %}" class="action-row">
-          <span class="action-row-left"><span class="action-row-icon">&#9998;</span><span>Enter Internal Marks</span></span>
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+            <span>Enter Internal Marks</span>
+          </span>
           <span class="action-chevron">&rsaquo;</span>
         </a>
         {% endif %}
         {% if 'obe' in accessible_modules %}
         <a href="{% url 'obe:dashboard' %}" class="action-row">
-          <span class="action-row-left"><span class="action-row-icon">&#9673;</span><span>Update CO Attainment</span></span>
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span>
+            <span>Update CO Attainment</span>
+          </span>
           <span class="action-chevron">&rsaquo;</span>
         </a>
         {% endif %}
         {% if 'timetable' in accessible_modules %}
         <a href="{% url 'timetable:grid' %}" class="action-row">
-          <span class="action-row-left"><span class="action-row-icon">&#128197;</span><span>View Timetable</span></span>
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+            <span>View Timetable</span>
+          </span>
           <span class="action-chevron">&rsaquo;</span>
         </a>
         {% endif %}
@@ -636,25 +652,37 @@
       <div class="action-list">
         {% if 'attendance' in accessible_modules %}
         <a href="{% url 'attendance:student_attendance' %}" class="action-row">
-          <span class="action-row-left"><span class="action-row-icon">&#10003;</span><span>View Attendance</span></span>
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+            <span>View Attendance</span>
+          </span>
           <span class="action-chevron">&rsaquo;</span>
         </a>
         {% endif %}
         {% if 'assessment' in accessible_modules %}
         <a href="{% url 'assessment:student_cie' %}" class="action-row">
-          <span class="action-row-left"><span class="action-row-icon">&#9998;</span><span>View Marks &amp; CIE</span></span>
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></span>
+            <span>View Marks &amp; CIE</span>
+          </span>
           <span class="action-chevron">&rsaquo;</span>
         </a>
         {% endif %}
         {% if 'examinations' in accessible_modules %}
         <a href="{% url 'examinations:student_grade_card' %}" class="action-row">
-          <span class="action-row-left"><span class="action-row-icon">&#127891;</span><span>Download Grade Card</span></span>
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span>
+            <span>Download Grade Card</span>
+          </span>
           <span class="action-chevron">&rsaquo;</span>
         </a>
         {% endif %}
         {% if 'timetable' in accessible_modules %}
         <a href="{% url 'timetable:grid' %}" class="action-row">
-          <span class="action-row-left"><span class="action-row-icon">&#128197;</span><span>Academic Calendar &amp; Timetable</span></span>
+          <span class="action-row-left">
+            <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+            <span>Academic Calendar &amp; Timetable</span>
+          </span>
           <span class="action-chevron">&rsaquo;</span>
         </a>
         {% endif %}
@@ -684,51 +712,30 @@
 </div>
 
 <!-- ===================================================================
-     3. VTU POLICY & COMMON FEATURES (Matched to Reference UI)
+     3. VTU 11-PO / 12-PO COEXISTENCE REFERENCE (Shown if OBE/NBA/Inst permitted)
      =================================================================== -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; margin-top: 1.5rem;">
-  {% if 'obe' in accessible_modules or 'nba' in accessible_modules or 'institution' in accessible_modules %}
-  <div class="card" style="border-left: 4px solid var(--royal); margin-bottom: 0;">
-    <div class="card-header">
-      <div>
-        <h2 class="card-title" style="margin-bottom: 0.2rem;">VTU 11-PO / 12-PO Scheme Coexistence</h2>
-        <p style="font-size: 0.8125rem; color: var(--text-muted);">
-          Pre-2025 cohorts preserve 12 POs; 2025+ cohorts strictly adhere to 11 POs without synthetic outcome fabrication.
-        </p>
-      </div>
-      <span class="badge badge-info">Active Policy</span>
+{% if 'obe' in accessible_modules or 'nba' in accessible_modules or 'institution' in accessible_modules %}
+<div class="card" style="border-left: 4px solid var(--brand-secondary);">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title" style="margin-bottom: 0.2rem;">VTU 11-PO / 12-PO Scheme Coexistence</h2>
+      <p style="font-size: 0.8125rem; color: var(--text-muted);">
+        Pre-2025 cohorts preserve 12 POs; 2025+ cohorts strictly adhere to 11 POs without synthetic outcome fabrication.
+      </p>
     </div>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
-      <div style="padding: 0.875rem; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
-        <div style="font-weight: 600; font-size: 0.875rem; color: var(--text-main);">VTU Pre-2025 Schemes</div>
-        <div style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">12-PO Framework preserved cleanly for legacy cohorts (2018 / 2021 / 2022 Schemes).</div>
-      </div>
-      <div style="padding: 0.875rem; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
-        <div style="font-weight: 600; font-size: 0.875rem; color: var(--text-main);">VTU 2025 Scheme Onwards</div>
-        <div style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">11-PO Framework enforced directly for 2025+ regulations and NBA SAR reports.</div>
-      </div>
-    </div>
+    <span class="badge badge-info">Active Policy</span>
   </div>
-  {% endif %}
-
-  <!-- Common Features Card (Matched to Reference Image) -->
-  <div class="common-features-card">
-    <div class="common-features-header">
-      <span class="common-features-icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </span>
-      <h3 class="common-features-title">Common Features (Role-based Access)</h3>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+    <div style="padding: 0.875rem 1rem; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+      <div style="font-weight: 600; font-size: 0.875rem; color: var(--text-heading);">VTU Pre-2025 Schemes</div>
+      <div style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">12-PO Framework preserved cleanly for legacy cohorts (2018 / 2021 / 2022 Schemes).</div>
     </div>
-    <ul class="common-features-list">
-      <li><span class="feat-check">&#10003;</span> Secure login and role-based dashboards</li>
-      <li><span class="feat-check">&#10003;</span> Academic management (courses, timetable, attendance, marks)</li>
-      <li><span class="feat-check">&#10003;</span> OBE / NBA (CO, PO, PSO, PEO, attainment, reports)</li>
-      <li><span class="feat-check">&#10003;</span> Student and faculty information management</li>
-      <li><span class="feat-check">&#10003;</span> Reports for accreditation (NBA), IQAC and administration</li>
-      <li><span class="feat-check">&#10003;</span> Historical data entry and scheme management (11 POs for 2025+, 12 POs for previous)</li>
-      <li><span class="feat-check">&#10003;</span> Web-based (desktop and mobile responsive)</li>
-    </ul>
+    <div style="padding: 0.875rem 1rem; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+      <div style="font-weight: 600; font-size: 0.875rem; color: var(--text-heading);">VTU 2025 Scheme Onwards</div>
+      <div style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.25rem;">11-PO Framework enforced directly for 2025+ regulations and NBA SAR reports.</div>
+    </div>
   </div>
 </div>
+{% endif %}
 
 {% endblock %}

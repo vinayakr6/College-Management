@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (toggleBtn) {
     toggleBtn.addEventListener('click', function () {
-      if (window.innerWidth <= 900) {
+      if (window.innerWidth <= 768) {
         document.body.classList.toggle('sidebar-mobile-open');
       } else {
         const collapsed = document.body.classList.toggle('sidebar-collapsed');

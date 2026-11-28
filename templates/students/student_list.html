@@ -21,31 +21,31 @@
   </div>
 
   <!-- Filters -->
-  <form method="get" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
-    <input type="text" name="q" value="{{ search_q }}" placeholder="Search by USN, name, or email..." class="form-control" style="flex: 1; min-width: 180px;">
+  <form method="get" style="display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.25rem;">
+    <input type="text" name="q" value="{{ search_q }}" placeholder="Search USN, name, email..." class="form-control" style="flex: 1 1 130px; min-width: 120px;">
 
-    <select name="program" class="form-control" style="width: auto; min-width: 160px;">
+    <select name="program" class="form-control" style="width: auto; min-width: 105px; padding: 0.45rem 0.5rem;">
       <option value="">All Programs</option>
       {% for p in programs %}
       <option value="{{ p.pk }}" {% if selected_prog == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.code }}</option>
       {% endfor %}
     </select>
 
-    <select name="cohort" class="form-control" style="width: auto; min-width: 180px;">
-      <option value="">All Admission Batches</option>
+    <select name="cohort" class="form-control" style="width: auto; min-width: 125px; padding: 0.45rem 0.5rem;">
+      <option value="">All Batches</option>
       {% for c in cohorts %}
       <option value="{{ c.pk }}" {% if selected_cohort == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }} ({{ c.po_count }} POs)</option>
       {% endfor %}
     </select>
 
-    <select name="quota" class="form-control" style="width: auto; min-width: 150px;">
+    <select name="quota" class="form-control" style="width: auto; min-width: 100px; padding: 0.45rem 0.5rem;">
       <option value="">All Quotas</option>
       {% for q_val, q_label in quotas %}
       <option value="{{ q_val }}" {% if selected_quota == q_val %}selected{% endif %}>{{ q_label }}</option>
       {% endfor %}
     </select>
 
-    <select name="status" class="form-control" style="width: auto; min-width: 150px;">
+    <select name="status" class="form-control" style="width: auto; min-width: 105px; padding: 0.45rem 0.5rem;">
       <option value="">All Statuses</option>
       {% for s_val, s_label in statuses %}
       <option value="{{ s_val }}" {% if selected_status == s_val %}selected{% endif %}>{{ s_label }}</option>
