@@ -3,49 +3,45 @@
 {% block title %}CO-PO Articulation Matrix - {{ course.code }} - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-        <span class="badge badge-info">{{ course.code }}</span>
-        {% if scheme %}
-        <span class="badge badge-secondary">{{ scheme.name }} ({{ scheme.outcome_framework }})</span>
-        {% endif %}
-      </div>
-      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">
-        CO-PO & CO-PSO Articulation Matrix: {{ course.title }}
-      </h2>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
-        NBA Criterion 3 Mapping Matrix. Correlation Levels: <strong>1</strong> (Low/Slight), <strong>2</strong> (Medium/Moderate), <strong>3</strong> (High/Substantial), <strong>-</strong> (No correlation).
-      </p>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <div class="d-flex items-center flex-wrap gap-2 mb-1">
+      <span class="badge badge-info">{{ course.code }}</span>
+      {% if scheme %}
+      <span class="badge badge-secondary">{{ scheme.name }} ({{ scheme.outcome_framework }})</span>
+      {% endif %}
     </div>
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <a href="{% url 'obe:co_list' course.pk %}" class="btn btn-outline">&larr; Course Outcomes</a>
-      <a href="{% url 'obe:dashboard' %}" class="btn btn-outline">OBE Dashboard</a>
-    </div>
+    <h1 class="page-hero-title">CO-PO &amp; CO-PSO Articulation Matrix: {{ course.title }}</h1>
+    <p class="page-hero-sub">
+      NBA Criterion 3 Mapping Matrix. Correlation Levels: <strong>1</strong> (Low/Slight), <strong>2</strong> (Medium/Moderate), <strong>3</strong> (High/Substantial), <strong>&ndash;</strong> (No correlation).
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'obe:co_list' course.pk %}" class="btn btn-outline btn-sm">&larr; Course Outcomes</a>
+    <a href="{% url 'obe:dashboard' %}" class="btn btn-outline btn-sm">OBE Dashboard</a>
   </div>
 </div>
 
 <!-- Matrix Table Card -->
 <div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem; margin-bottom: 1rem;">
-    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">Program Outcomes & Specific Outcomes Articulation Grid</h3>
+  <div class="card-header">
+    <h2 class="card-title">Program Outcomes &amp; Specific Outcomes Articulation Grid</h2>
     <span class="badge badge-info">{{ scheme.get_outcome_framework_display }}</span>
   </div>
 
   {% if cos and matrix_rows %}
   <div class="table-responsive">
-    <table class="table table-bordered" style="text-align: center; vertical-align: middle;">
+    <table class="table table-bordered sar-table">
       <thead>
-        <tr style="background-color: var(--color-surface);">
-          <th style="text-align: left; min-width: 140px;">Course Outcome</th>
+        <tr>
+          <th class="text-left">Course Outcome</th>
           {% for po in pos %}
-          <th title="{{ po.title }}: {{ po.description|truncatewords:20 }}" style="cursor: help;">
+          <th title="{{ po.title }}: {{ po.description|truncatewords:20 }}" class="help-cursor">
             {{ po.code }}
           </th>
           {% endfor %}
           {% for pso in psos %}
-          <th style="background-color: #f0fdfa; color: #0f766e;" title="{{ pso.title }}: {{ pso.description|truncatewords:20 }}" style="cursor: help;">
+          <th class="th-pso help-cursor" title="{{ pso.title }}: {{ pso.description|truncatewords:20 }}">
             {{ pso.code }}
           </th>
           {% endfor %}
@@ -54,17 +50,17 @@
       <tbody>
         {% for row in matrix_rows %}
         <tr>
-          <td style="text-align: left;">
-            <strong style="color: var(--color-primary);">{{ row.co.code }}</strong>
-            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ row.co.statement|truncatewords:8 }}</div>
+          <td class="text-left">
+            <strong class="text-purple">{{ row.co.code }}</strong>
+            <div class="text-xs text-muted">{{ row.co.statement|truncatewords:8 }}</div>
           </td>
 
           <!-- PO Cells -->
           {% for cell in row.po_cells %}
-          <td {% if cell.level > 0 %}style="background-color: #f8fafc;"{% endif %}>
+          <td {% if cell.level > 0 %}class="td-po-filled"{% endif %}>
             {% if can_edit %}
-            <button type="button" class="btn btn-sm"
-                    style="border: 1px solid {% if cell.level == 3 %}#16a34a; background:#f0fdf4; color:#16a34a; font-weight:700;{% elif cell.level == 2 %}#0284c7; background:#f0f9ff; color:#0284c7; font-weight:600;{% elif cell.level == 1 %}#d97706; background:#fffbeb; color:#d97706;{% else %}var(--color-border); background:#ffffff; color:var(--color-text-secondary);{% endif %} min-width: 38px;"
+            <button type="button"
+                    class="btn btn-sm co-matrix-btn {% if cell.level == 3 %}level-3{% elif cell.level == 2 %}level-2{% elif cell.level == 1 %}level-1{% endif %}"
                     onclick="openMappingModal('{{ row.co.id }}', '{{ row.co.code }}', 'PO', '{{ cell.po.id }}', '{{ cell.po.code }}', '{{ cell.level }}', '{{ cell.justification|escapejs }}')">
               {% if cell.level > 0 %}{{ cell.level }}{% else %}&ndash;{% endif %}
             </button>
@@ -76,10 +72,10 @@
 
           <!-- PSO Cells -->
           {% for cell in row.pso_cells %}
-          <td {% if cell.level > 0 %}style="background-color: #f0fdfa;"{% endif %}>
+          <td {% if cell.level > 0 %}class="td-pso-filled"{% endif %}>
             {% if can_edit %}
-            <button type="button" class="btn btn-sm"
-                    style="border: 1px solid {% if cell.level == 3 %}#16a34a; background:#f0fdf4; color:#16a34a; font-weight:700;{% elif cell.level == 2 %}#0284c7; background:#f0f9ff; color:#0284c7; font-weight:600;{% elif cell.level == 1 %}#d97706; background:#fffbeb; color:#d97706;{% else %}var(--color-border); background:#ffffff; color:var(--color-text-secondary);{% endif %} min-width: 38px;"
+            <button type="button"
+                    class="btn btn-sm co-matrix-btn {% if cell.level == 3 %}level-3{% elif cell.level == 2 %}level-2{% elif cell.level == 1 %}level-1{% endif %}"
                     onclick="openMappingModal('{{ row.co.id }}', '{{ row.co.code }}', 'PSO', '{{ cell.pso.id }}', '{{ cell.pso.code }}', '{{ cell.level }}', '{{ cell.justification|escapejs }}')">
               {% if cell.level > 0 %}{{ cell.level }}{% else %}&ndash;{% endif %}
             </button>
@@ -92,21 +88,21 @@
         {% endfor %}
 
         <!-- Average Row -->
-        <tr style="background-color: var(--color-surface); font-weight: 700;">
-          <td style="text-align: left;">Average Correlation</td>
+        <tr class="row-avg">
+          <td class="text-left">Average Correlation</td>
           {% for avg_cell in po_averages %}
-          <td style="color: var(--color-primary);">{{ avg_cell.avg }}</td>
+          <td class="text-purple">{{ avg_cell.avg }}</td>
           {% endfor %}
           {% for avg_cell in pso_averages %}
-          <td style="color: #0f766e;">{{ avg_cell.avg }}</td>
+          <td class="text-teal">{{ avg_cell.avg }}</td>
           {% endfor %}
         </tr>
       </tbody>
     </table>
   </div>
   {% else %}
-  <div style="text-align: center; padding: 2.5rem 1rem;">
-    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">
+  <div class="empty-state">
+    <p class="empty-state-sub">
       No Course Outcomes defined for this course yet.
     </p>
     <a href="{% url 'obe:co_add' course.pk %}" class="btn btn-primary">+ Define Course Outcomes First</a>
@@ -115,13 +111,13 @@
 </div>
 
 <!-- Modal Dialog for Editing Cell Correlation & Justification -->
-<div id="mappingModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center;">
-  <div class="card" style="max-width: 550px; width: 90%; margin: 2rem auto; background: white; border-radius: var(--border-radius); box-shadow: var(--shadow-lg);">
-    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem; margin-bottom: 1rem;">
-      <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700;">
+<div id="mappingModal" class="modal-backdrop">
+  <div class="card modal-card">
+    <div class="card-header">
+      <h3 class="card-title">
         Edit Articulation: <span id="modalCoCode"></span> &rarr; <span id="modalTargetCode"></span>
       </h3>
-      <button type="button" onclick="closeMappingModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+      <button type="button" onclick="closeMappingModal()" class="modal-close">&times;</button>
     </div>
 
     <form method="post" action="{% url 'obe:mapping_update' %}">
@@ -138,7 +134,7 @@
           <option value="2">2 &ndash; Medium / Moderate Correlation</option>
           <option value="3">3 &ndash; High / Substantial Correlation</option>
         </select>
-        <small style="color: var(--color-text-secondary);">Select the degree of alignment per Bloom's cognitive domain.</small>
+        <small class="form-help">Select the degree of alignment per Bloom's cognitive domain.</small>
       </div>
 
       <div class="form-group mb-4">
@@ -147,7 +143,7 @@
                   placeholder="Detail the modules, problem sets, or laboratory experiments that achieve this outcome alignment."></textarea>
       </div>
 
-      <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+      <div class="form-actions">
         <button type="button" onclick="closeMappingModal()" class="btn btn-outline">Cancel</button>
         <button type="submit" class="btn btn-primary">Save Articulation</button>
       </div>

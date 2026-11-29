@@ -3,10 +3,10 @@
 {% block title %}{% if is_create %}Create New User{% else %}Edit User: {{ target_user.username }}{% endif %} - College ERP{% endblock %}
 
 {% block content %}
-<div style="max-width: 680px; margin: 0 auto;">
-  <div class="card">
+<div class="form-shell">
+  <div class="card mb-0">
     <div class="card-header">
-      <h1 class="card-title" style="font-size: 1.35rem;">
+      <h1 class="card-title">
         {% if is_create %}Create Institutional User{% else %}Edit User: {{ target_user.username }}{% endif %}
       </h1>
       <a href="{% url 'accounts:user_list' %}" class="btn btn-outline btn-sm">&larr; Back to Users</a>
@@ -22,16 +22,16 @@
       </div>
       {% endif %}
 
-      <div class="grid grid-cols-2">
+      <div class="form-row">
         {% if is_create %}
         <div class="form-group">
-          <label class="form-label" for="id_username">Username *</label>
+          <label class="form-label" for="id_username">Username <span class="required">*</span></label>
           {{ form.username }}
           <div class="form-help">Unique institutional identifier or USN</div>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="id_password">Initial Password *</label>
+          <label class="form-label" for="id_password">Initial Password <span class="required">*</span></label>
           {{ form.password }}
         </div>
         {% endif %}
@@ -52,7 +52,7 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="id_role">Institutional Role *</label>
+          <label class="form-label" for="id_role">Institutional Role <span class="required">*</span></label>
           {{ form.role }}
         </div>
 
@@ -72,31 +72,31 @@
         </div>
 
         {% if not is_create %}
-        <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem;">
+        <div class="form-group d-flex items-center gap-2 mt-4">
           {{ form.is_active_in_college }}
-          <label class="form-label" for="id_is_active_in_college" style="margin-bottom: 0;">Active College Member</label>
+          <label class="form-label mb-0" for="id_is_active_in_college">Active College Member</label>
         </div>
         {% endif %}
       </div>
 
       {% if not is_create %}
-      <div style="margin-top: 1.25rem; padding: 1rem; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md);">
-        <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--primary);">
+      <div class="override-panel">
+        <div class="form-section-title text-purple mb-1">
           Per-User Module Access Overrides (Optional)
-        </h3>
-        <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.85rem;">
+        </div>
+        <p class="form-help mb-3">
           Override the user's default role access. Only accessible modules appear in their left sidebar.
         </p>
-        <div class="grid grid-cols-2" style="gap: 1rem;">
+        <div class="form-row">
           <div>
-            <label class="form-label" style="color: var(--success);">Extra Granted Modules</label>
-            <div style="max-height: 220px; overflow-y: auto; border: 1px solid var(--border); background: #ffffff; padding: 0.65rem; border-radius: var(--radius-sm); font-size: 0.8rem;">
+            <label class="form-label text-success">Extra Granted Modules</label>
+            <div class="checkbox-scroll-box">
               {{ form.granted_modules }}
             </div>
           </div>
           <div>
-            <label class="form-label" style="color: var(--danger);">Explicitly Revoked Modules</label>
-            <div style="max-height: 220px; overflow-y: auto; border: 1px solid var(--border); background: #ffffff; padding: 0.65rem; border-radius: var(--radius-sm); font-size: 0.8rem;">
+            <label class="form-label text-danger">Explicitly Revoked Modules</label>
+            <div class="checkbox-scroll-box">
               {{ form.revoked_modules }}
             </div>
           </div>
@@ -104,7 +104,7 @@
       </div>
       {% endif %}
 
-      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+      <div class="form-actions">
         <a href="{% url 'accounts:user_list' %}" class="btn btn-outline">Cancel</a>
         <button type="submit" class="btn btn-primary">
           {% if is_create %}Create User Account{% else %}Save Changes{% endif %}

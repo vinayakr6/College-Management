@@ -10,7 +10,6 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body>
-  {# Apply sidebar-collapsed class before paint to avoid layout flash #}
   <script>
     (function(){
       try {
@@ -23,36 +22,90 @@
 
   {% if user.is_authenticated %}
 
-  {# ── TOPBAR ──────────────────────────────────────────────── #}
-  <header class="topbar">
-    <div class="topbar-left">
-      <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" aria-label="Toggle sidebar">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
-      <a href="{% url 'accounts:dashboard' %}" class="topbar-brand">
-        <span class="topbar-brand-logo">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+  {# Mobile drawer backdrop #}
+  <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  {# ── DARK NAVY LEFT SIDEBAR ──────────────────────────────── #}
+  <aside id="erpSidebar" class="sidebar" aria-label="Main Navigation">
+    <a href="{% url 'accounts:dashboard' %}" class="sidebar-brand" title="College Management System">
+      <span class="sidebar-brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+      </span>
+      <div class="sidebar-brand-text">
+        <div class="sidebar-brand-name">College ERP</div>
+        <div class="sidebar-brand-sub">OBE &amp; NBA Platform</div>
+      </div>
+    </a>
+
+    <div class="sidebar-scroll">
+      {% for section in sidebar_sections %}
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">{{ section.title }}</div>
+        {% for item in section.items %}
+        <a href="{{ item.url }}"
+           class="sidebar-link{% if item.is_active %} active{% endif %}"
+           title="{{ item.label }}">
+          <span class="sidebar-icon" aria-hidden="true">
+            {% include 'includes/sidebar_icon.html' with key=item.key %}
+          </span>
+          <span class="sidebar-label">{{ item.label }}</span>
+          {% if item.key == 'notifications' and unread_notifications_count %}
+          <span class="sidebar-count">{{ unread_notifications_count }}</span>
+          {% endif %}
+        </a>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="sidebar-footer">
+      <a href="{% url 'accounts:profile' %}"
+         class="sidebar-link{% if request.resolver_match.url_name == 'profile' %} active{% endif %}"
+         title="My Profile">
+        <span class="sidebar-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </span>
-        <div>
-          <div class="topbar-brand-name">College Management System</div>
-          <div class="topbar-brand-sub">OBE &amp; NBA Accreditation Platform</div>
-        </div>
+        <span class="sidebar-label">My Profile</span>
       </a>
     </div>
+  </aside>
+
+  {# ── CLEAN WHITE TOP NAVIGATION BAR ──────────────────────── #}
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" aria-label="Toggle sidebar navigation" title="Collapse / Expand Navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+
+      <a href="{% url 'accounts:dashboard' %}" class="topbar-mobile-brand">
+        <span class="topbar-brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+        </span>
+        <span class="topbar-brand-name">College ERP</span>
+      </a>
+
+      <div class="topbar-context">
+        <span class="topbar-context-title">College Management System</span>
+        <span class="topbar-context-sub">Academic Operations, OBE Attainment &amp; NBA / VTU Accreditation</span>
+      </div>
+    </div>
+
     <div class="topbar-right">
       {% if 'notifications' in accessible_modules %}
-      <a href="{% url 'notifications:inbox' %}" class="topbar-icon-btn" title="Inbox &amp; Notifications">
+      <a href="{% url 'notifications:inbox' %}" class="topbar-icon-btn" title="Inbox &amp; Notifications" aria-label="Notifications">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         {% if unread_notifications_count %}<span class="topbar-badge">{{ unread_notifications_count }}</span>{% endif %}
       </a>
       {% endif %}
+
       <div class="user-dropdown">
         <button type="button" id="userDropdownTrigger" class="user-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span class="user-avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
           <span class="user-name">{{ user.get_full_name|default:user.username|truncatechars:24 }}</span>
           <span class="user-role-badge">{% if user.is_superuser %}Super Admin{% else %}{{ user.profile.get_role_display|default:"User" }}{% endif %}</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="width:12px;height:12px;opacity:0.7;flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="width:12px;height:12px;opacity:0.6;flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
+
         <div id="userDropdownMenu" class="user-dropdown-menu" role="menu">
           <div class="user-dropdown-header">
             <div class="uname">{{ user.get_full_name|default:user.username }}</div>
@@ -75,7 +128,7 @@
           </a>
           {% endif %}
           <div class="user-dropdown-divider"></div>
-          <form method="post" action="{% url 'accounts:logout' %}" style="margin:0">
+          <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
             {% csrf_token %}
             <button type="submit" class="user-dropdown-item danger" role="menuitem">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -86,42 +139,6 @@
       </div>
     </div>
   </header>
-
-  {# Mobile sidebar backdrop #}
-  <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
-
-  {# ── SIDEBAR ─────────────────────────────────────────────── #}
-  <aside id="erpSidebar" class="sidebar" aria-label="Main Navigation">
-    <div class="sidebar-scroll">
-      {% for section in sidebar_sections %}
-      <div class="sidebar-section">
-        <div class="sidebar-section-label">{{ section.title }}</div>
-        {% for item in section.items %}
-        <a href="{{ item.url }}"
-           class="sidebar-link{% if item.is_active %} active{% endif %}"
-           title="{{ item.label }}">
-          <span class="sidebar-icon" aria-hidden="true">
-            {% include 'includes/sidebar_icon.html' with key=item.key %}
-          </span>
-          <span class="sidebar-label">{{ item.label }}</span>
-          {% if item.key == 'notifications' and unread_notifications_count %}
-          <span class="sidebar-count">{{ unread_notifications_count }}</span>
-          {% endif %}
-        </a>
-        {% endfor %}
-      </div>
-      {% endfor %}
-    </div>
-    <div class="sidebar-footer">
-      <a href="{% url 'accounts:profile' %}"
-         class="sidebar-link{% if request.resolver_match.url_name == 'profile' %} active{% endif %}">
-        <span class="sidebar-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </span>
-        <span class="sidebar-label">My Profile</span>
-      </a>
-    </div>
-  </aside>
 
   {# ── MAIN WORKSPACE ──────────────────────────────────────── #}
   <div class="app-workspace">

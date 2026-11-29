@@ -3,56 +3,54 @@
 {% block title %}{{ project.project_code }} - {{ project.title }} - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">{{ project.project_code }}: {{ project.title }}</h1>
-        <span class="badge {% if project.scheme.outcome_framework == '11_PO' %}badge-success{% else %}badge-neutral{% endif %}">
-          {{ project.scheme.get_outcome_framework_display }}
-        </span>
-        <span class="badge badge-info">{{ project.get_status_display }}</span>
-      </div>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
-        Program: <strong>{{ project.program.code }}</strong> &bull; Scheme: <strong>{{ project.scheme.name }}</strong>
-        &bull; Guide: <strong>{{ project.guide.get_full_name|default:project.guide.username }}</strong>
-        &bull; Target POs: <strong>{{ project.target_po_codes|default:"-" }}</strong>
-      </p>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <div class="d-flex items-center flex-wrap gap-2 mb-1">
+      <h1 class="page-hero-title">{{ project.project_code }}: {{ project.title }}</h1>
+      <span class="badge {% if project.scheme.outcome_framework == '11_PO' %}badge-success{% else %}badge-neutral{% endif %}">
+        {{ project.scheme.get_outcome_framework_display }}
+      </span>
+      <span class="badge badge-info">{{ project.get_status_display }}</span>
     </div>
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <a href="{% url 'research:project_list' %}" class="btn btn-outline">&larr; All Projects</a>
-      <a href="{% url 'research:project_edit' pk=project.pk %}" class="btn btn-outline">Edit Synopsis</a>
-      {% if can_link_evidence and not project.linked_evidence %}
-      <form method="post" action="{% url 'research:link_nba_evidence' source_type='project' pk=project.pk %}" style="display: inline;">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-outline">+ Promote to NBA Evidence</button>
-      </form>
-      {% endif %}
-    </div>
+    <p class="page-hero-sub">
+      Program: <strong>{{ project.program.code }}</strong> &bull; Scheme: <strong>{{ project.scheme.name }}</strong>
+      &bull; Guide: <strong>{{ project.guide.get_full_name|default:project.guide.username }}</strong>
+      &bull; Target POs: <strong>{{ project.target_po_codes|default:"-" }}</strong>
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'research:project_list' %}" class="btn btn-outline btn-sm">&larr; All Projects</a>
+    <a href="{% url 'research:project_edit' pk=project.pk %}" class="btn btn-outline btn-sm">Edit Synopsis</a>
+    {% if can_link_evidence and not project.linked_evidence %}
+    <form method="post" action="{% url 'research:link_nba_evidence' source_type='project' pk=project.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary btn-sm">+ Promote to NBA Evidence</button>
+    </form>
+    {% endif %}
   </div>
 </div>
 
-<div class="card mb-4">
-  <p style="margin: 0 0 0.5rem 0;"><strong>Domain:</strong> {{ project.domain_area }} {% if project.external_industry_mentor %}&bull; <strong>Industry Mentor:</strong> {{ project.external_industry_mentor }}{% endif %}</p>
-  <p style="margin: 0 0 0.5rem 0;"><strong>Abstract:</strong> {{ project.abstract }}</p>
+<div class="card filter-card mb-4">
+  <p class="text-sm mb-2"><strong>Domain:</strong> {{ project.domain_area }} {% if project.external_industry_mentor %}&bull; <strong>Industry Mentor:</strong> {{ project.external_industry_mentor }}{% endif %}</p>
+  <p class="text-sm mb-0"><strong>Abstract:</strong> {{ project.abstract }}</p>
   {% if project.evaluation_score is not None %}
-  <div class="alert alert-success" style="margin-top: 0.75rem; margin-bottom: 0;">
+  <div class="alert alert-success mt-3 mb-0">
     <strong>Evaluation Score: {{ project.evaluation_score }} / 100</strong> &mdash; {{ project.evaluation_remarks|default:"Evaluated" }}
   </div>
   {% endif %}
   {% if project.linked_evidence %}
-  <div class="alert alert-info" style="margin-top: 0.75rem; margin-bottom: 0;">
+  <div class="alert alert-info mt-3 mb-0">
     Linked to NBA Evidence Vault: <strong>{{ project.linked_evidence.title }}</strong>
   </div>
   {% endif %}
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem;">
+<div class="dash-grid-2">
   <!-- Team Roster -->
-  <div class="card">
-    <div class="card-header"><h2 class="card-title" style="margin: 0;">Student Team Roster</h2></div>
-    <div class="table-responsive" style="margin-top: 0.75rem;">
-      <table class="table table-striped" style="font-size: 0.8125rem;">
+  <div class="card mb-0">
+    <div class="card-header"><h2 class="card-title">Student Team Roster</h2></div>
+    <div class="table-responsive">
+      <table class="table table-striped table-sm">
         <thead>
           <tr><th>USN</th><th>Student Name</th><th>Team Role</th><th>Cohort Scheme</th></tr>
         </thead>
@@ -65,31 +63,33 @@
             <td>{{ tm.student.cohort.regulation_scheme.name }}</td>
           </tr>
           {% empty %}
-          <tr><td colspan="4" style="text-align: center; color: var(--color-text-secondary); padding: 1rem;">No students assigned yet.</td></tr>
+          <tr><td colspan="4" class="table-empty-cell">No students assigned yet.</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
     {% if can_manage_team %}
-    <form method="post" action="{% url 'research:project_member_add' project_id=project.pk %}" style="margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.5rem; align-items: end;">
-      {% csrf_token %}
-      <div><label style="font-size: 0.75rem;">Student *</label>{{ member_form.student }}</div>
-      <div><label style="font-size: 0.75rem;">Role in Team</label>{{ member_form.role_in_team }}</div>
-      <div><button type="submit" class="btn btn-primary btn-sm">+ Assign</button></div>
-    </form>
+    <div class="form-divider">
+      <form method="post" action="{% url 'research:project_member_add' project_id=project.pk %}" class="inline-form-grid">
+        {% csrf_token %}
+        <div><label class="form-label">Student *</label>{{ member_form.student }}</div>
+        <div><label class="form-label">Role in Team</label>{{ member_form.role_in_team }}</div>
+        <div><button type="submit" class="btn btn-primary btn-sm">+ Assign</button></div>
+      </form>
+    </div>
     {% endif %}
   </div>
 
   <!-- Evaluation & Grading Workflow -->
   {% if can_evaluate %}
-  <div class="card">
-    <div class="card-header"><h2 class="card-title" style="margin: 0;">Guide &amp; PAC Project Evaluation</h2></div>
-    <form method="post" action="{% url 'research:project_evaluate' pk=project.pk %}" style="margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem;">
+  <div class="card mb-0">
+    <div class="card-header"><h2 class="card-title">Guide &amp; PAC Project Evaluation</h2></div>
+    <form method="post" action="{% url 'research:project_evaluate' pk=project.pk %}" class="d-flex flex-col gap-3">
       {% csrf_token %}
-      <div><label style="font-size: 0.8125rem; font-weight: 600;">Project Status</label>{{ eval_form.status }}</div>
-      <div><label style="font-size: 0.8125rem; font-weight: 600;">Evaluation Score (0-100)</label>{{ eval_form.evaluation_score }}</div>
-      <div><label style="font-size: 0.8125rem; font-weight: 600;">Committee Remarks</label>{{ eval_form.evaluation_remarks }}</div>
-      <button type="submit" class="btn btn-primary btn-sm">Record Evaluation</button>
+      <div><label class="form-label">Project Status</label>{{ eval_form.status }}</div>
+      <div><label class="form-label">Evaluation Score (0-100)</label>{{ eval_form.evaluation_score }}</div>
+      <div><label class="form-label">Committee Remarks</label>{{ eval_form.evaluation_remarks }}</div>
+      <div><button type="submit" class="btn btn-primary btn-sm">Record Evaluation</button></div>
     </form>
   </div>
   {% endif %}

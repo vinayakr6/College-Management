@@ -3,23 +3,21 @@
 {% block title %}Examination Sessions - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Semester Examination Sessions</h2>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
-        Manage official regular, supplementary, and fast-track examination session cycles and publication states.
-      </p>
-    </div>
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <a href="{% url 'examinations:marks_ledger' %}" class="btn btn-outline">Marks Ledger</a>
-      <a href="{% url 'examinations:eligibility_roster' %}" class="btn btn-outline">SEE Eligibility Roster</a>
-      <a href="{% url 'examinations:session_add' %}" class="btn btn-primary">+ Create Exam Session</a>
-    </div>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <h1 class="page-hero-title">Semester Examination Sessions</h1>
+    <p class="page-hero-sub">
+      Manage official regular, supplementary, and fast-track examination session cycles and publication states.
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'examinations:marks_ledger' %}" class="btn btn-outline btn-sm">Marks Ledger</a>
+    <a href="{% url 'examinations:eligibility_roster' %}" class="btn btn-outline btn-sm">SEE Eligibility Roster</a>
+    <a href="{% url 'examinations:session_add' %}" class="btn btn-primary btn-sm">+ Create Exam Session</a>
   </div>
 </div>
 
-<div class="card">
+<div class="card mb-0">
   {% if exam_sessions %}
   <div class="table-responsive">
     <table class="table">
@@ -32,7 +30,7 @@
           <th>Schedule Dates</th>
           <th>Results Published</th>
           <th>Status</th>
-          <th style="text-align: right;">Actions</th>
+          <th class="text-right">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -57,13 +55,13 @@
             <span class="badge badge-secondary">Archived</span>
             {% endif %}
           </td>
-          <td style="text-align: right;">
-            <div style="display: inline-flex; gap: 0.35rem;">
-              <a href="{% url 'examinations:session_edit' s.pk %}" class="btn btn-outline btn-sm">Edit</a>
+          <td class="text-right nowrap">
+            <div class="d-flex gap-1 justify-between">
+              <a href="{% url 'examinations:session_edit' s.pk %}" class="btn btn-outline btn-xs">Edit</a>
               {% if not s.is_results_published %}
-              <form method="post" action="{% url 'examinations:publish_results' s.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to officially publish approved results to all students for {{ s.session_code }}? This action is audited.');">
+              <form method="post" action="{% url 'examinations:publish_results' s.pk %}" onsubmit="return confirm('Are you sure you want to officially publish approved results to all students for {{ s.session_code }}? This action is audited.');">
                 {% csrf_token %}
-                <button type="submit" class="btn btn-primary btn-sm">Publish Results</button>
+                <button type="submit" class="btn btn-primary btn-xs">Publish Results</button>
               </form>
               {% endif %}
             </div>
@@ -74,11 +72,11 @@
     </table>
   </div>
   {% else %}
-  <div style="text-align: center; padding: 2.5rem 1rem;">
-    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">
+  <div class="empty-state">
+    <p class="empty-state-sub">
       No examination sessions recorded yet.
     </p>
-    <a href="{% url 'examinations:session_add' %}" class="btn btn-primary">+ Create First Session</a>
+    <a href="{% url 'examinations:session_add' %}" class="btn btn-primary btn-sm">+ Create First Session</a>
   </div>
   {% endif %}
 </div>

@@ -4,85 +4,85 @@
 {% block title %}Batch {{ batch.batch_id }} - Historical Data Migration{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-        <span style="font-family: monospace; font-size: 0.9rem; font-weight: 700; color: var(--color-primary);">{{ batch.batch_id }}</span>
-        {% if batch.status == 'COMMITTED' %}
-          <span class="badge badge-success">&#10003; Fully Committed</span>
-        {% elif batch.status == 'PARTIALLY_COMMITTED' %}
-          <span class="badge badge-warning">&#9888; Partially Committed</span>
-        {% elif batch.status == 'VALIDATED' %}
-          <span class="badge badge-info">Validated (Dry-Run Complete)</span>
-        {% elif batch.status == 'MAPPED' %}
-          <span class="badge" style="background: #e0e7ff; color: #4338ca;">Mapped</span>
-        {% elif batch.status == 'PENDING' %}
-          <span class="badge badge-warning">Pending Mapping</span>
-        {% else %}
-          <span class="badge badge-danger">{{ batch.get_status_display }}</span>
-        {% endif %}
-      </div>
-      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">{{ batch.title }}</h2>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
-        Domain: <strong>{{ batch.get_import_type_display }}</strong> &bull; File: <strong>{{ batch.source_filename }}</strong> ({{ batch.file_format|upper }})
-        {% if batch.scheme %}
-        &bull; Scheme: <span class="badge badge-info">{{ batch.scheme.name }} ({{ batch.po_framework_label }})</span>
-        {% endif %}
-      </p>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <div class="d-flex items-center flex-wrap gap-2 mb-1">
+      <span class="text-mono font-bold text-purple">{{ batch.batch_id }}</span>
+      {% if batch.status == 'COMMITTED' %}
+        <span class="badge badge-success">&#10003; Fully Committed</span>
+      {% elif batch.status == 'PARTIALLY_COMMITTED' %}
+        <span class="badge badge-warning">&#9888; Partially Committed</span>
+      {% elif batch.status == 'VALIDATED' %}
+        <span class="badge badge-info">Validated (Dry-Run Complete)</span>
+      {% elif batch.status == 'MAPPED' %}
+        <span class="badge badge-primary">Mapped</span>
+      {% elif batch.status == 'PENDING' %}
+        <span class="badge badge-warning">Pending Mapping</span>
+      {% else %}
+        <span class="badge badge-danger">{{ batch.get_status_display }}</span>
+      {% endif %}
     </div>
+    <h1 class="page-hero-title">{{ batch.title }}</h1>
+    <p class="page-hero-sub">
+      Domain: <strong>{{ batch.get_import_type_display }}</strong> &bull; File: <strong>{{ batch.source_filename }}</strong> ({{ batch.file_format|upper }})
+      {% if batch.scheme %}
+      &bull; Scheme: <span class="badge badge-info">{{ batch.scheme.name }} ({{ batch.po_framework_label }})</span>
+      {% endif %}
+    </p>
+  </div>
 
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <a href="{% url 'historical_import:batch_list' %}" class="btn btn-outline">&larr; Back to Batches</a>
-      {% if batch.error_rows > 0 or batch.duplicate_rows > 0 %}
-      <a href="{% url 'historical_import:export_errors' pk=batch.pk %}" class="btn btn-outline" style="color: #ef4444; border-color: #ef4444;">
-        &darr; Download Rejections CSV
-      </a>
-      {% endif %}
-      {% if batch.status == 'PENDING' %}
-      <a href="{% url 'historical_import:batch_mapping' pk=batch.pk %}" class="btn btn-primary">Map Columns</a>
-      {% elif batch.status == 'MAPPED' or batch.status == 'VALIDATED' %}
-      <a href="{% url 'historical_import:batch_dry_run' pk=batch.pk %}" class="btn btn-primary">Run / Review Dry-Run</a>
-      {% endif %}
-    </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'historical_import:batch_list' %}" class="btn btn-outline btn-sm">&larr; Back to Batches</a>
+    {% if batch.error_rows > 0 or batch.duplicate_rows > 0 %}
+    <a href="{% url 'historical_import:export_errors' pk=batch.pk %}" class="btn btn-outline btn-danger-outline btn-sm">
+      &darr; Download Rejections CSV
+    </a>
+    {% endif %}
+    {% if batch.status == 'PENDING' %}
+    <a href="{% url 'historical_import:batch_mapping' pk=batch.pk %}" class="btn btn-primary btn-sm">Map Columns</a>
+    {% elif batch.status == 'MAPPED' or batch.status == 'VALIDATED' %}
+    <a href="{% url 'historical_import:batch_dry_run' pk=batch.pk %}" class="btn btn-primary btn-sm">Run / Review Dry-Run</a>
+    {% endif %}
   </div>
 </div>
 
 <!-- Key Metadata Grid -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
-  <div class="card" style="padding: 1rem; text-align: center;">
-    <div style="color: var(--color-text-secondary); font-size: 0.8rem; font-weight: 600;">TOTAL ROWS</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: var(--color-text);">{{ batch.total_rows }}</div>
+<div class="metric-grid metric-grid-5 mb-4">
+  <div class="metric-card accent-navy">
+    <div class="metric-label">Total Rows</div>
+    <div class="metric-value">{{ batch.total_rows }}</div>
   </div>
-  <div class="card" style="padding: 1rem; text-align: center; border-bottom: 3px solid #16a34a;">
-    <div style="color: #16a34a; font-size: 0.8rem; font-weight: 600;">IMPORTED</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: #16a34a;">{{ batch.imported_rows }}</div>
+  <div class="metric-card accent-green">
+    <div class="metric-label">Imported</div>
+    <div class="metric-value">{{ batch.imported_rows }}</div>
   </div>
-  <div class="card" style="padding: 1rem; text-align: center; border-bottom: 3px solid #ef4444;">
-    <div style="color: #ef4444; font-size: 0.8rem; font-weight: 600;">VALIDATION ERRORS</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: #ef4444;">{{ batch.error_rows }}</div>
+  <div class="metric-card accent-danger">
+    <div class="metric-label">Validation Errors</div>
+    <div class="metric-value">{{ batch.error_rows }}</div>
   </div>
-  <div class="card" style="padding: 1rem; text-align: center; border-bottom: 3px solid #f59e0b;">
-    <div style="color: #f59e0b; font-size: 0.8rem; font-weight: 600;">DUPLICATES</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: #f59e0b;">{{ batch.duplicate_rows }}</div>
+  <div class="metric-card accent-amber">
+    <div class="metric-label">Duplicates</div>
+    <div class="metric-value">{{ batch.duplicate_rows }}</div>
   </div>
-  <div class="card" style="padding: 1rem; text-align: center; border-bottom: 3px solid #64748b;">
-    <div style="color: #64748b; font-size: 0.8rem; font-weight: 600;">SKIPPED ROWS</div>
-    <div style="font-size: 1.6rem; font-weight: 700; color: #64748b;">{{ batch.skipped_rows }}</div>
+  <div class="metric-card accent-sky">
+    <div class="metric-label">Skipped Rows</div>
+    <div class="metric-value">{{ batch.skipped_rows }}</div>
   </div>
 </div>
 
 <!-- Lineage and Audit Details -->
-<div class="card mb-4" style="background: #f8fafc;">
-  <h3 style="margin-top: 0; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem;">Batch Audit Lineage</h3>
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; font-size: 0.85rem;">
-    <div><strong>Uploaded By:</strong> {{ batch.created_by.get_full_name|default:batch.created_by.username }} ({{ batch.created_at|date:"Y-m-d H:i" }})</div>
-    <div><strong>Committed By:</strong> {% if batch.committed_by %}{{ batch.committed_by.get_full_name|default:batch.committed_by.username }} ({{ batch.committed_at|date:"Y-m-d H:i" }}){% else %}Not yet committed{% endif %}</div>
-    <div><strong>Target Scheme:</strong> {{ batch.scheme.name|default:"Global / Cohort-derived" }}</div>
-    <div><strong>Framework Type:</strong> {{ batch.po_framework_label }}</div>
+<div class="card filter-card mb-4">
+  <div class="card-header">
+    <h2 class="card-title">Batch Audit Lineage</h2>
+  </div>
+  <div class="detail-grid text-sm">
+    <div><span class="detail-label">Uploaded By</span><div class="detail-value">{{ batch.created_by.get_full_name|default:batch.created_by.username }} ({{ batch.created_at|date:"Y-m-d H:i" }})</div></div>
+    <div><span class="detail-label">Committed By</span><div class="detail-value">{% if batch.committed_by %}{{ batch.committed_by.get_full_name|default:batch.committed_by.username }} ({{ batch.committed_at|date:"Y-m-d H:i" }}){% else %}Not yet committed{% endif %}</div></div>
+    <div><span class="detail-label">Target Scheme</span><div class="detail-value">{{ batch.scheme.name|default:"Global / Cohort-derived" }}</div></div>
+    <div><span class="detail-label">Framework Type</span><div class="detail-value">{{ batch.po_framework_label }}</div></div>
   </div>
   {% if batch.notes %}
-  <div style="margin-top: 0.75rem; font-size: 0.85rem; border-top: 1px dashed var(--color-border); padding-top: 0.5rem;">
+  <div class="text-sm text-muted mt-3">
     <strong>Provenance Notes:</strong> {{ batch.notes }}
   </div>
   {% endif %}
@@ -90,19 +90,19 @@
 
 <!-- Provenance Records Section (if committed) -->
 {% if provenance_sample %}
-<div class="card mb-4" style="border-left: 4px solid #9333ea;">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-    <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #9333ea;">
+<div class="card card-accent-left mb-4">
+  <div class="card-header">
+    <h2 class="card-title text-purple">
       Institutional Provenance Records Created ({{ batch.provenance_records.count }})
-    </h3>
-    <a href="{% url 'historical_import:provenance_audit' %}?q={{ batch.source_filename }}" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.25rem 0.6rem;">
+    </h2>
+    <a href="{% url 'historical_import:provenance_audit' %}?q={{ batch.source_filename }}" class="btn btn-outline btn-xs">
       Search Provenance Explorer
     </a>
   </div>
-  <div style="overflow-x: auto;">
-    <table class="table" style="font-size: 0.85rem; margin: 0;">
+  <div class="table-responsive">
+    <table class="table table-sm">
       <thead>
-        <tr style="background: #faf5ff;">
+        <tr>
           <th>Target Entity</th>
           <th>Identifier</th>
           <th>Representation</th>
@@ -113,11 +113,11 @@
       <tbody>
         {% for p in provenance_sample %}
         <tr>
-          <td><span class="badge" style="background: #e9d5ff; color: #6b21a8;">{{ p.target_model }}</span></td>
-          <td style="font-family: monospace; font-weight: 600;">{{ p.target_object_id }}</td>
+          <td><span class="badge badge-primary">{{ p.target_model }}</span></td>
+          <td class="text-mono font-semibold">{{ p.target_object_id }}</td>
           <td>{{ p.target_repr }}</td>
           <td>Row {{ p.source_row_number }}</td>
-          <td style="color: var(--color-text-secondary); font-size: 0.8rem;">{{ p.imported_at|date:"Y-m-d H:i" }}</td>
+          <td class="text-xs text-muted">{{ p.imported_at|date:"Y-m-d H:i" }}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -127,32 +127,32 @@
 {% endif %}
 
 <!-- Row-by-Row Inspection Table -->
-<div class="card">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
-    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">Row-by-Row Audit Inspection</h3>
+<div class="card mb-0">
+  <div class="card-header">
+    <h2 class="card-title">Row-by-Row Audit Inspection</h2>
 
     <!-- Filter Pills -->
-    <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
-      <a href="?{% if request.GET.page %}page={{ request.GET.page }}{% endif %}" class="btn btn-outline {% if not row_status_filter %}active{% endif %}" style="font-size: 0.8rem; padding: 0.3rem 0.6rem;">
+    <div class="d-flex flex-wrap gap-1">
+      <a href="?{% if request.GET.page %}page={{ request.GET.page }}{% endif %}" class="btn btn-outline btn-xs {% if not row_status_filter %}active{% endif %}">
         All Rows ({{ batch.total_rows }})
       </a>
-      <a href="?row_status=COMMITTED" class="btn btn-outline {% if row_status_filter == 'COMMITTED' %}active{% endif %}" style="font-size: 0.8rem; padding: 0.3rem 0.6rem; color: #16a34a;">
+      <a href="?row_status=COMMITTED" class="btn btn-outline btn-xs {% if row_status_filter == 'COMMITTED' %}active{% endif %}">
         Committed ({{ batch.imported_rows }})
       </a>
-      <a href="?row_status=VALID" class="btn btn-outline {% if row_status_filter == 'VALID' %}active{% endif %}" style="font-size: 0.8rem; padding: 0.3rem 0.6rem;">
+      <a href="?row_status=VALID" class="btn btn-outline btn-xs {% if row_status_filter == 'VALID' %}active{% endif %}">
         Valid ({{ batch.valid_rows }})
       </a>
-      <a href="?row_status=ERROR" class="btn btn-outline {% if row_status_filter == 'ERROR' %}active{% endif %}" style="font-size: 0.8rem; padding: 0.3rem 0.6rem; color: #ef4444;">
+      <a href="?row_status=ERROR" class="btn btn-outline btn-danger-outline btn-xs {% if row_status_filter == 'ERROR' %}active{% endif %}">
         Errors ({{ batch.error_rows }})
       </a>
-      <a href="?row_status=DUPLICATE" class="btn btn-outline {% if row_status_filter == 'DUPLICATE' %}active{% endif %}" style="font-size: 0.8rem; padding: 0.3rem 0.6rem; color: #f59e0b;">
+      <a href="?row_status=DUPLICATE" class="btn btn-outline btn-xs {% if row_status_filter == 'DUPLICATE' %}active{% endif %}">
         Duplicates ({{ batch.duplicate_rows }})
       </a>
     </div>
   </div>
 
-  <div style="overflow-x: auto;">
-    <table class="table" style="font-size: 0.85rem;">
+  <div class="table-responsive">
+    <table class="table table-sm">
       <thead>
         <tr>
           <th>Row #</th>
@@ -165,7 +165,7 @@
       <tbody>
         {% for r in rows_page %}
         <tr>
-          <td style="font-weight: 600;">Row {{ r.row_number }}</td>
+          <td class="font-semibold nowrap">Row {{ r.row_number }}</td>
           <td>
             {% if r.status == 'COMMITTED' %}
               <span class="badge badge-success">&#10003; Committed</span>
@@ -176,35 +176,35 @@
             {% elif r.status == 'ERROR' %}
               <span class="badge badge-danger">Error</span>
             {% else %}
-              <span class="badge">{{ r.get_status_display }}</span>
+              <span class="badge badge-neutral">{{ r.get_status_display }}</span>
             {% endif %}
           </td>
           <td>
             {% if r.target_object_id %}
-            <span style="font-weight: 600;">{{ r.target_repr|default:r.target_object_id }}</span>
-            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">Model: {{ r.target_model }}</div>
+            <span class="font-semibold">{{ r.target_repr|default:r.target_object_id }}</span>
+            <div class="text-xs text-muted">Model: {{ r.target_model }}</div>
             {% else %}
-            <span style="color: var(--color-text-secondary);">-</span>
+            <span class="text-muted">-</span>
             {% endif %}
           </td>
           <td>
             {% if r.errors %}
               {% for e in r.errors %}
-              <div style="color: #ef4444; font-size: 0.8rem;">&bull; <strong>{{ e.field }}:</strong> {{ e.message }}</div>
+              <div class="text-xs text-danger">&bull; <strong>{{ e.field }}:</strong> {{ e.message }}</div>
               {% endfor %}
             {% elif r.is_duplicate %}
-              <div style="color: #b45309; font-size: 0.8rem;">{{ r.duplicate_reason }}</div>
+              <div class="text-xs text-warning">{{ r.duplicate_reason }}</div>
             {% else %}
-              <span style="color: #16a34a; font-size: 0.8rem;">None &bull; Passed all checks</span>
+              <span class="text-xs text-success">None &bull; Passed all checks</span>
             {% endif %}
           </td>
-          <td style="font-family: monospace; font-size: 0.75rem; max-width: 300px; overflow-wrap: break-word;">
+          <td class="text-mono text-xs">
             {{ r.parsed_data }}
           </td>
         </tr>
         {% empty %}
         <tr>
-          <td colspan="5" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">
+          <td colspan="5" class="table-empty-cell">
             No rows match the selected filter.
           </td>
         </tr>
@@ -214,13 +214,13 @@
   </div>
 
   {% if rows_page.has_other_pages %}
-  <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.5rem;">
+  <div class="pagination-bar pagination-bar-center">
     {% if rows_page.has_previous %}
-    <a href="?page={{ rows_page.previous_page_number }}{% if row_status_filter %}&row_status={{ row_status_filter }}{% endif %}" class="btn btn-outline">&laquo; Previous</a>
+    <a href="?page={{ rows_page.previous_page_number }}{% if row_status_filter %}&row_status={{ row_status_filter }}{% endif %}" class="btn btn-outline btn-sm">&laquo; Previous</a>
     {% endif %}
-    <span style="padding: 0.5rem 1rem; color: var(--color-text-secondary);">Page {{ rows_page.number }} of {{ rows_page.paginator.num_pages }}</span>
+    <span class="pagination-info">Page {{ rows_page.number }} of {{ rows_page.paginator.num_pages }}</span>
     {% if rows_page.has_next %}
-    <a href="?page={{ rows_page.next_page_number }}{% if row_status_filter %}&row_status={{ row_status_filter }}{% endif %}" class="btn btn-outline">Next &raquo;</a>
+    <a href="?page={{ rows_page.next_page_number }}{% if row_status_filter %}&row_status={{ row_status_filter }}{% endif %}" class="btn btn-outline btn-sm">Next &raquo;</a>
     {% endif %}
   </div>
   {% endif %}

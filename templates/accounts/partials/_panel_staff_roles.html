@@ -1,0 +1,197 @@
+{% if dash_role_code == 'EXAM_CELL' %}
+<div class="dash-split-grid">
+  <div class="dash-panel">
+    <div class="dash-panel-header">
+      <h2 class="dash-panel-title">Examination Schedule &amp; Publication Status</h2>
+      {% if 'examinations' in accessible_modules %}
+      <a href="{% url 'examinations:session_list' %}" class="btn btn-outline btn-sm">Manage Sessions</a>
+      {% endif %}
+    </div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Session</th>
+            <th>Dates</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in exam_sessions_list %}
+          <tr>
+            <td class="text-mono font-bold">{{ s.session_code }}</td>
+            <td>{{ s.name|truncatechars:32 }}</td>
+            <td class="nowrap">{{ s.start_date|date:"d M" }}–{{ s.end_date|date:"d M Y" }}</td>
+            <td>
+              {% if s.is_results_published %}<span class="badge badge-success">Published</span>
+              {% else %}<span class="badge badge-warning">Pending</span>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted">No examination sessions scheduled yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="dash-panel">
+    <div class="dash-panel-header">
+      <h2 class="dash-panel-title">Marks Processing &amp; Pending Actions</h2>
+    </div>
+    <div class="feed-list mb-3">
+      <div class="feed-item">
+        <div class="feed-item-row">
+          <span class="feed-item-title">Approved / Frozen CIE Consolidations</span>
+          <span class="badge badge-success">{{ exam_cie_ready_count }}</span>
+        </div>
+      </div>
+      <div class="feed-item">
+        <div class="feed-item-row">
+          <span class="feed-item-title">Unapproved / Draft CIE Pending HOD</span>
+          <span class="badge badge-warning">{{ exam_cie_pending_count }}</span>
+        </div>
+      </div>
+      <div class="feed-item">
+        <div class="feed-item-row">
+          <span class="feed-item-title">Unpublished Course Exam Results</span>
+          <span class="badge badge-info">{{ exam_draft_results_count }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="action-list">
+      {% if 'examinations' in accessible_modules %}
+      <a href="{% url 'examinations:marks_ledger' %}" class="action-row">
+        <span class="action-row-left"><span class="action-row-icon">{% include 'includes/sidebar_icon.html' with key='examinations' %}</span><span>Marks Ledger &amp; Result Processing</span></span>
+        <span class="action-chevron">&rsaquo;</span>
+      </a>
+      <a href="{% url 'examinations:eligibility_roster' %}" class="action-row">
+        <span class="action-row-left"><span class="action-row-icon">{% include 'includes/sidebar_icon.html' with key='attendance' %}</span><span>SEE Eligibility Roster</span></span>
+        <span class="action-chevron">&rsaquo;</span>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% elif dash_role_code == 'IQAC_NBA' %}
+<div class="dash-split-grid">
+  <div class="dash-panel">
+    <div class="dash-panel-header">
+      <h2 class="dash-panel-title">NBA Evidence Readiness &amp; Attainment Runs</h2>
+      {% if 'nba' in accessible_modules %}
+      <a href="{% url 'nba:dashboard' %}" class="btn btn-outline btn-sm">NBA Control Center</a>
+      {% endif %}
+    </div>
+    <div class="detail-grid mb-3">
+      <div class="scheme-box"><div class="detail-label">Verified Evidence</div><div class="metric-value text-success">{{ nba_items_verified }}</div></div>
+      <div class="scheme-box"><div class="detail-label">In Progress</div><div class="metric-value text-warning">{{ nba_items_progress }}</div></div>
+      <div class="scheme-box"><div class="detail-label">Missing Gaps</div><div class="metric-value text-danger">{{ nba_items_missing }}</div></div>
+    </div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Course</th><th>Scheme</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for run in recent_attainment_runs %}
+          <tr>
+            <td><strong>{{ run.course_offering.course.code }}</strong></td>
+            <td>{{ run.course_offering.course.scheme.name }} ({{ run.course_offering.course.scheme.po_count }}-PO)</td>
+            <td><span class="badge badge-info">{{ run.get_status_display }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="text-center text-muted">No CO/PO attainment runs recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="dash-panel">
+    <div class="dash-panel-header">
+      <h2 class="dash-panel-title">Pending Documentation &amp; Reports</h2>
+      {% if 'iqac' in accessible_modules %}
+      <a href="{% url 'iqac:dashboard' %}" class="link-primary text-xs">IQAC Console &rarr;</a>
+      {% endif %}
+    </div>
+    <div class="feed-list mb-3">
+      {% for item in iqac_open_actions %}
+      <div class="feed-item">
+        <div class="feed-item-row">
+          <span class="feed-item-title">{{ item.description|truncatechars:42 }}</span>
+          <span class="badge badge-warning">{{ item.target_date|date:"d M" }}</span>
+        </div>
+        <div class="feed-item-meta">{{ item.meeting.meeting_number }} &bull; {{ item.get_status_display }}</div>
+      </div>
+      {% empty %}
+      <div class="text-xs text-muted mb-2">No pending IQAC meeting action items.</div>
+      {% endfor %}
+    </div>
+    <div class="action-list">
+      {% if 'nba' in accessible_modules %}
+      <a href="{% url 'nba:missing_data_audit' %}" class="action-row">
+        <span class="action-row-left"><span class="action-row-icon">{% include 'includes/sidebar_icon.html' with key='nba' %}</span><span>NBA Missing Data Audit</span></span>
+        <span class="action-chevron">&rsaquo;</span>
+      </a>
+      {% endif %}
+      {% if 'iqac' in accessible_modules %}
+      <a href="{% url 'iqac:report_list' %}" class="action-row">
+        <span class="action-row-left"><span class="action-row-icon">{% include 'includes/sidebar_icon.html' with key='iqac' %}</span><span>IQAC Annual Reports (AQAR)</span></span>
+        <span class="action-chevron">&rsaquo;</span>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% else %}
+{# AUDITOR (Read-Only Reviewer) #}
+<div class="dash-split-grid">
+  <div class="dash-panel">
+    <div class="dash-panel-header">
+      <h2 class="dash-panel-title">Active Regulation Schemes &amp; Read-Only Audit Trail</h2>
+      {% if 'audit_log' in accessible_modules %}
+      <a href="{% url 'accounts:audit_log' %}" class="btn btn-outline btn-sm">Full Audit Log</a>
+      {% endif %}
+    </div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Scheme</th><th>Year</th><th>PO Framework</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for s in recent_schemes %}
+          <tr>
+            <td><strong>{{ s.name }}</strong></td>
+            <td>{{ s.scheme_year }}</td>
+            <td>{{ s.po_count }}-PO</td>
+            <td><span class="badge badge-info">{{ s.get_verification_status_display }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted">No regulation schemes configured.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="dash-panel">
+    <div class="dash-panel-header">
+      <h2 class="dash-panel-title">Read-Only Verification Links</h2>
+    </div>
+    <div class="action-list">
+      {% for section in sidebar_sections %}
+        {% for item in section.items %}
+          {% if item.key != 'dashboard' and forloop.parentloop.counter <= 3 %}
+          <a href="{{ item.url }}" class="action-row">
+            <span class="action-row-left">
+              <span class="action-row-icon">{% include 'includes/sidebar_icon.html' with key=item.key %}</span>
+              <span>{{ item.label }}</span>
+            </span>
+            <span class="action-chevron">&rsaquo;</span>
+          </a>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}

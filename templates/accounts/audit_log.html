@@ -3,22 +3,24 @@
 {% block title %}System Audit Trail - College ERP{% endblock %}
 
 {% block content %}
-<div class="card">
-  <div class="card-header">
-    <div>
-      <h1 class="card-title" style="font-size: 1.35rem;">System & Security Audit Trail</h1>
-      <p style="font-size: 0.8125rem; color: var(--text-muted);">
-        Tamper-evident record of administrative operations, logins, permissions, and modifications.
-      </p>
-    </div>
-    <span class="badge badge-info">Auditor & Admin View</span>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <h1 class="page-hero-title">System &amp; Security Audit Trail</h1>
+    <p class="page-hero-sub">
+      Tamper-evident record of administrative operations, logins, permissions, and modifications.
+    </p>
   </div>
+  <div class="page-hero-actions">
+    <span class="badge badge-info">Auditor &amp; Admin View</span>
+  </div>
+</div>
 
+<div class="card mb-0">
   <!-- Search & Filter Form -->
-  <form method="get" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
-    <input type="text" name="q" value="{{ search_query }}" placeholder="Search by username, keyword, or IP..." class="form-control" style="flex: 1; min-width: 200px;">
-    
-    <select name="action" class="form-control" style="width: auto; min-width: 180px;">
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ search_query }}" placeholder="Search by username, keyword, or IP..." class="form-control filter-search">
+
+    <select name="action" class="form-control">
       <option value="">All Actions</option>
       {% for act in action_choices %}
       <option value="{{ act }}" {% if action_filter == act %}selected{% endif %}>{{ act }}</option>
@@ -47,7 +49,7 @@
       <tbody>
         {% for event in events %}
         <tr>
-          <td style="white-space: nowrap; font-size: 0.8125rem; color: var(--text-muted);">
+          <td class="nowrap text-sm text-muted">
             {{ event.timestamp|date:"Y-m-d H:i:s" }}
           </td>
           <td>
@@ -64,23 +66,23 @@
             <span class="badge badge-info">{{ event.action }}</span>
             {% endif %}
           </td>
-          <td style="font-size: 0.8125rem;">
+          <td class="text-sm">
             {% if event.resource_type %}
             <code>{{ event.resource_type }}{% if event.resource_id %}:{{ event.resource_id }}{% endif %}</code>
             {% else %}
-            <span style="color: var(--text-muted);">-</span>
+            <span class="text-muted">-</span>
             {% endif %}
           </td>
-          <td style="font-family: monospace; font-size: 0.8125rem;">
+          <td class="text-mono text-sm">
             {{ event.ip_address|default:"127.0.0.1" }}
           </td>
-          <td style="font-size: 0.8125rem;">
+          <td class="text-sm">
             {{ event.details }}
           </td>
         </tr>
         {% empty %}
         <tr>
-          <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+          <td colspan="6" class="table-empty-cell">
             No audit records found matching current criteria.
           </td>
         </tr>
@@ -91,11 +93,11 @@
 
   <!-- Pagination -->
   {% if is_paginated %}
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
-    <span style="font-size: 0.8125rem; color: var(--text-muted);">
+  <div class="pagination-bar">
+    <span class="pagination-info">
       Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ paginator.count }} total records)
     </span>
-    <div style="display: flex; gap: 0.5rem;">
+    <div class="d-flex gap-2">
       {% if page_obj.has_previous %}
       <a href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&action={{ action_filter }}" class="btn btn-outline btn-sm">&larr; Previous</a>
       {% endif %}

@@ -3,155 +3,151 @@
 {% block title %}Scheme: {{ scheme.name }} - College ERP{% endblock %}
 
 {% block content %}
-<div class="card">
-  <div class="card-header">
-    <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-        <h1 class="card-title" style="font-size: 1.35rem; margin-bottom: 0;">{{ scheme.name }}</h1>
-        {% if scheme.outcome_framework == '11_PO' %}
-        <span class="badge badge-info" style="font-size: 0.8125rem;">11-PO Framework (2025 Onwards)</span>
-        {% else %}
-        <span class="badge badge-neutral" style="font-size: 0.8125rem;">12-PO Framework (Pre-2025)</span>
-        {% endif %}
-      </div>
-      <p style="font-size: 0.8125rem; color: var(--text-muted);">
-        Effective Year: {{ scheme.scheme_year }} &bull; Total Degree Credits: {{ scheme.total_credits_required }}
-      </p>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <div class="d-flex items-center flex-wrap gap-2 mb-1">
+      <h1 class="page-hero-title">{{ scheme.name }}</h1>
+      {% if scheme.outcome_framework == '11_PO' %}
+      <span class="badge badge-info">11-PO Framework (2025 Onwards)</span>
+      {% else %}
+      <span class="badge badge-neutral">12-PO Framework (Pre-2025)</span>
+      {% endif %}
     </div>
-    <div style="display: flex; gap: 0.5rem;">
-      <a href="{% url 'institution:scheme_list' %}" class="btn btn-outline btn-sm">&larr; Back to Schemes</a>
-      {% if can_manage_schemes %}
-      <a href="{% url 'institution:scheme_update' scheme.pk %}" class="btn btn-primary btn-sm">Edit Scheme</a>
+    <p class="page-hero-sub">
+      Effective Year: {{ scheme.scheme_year }} &bull; Total Degree Credits: {{ scheme.total_credits_required }}
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'institution:scheme_list' %}" class="btn btn-outline btn-sm">&larr; Back to Schemes</a>
+    {% if can_manage_schemes %}
+    <a href="{% url 'institution:scheme_update' scheme.pk %}" class="btn btn-primary btn-sm">Edit Scheme</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Verification Provenance Card -->
+<div class="card filter-card mb-4">
+  <div class="card-header">
+    <h2 class="card-title">Official Verification &amp; Accreditation Provenance</h2>
+    <div>
+      {% if scheme.verification_status == 'VERIFIED' %}
+      <span class="badge badge-success">&#x2714; Verified Official Regulation</span>
+      {% elif scheme.verification_status == 'SUPERSEDED' %}
+      <span class="badge badge-neutral">Superseded Historical Regulation</span>
+      {% else %}
+      <span class="badge badge-warning">Draft / Unverified</span>
       {% endif %}
     </div>
   </div>
 
-  <!-- Verification Provenance Card -->
-  <div style="background-color: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-      <h2 style="font-size: 1rem; font-weight: 600; color: var(--primary);">
-        Official Verification & Accreditation Provenance
-      </h2>
-      <div>
-        {% if scheme.verification_status == 'VERIFIED' %}
-        <span class="badge badge-success" style="font-size: 0.8125rem;">&#x2714; Verified Official Regulation</span>
-        {% elif scheme.verification_status == 'SUPERSEDED' %}
-        <span class="badge badge-neutral" style="font-size: 0.8125rem;">Superseded Historical Regulation</span>
+  <div class="detail-grid text-sm">
+    <div>
+      <div class="detail-label">Official Source Document Title</div>
+      <div class="detail-value font-semibold">{{ scheme.source_document_title }}</div>
+    </div>
+
+    <div>
+      <div class="detail-label">Notification / Order Ref Number</div>
+      <div class="detail-value text-mono">{{ scheme.source_document_ref_no|default:"Not specified" }}</div>
+    </div>
+
+    <div>
+      <div class="detail-label">Issuing University Authority</div>
+      <div class="detail-value">{{ scheme.issuing_authority }}</div>
+    </div>
+
+    <div>
+      <div class="detail-label">Verification Sign-off</div>
+      <div class="detail-value">
+        {% if scheme.verified_by %}
+        Verified by <strong>{{ scheme.verified_by.get_full_name|default:scheme.verified_by }}</strong> on {{ scheme.verification_date|date:"F d, Y" }}
         {% else %}
-        <span class="badge badge-warning" style="font-size: 0.8125rem;">Draft / Unverified</span>
+        <span class="text-muted">Awaiting official institutional sign-off</span>
         {% endif %}
       </div>
     </div>
-
-    <div class="grid grid-cols-2" style="font-size: 0.875rem;">
-      <div>
-        <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Official Source Document Title</label>
-        <p style="font-weight: 600;">{{ scheme.source_document_title }}</p>
-      </div>
-
-      <div>
-        <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Notification / Order Ref Number</label>
-        <p style="font-family: monospace;">{{ scheme.source_document_ref_no|default:"Not specified" }}</p>
-      </div>
-
-      <div>
-        <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Issuing University Authority</label>
-        <p>{{ scheme.issuing_authority }}</p>
-      </div>
-
-      <div>
-        <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase;">Verification Sign-off</label>
-        <p>
-          {% if scheme.verified_by %}
-          Verified by <strong>{{ scheme.verified_by.get_full_name|default:scheme.verified_by }}</strong> on {{ scheme.verification_date|date:"F d, Y" }}
-          {% else %}
-          <span style="color: var(--text-muted);">Awaiting official institutional sign-off</span>
-          {% endif %}
-        </p>
-      </div>
-    </div>
-
-    {% if scheme.verification_remarks %}
-    <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border); font-size: 0.8125rem;">
-      <strong>Verification Remarks:</strong> {{ scheme.verification_remarks }}
-    </div>
-    {% endif %}
-
-    {% if can_manage_schemes and scheme.verification_status != 'VERIFIED' %}
-    <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;">
-      <form method="post" action="{% url 'institution:scheme_verify' scheme.pk %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-secondary btn-sm" onclick="return confirm('Certify that you have verified this scheme against official university documents?');">
-          &#x2714; Certify &amp; Mark as Verified Official
-        </button>
-      </form>
-    </div>
-    {% endif %}
   </div>
 
-  <!-- Grading System Summary -->
-  <div style="border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
-    <h2 style="font-size: 1rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">
-      Grading System & Progression Policy Summary
+  {% if scheme.verification_remarks %}
+  <div class="text-xs text-muted form-divider">
+    <strong>Verification Remarks:</strong> {{ scheme.verification_remarks }}
+  </div>
+  {% endif %}
+
+  {% if can_manage_schemes and scheme.verification_status != 'VERIFIED' %}
+  <div class="form-actions">
+    <form method="post" action="{% url 'institution:scheme_verify' scheme.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary btn-sm" onclick="return confirm('Certify that you have verified this scheme against official university documents?');">
+        &#x2714; Certify &amp; Mark as Verified Official
+      </button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Grading System Summary -->
+<div class="card mb-4">
+  <div class="card-header">
+    <h2 class="card-title">Grading System &amp; Progression Policy Summary</h2>
+  </div>
+  <p class="text-sm mb-0">
+    {{ scheme.grading_system_summary|linebreaksbr }}
+  </p>
+</div>
+
+<!-- Associated Cohorts -->
+<div class="card mb-0">
+  <div class="card-header">
+    <h2 class="card-title">
+      Cohorts (Batches) Admitted Under This Scheme ({{ cohorts.count }})
     </h2>
-    <p style="font-size: 0.875rem; color: var(--text-main);">
-      {{ scheme.grading_system_summary|linebreaksbr }}
-    </p>
+    <span class="badge badge-neutral">Strict Scheme Preservation Rule Enforced</span>
   </div>
 
-  <!-- Associated Cohorts -->
-  <div style="border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-      <h2 style="font-size: 1rem; font-weight: 600; color: var(--primary);">
-        Cohorts (Batches) Admitted Under This Scheme ({{ cohorts.count }})
-      </h2>
-      <span class="badge badge-neutral" style="font-size: 0.75rem;">Strict Scheme Preservation Rule Enforced</span>
-    </div>
-
-    <div class="table-responsive">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Cohort Batch Name</th>
-            <th>Program</th>
-            <th>Admission Academic Year</th>
-            <th>Graduation Year</th>
-            <th>Outcome Framework</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for c in cohorts %}
-          <tr>
-            <td>
-              <a href="{% url 'institution:cohort_detail' c.pk %}" style="text-decoration: none; font-weight: 600; color: var(--primary);">
-                {{ c.name }}
-              </a>
-            </td>
-            <td>{{ c.program.code }}</td>
-            <td>{{ c.admission_academic_year.name }}</td>
-            <td>{{ c.expected_graduation_year }}</td>
-            <td>
-              <span class="badge {% if c.po_count == 11 %}badge-info{% else %}badge-neutral{% endif %}">
-                {{ c.po_count }} POs
-              </span>
-            </td>
-            <td>
-              <span class="badge {% if c.is_active %}badge-success{% else %}badge-neutral{% endif %}">
-                {% if c.is_active %}Active{% else %}Graduated / Inactive{% endif %}
-              </span>
-            </td>
-          </tr>
-          {% empty %}
-          <tr>
-            <td colspan="6" style="text-align: center; color: var(--text-muted); font-size: 0.8125rem; padding: 1.5rem;">
-              No cohorts currently linked to this scheme.
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Cohort Batch Name</th>
+          <th>Program</th>
+          <th>Admission Academic Year</th>
+          <th>Graduation Year</th>
+          <th>Outcome Framework</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in cohorts %}
+        <tr>
+          <td>
+            <a href="{% url 'institution:cohort_detail' c.pk %}" class="link-primary">
+              {{ c.name }}
+            </a>
+          </td>
+          <td>{{ c.program.code }}</td>
+          <td>{{ c.admission_academic_year.name }}</td>
+          <td>{{ c.expected_graduation_year }}</td>
+          <td>
+            <span class="badge {% if c.po_count == 11 %}badge-info{% else %}badge-neutral{% endif %}">
+              {{ c.po_count }} POs
+            </span>
+          </td>
+          <td>
+            <span class="badge {% if c.is_active %}badge-success{% else %}badge-neutral{% endif %}">
+              {% if c.is_active %}Active{% else %}Graduated / Inactive{% endif %}
+            </span>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="table-empty-cell">
+            No cohorts currently linked to this scheme.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
 </div>
 {% endblock %}

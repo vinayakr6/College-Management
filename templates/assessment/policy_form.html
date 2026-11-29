@@ -3,14 +3,16 @@
 {% block title %}{% if object %}Edit CIE Policy{% else %}New CIE Policy{% endif %} - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4" style="max-width: 800px; margin: 0 auto;">
-  <div style="border-bottom: 1px solid var(--color-border); padding-bottom: 1rem; margin-bottom: 1.5rem;">
-    <h2 style="margin: 0; font-size: 1.4rem; font-weight: 700;">
-      {% if object %}Edit CIE Policy: {{ object.name }}{% else %}Define Assessment CIE Policy{% endif %}
-    </h2>
-    <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
-      Configure versioned Continuous Internal Evaluation (CIE) calculation rules, component breakdowns, and passing thresholds.
-    </p>
+<div class="card form-shell mb-0">
+  <div class="card-header">
+    <div>
+      <h1 class="page-hero-title">
+        {% if object %}Edit CIE Policy: {{ object.name }}{% else %}Define Assessment CIE Policy{% endif %}
+      </h1>
+      <p class="card-subtitle">
+        Configure versioned Continuous Internal Evaluation (CIE) calculation rules, component breakdowns, and passing thresholds.
+      </p>
+    </div>
   </div>
 
   <form method="post">
@@ -20,78 +22,78 @@
     <div class="alert alert-danger mb-4">{{ form.non_field_errors }}</div>
     {% endif %}
 
-    <div class="form-group mb-3">
-      <label class="form-label" for="{{ form.name.id_for_label }}">Policy Title *</label>
+    <div class="form-group">
+      <label class="form-label" for="{{ form.name.id_for_label }}">Policy Title <span class="required">*</span></label>
       {{ form.name }}
-      {% if form.name.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.name.errors }}</div>{% endif %}
+      {% if form.name.errors %}<div class="form-error">{{ form.name.errors }}</div>{% endif %}
     </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+    <div class="form-row">
       <div class="form-group">
         <label class="form-label" for="{{ form.scheme.id_for_label }}">Regulation Scheme (Optional)</label>
         {{ form.scheme }}
-        <small style="color: var(--color-text-secondary);">Leave blank to serve as global institution-wide default</small>
-        {% if form.scheme.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.scheme.errors }}</div>{% endif %}
+        <small class="form-help">Leave blank to serve as global institution-wide default</small>
+        {% if form.scheme.errors %}<div class="form-error">{{ form.scheme.errors }}</div>{% endif %}
       </div>
       <div class="form-group">
-        <label class="form-label" for="{{ form.effective_from.id_for_label }}">Effective Date *</label>
+        <label class="form-label" for="{{ form.effective_from.id_for_label }}">Effective Date <span class="required">*</span></label>
         {{ form.effective_from }}
-        {% if form.effective_from.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.effective_from.errors }}</div>{% endif %}
+        {% if form.effective_from.errors %}<div class="form-error">{{ form.effective_from.errors }}</div>{% endif %}
       </div>
     </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+    <div class="form-row">
       <div class="form-group">
-        <label class="form-label" for="{{ form.max_cie_marks.id_for_label }}">Maximum CIE Marks *</label>
+        <label class="form-label" for="{{ form.max_cie_marks.id_for_label }}">Maximum CIE Marks <span class="required">*</span></label>
         {{ form.max_cie_marks }}
-        <small style="color: var(--color-text-secondary);">VTU standard is 50.00 marks</small>
-        {% if form.max_cie_marks.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.max_cie_marks.errors }}</div>{% endif %}
+        <small class="form-help">VTU standard is 50.00 marks</small>
+        {% if form.max_cie_marks.errors %}<div class="form-error">{{ form.max_cie_marks.errors }}</div>{% endif %}
       </div>
       <div class="form-group">
-        <label class="form-label" for="{{ form.min_cie_passing_marks.id_for_label }}">Minimum Passing Threshold *</label>
+        <label class="form-label" for="{{ form.min_cie_passing_marks.id_for_label }}">Minimum Passing Threshold <span class="required">*</span></label>
         {{ form.min_cie_passing_marks }}
-        <small style="color: var(--color-text-secondary);">VTU standard is 20.00 marks (40%)</small>
-        {% if form.min_cie_passing_marks.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.min_cie_passing_marks.errors }}</div>{% endif %}
+        <small class="form-help">VTU standard is 20.00 marks (40%)</small>
+        {% if form.min_cie_passing_marks.errors %}<div class="form-error">{{ form.min_cie_passing_marks.errors }}</div>{% endif %}
       </div>
     </div>
 
-    <div class="form-group mb-3">
-      <label class="form-label" for="{{ form.test_aggregation_rule.id_for_label }}">Internal Assessment Test Aggregation Rule *</label>
+    <div class="form-group">
+      <label class="form-label" for="{{ form.test_aggregation_rule.id_for_label }}">Internal Assessment Test Aggregation Rule <span class="required">*</span></label>
       {{ form.test_aggregation_rule }}
-      <small style="color: var(--color-text-secondary);">Select calculation method (e.g., Best 2 of 3 IA tests or Average of All Tests)</small>
-      {% if form.test_aggregation_rule.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.test_aggregation_rule.errors }}</div>{% endif %}
+      <small class="form-help">Select calculation method (e.g., Best 2 of 3 IA tests or Average of All Tests)</small>
+      {% if form.test_aggregation_rule.errors %}<div class="form-error">{{ form.test_aggregation_rule.errors }}</div>{% endif %}
     </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-3">
+    <div class="form-row">
       <div class="form-group">
-        <label class="form-label" for="{{ form.max_test_component_marks.id_for_label }}">Max Scaled Test Component *</label>
+        <label class="form-label" for="{{ form.max_test_component_marks.id_for_label }}">Max Scaled Test Component <span class="required">*</span></label>
         {{ form.max_test_component_marks }}
-        <small style="color: var(--color-text-secondary);">VTU typical: 30.00 marks</small>
-        {% if form.max_test_component_marks.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.max_test_component_marks.errors }}</div>{% endif %}
+        <small class="form-help">VTU typical: 30.00 marks</small>
+        {% if form.max_test_component_marks.errors %}<div class="form-error">{{ form.max_test_component_marks.errors }}</div>{% endif %}
       </div>
       <div class="form-group">
-        <label class="form-label" for="{{ form.max_aat_component_marks.id_for_label }}">Max Alternate Assessment (AAT) *</label>
+        <label class="form-label" for="{{ form.max_aat_component_marks.id_for_label }}">Max Alternate Assessment (AAT) <span class="required">*</span></label>
         {{ form.max_aat_component_marks }}
-        <small style="color: var(--color-text-secondary);">VTU typical: 20.00 marks (Assignments/Quizzes)</small>
-        {% if form.max_aat_component_marks.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.max_aat_component_marks.errors }}</div>{% endif %}
+        <small class="form-help">VTU typical: 20.00 marks (Assignments/Quizzes)</small>
+        {% if form.max_aat_component_marks.errors %}<div class="form-error">{{ form.max_aat_component_marks.errors }}</div>{% endif %}
       </div>
     </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="mb-4">
-      <div class="form-group">
-        <label class="form-label" for="{{ form.version.id_for_label }}">Version Number *</label>
+    <div class="form-row mb-4">
+      <div class="form-group mb-0">
+        <label class="form-label" for="{{ form.version.id_for_label }}">Version Number <span class="required">*</span></label>
         {{ form.version }}
-        {% if form.version.errors %}<div style="color: var(--color-danger); font-size: 0.85rem;">{{ form.version.errors }}</div>{% endif %}
+        {% if form.version.errors %}<div class="form-error">{{ form.version.errors }}</div>{% endif %}
       </div>
-      <div class="form-group" style="display: flex; align-items: center; padding-top: 1.8rem;">
-        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+      <div class="form-group d-flex items-center mt-4 mb-0">
+        <label class="form-check mb-0">
           {{ form.is_active }}
-          <span style="font-weight: 500;">Active Policy Status</span>
+          <span class="form-check-label font-semibold">Active Policy Status</span>
         </label>
       </div>
     </div>
 
-    <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+    <div class="form-actions">
       <a href="{% url 'assessment:policy_list' %}" class="btn btn-outline">Cancel</a>
       <button type="submit" class="btn btn-primary">Save CIE Policy</button>
     </div>

@@ -3,48 +3,46 @@
 {% block title %}Institutional Marks Ledger & Result Gazette - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Examination Marks Ledger & Gazette</h2>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
-        Institutional consolidated results gazette: track raw marks, CIE consolidation, committee moderation, approval states, and publication.
-      </p>
-    </div>
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <a href="{% url 'examinations:session_list' %}" class="btn btn-outline">Exam Sessions</a>
-      <a href="{% url 'examinations:eligibility_roster' %}" class="btn btn-outline">SEE Eligibility</a>
-      <a href="?{% if selected_session %}session={{ selected_session }}&{% endif %}{% if selected_dept %}department={{ selected_dept }}&{% endif %}{% if selected_sem %}semester={{ selected_sem }}&{% endif %}{% if selected_offering %}offering={{ selected_offering }}&{% endif %}export=csv" class="btn btn-outline">&#128190; Export Gazette (CSV)</a>
-    </div>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <h1 class="page-hero-title">Examination Marks Ledger &amp; Gazette</h1>
+    <p class="page-hero-sub">
+      Institutional consolidated results gazette: track raw marks, CIE consolidation, committee moderation, approval states, and publication.
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'examinations:session_list' %}" class="btn btn-outline btn-sm">Exam Sessions</a>
+    <a href="{% url 'examinations:eligibility_roster' %}" class="btn btn-outline btn-sm">SEE Eligibility</a>
+    <a href="?{% if selected_session %}session={{ selected_session }}&{% endif %}{% if selected_dept %}department={{ selected_dept }}&{% endif %}{% if selected_sem %}semester={{ selected_sem }}&{% endif %}{% if selected_offering %}offering={{ selected_offering }}&{% endif %}export=csv" class="btn btn-primary btn-sm">Export Gazette (CSV)</a>
   </div>
 </div>
 
 <!-- Metrics summary cards -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;" class="mb-4">
-  <div class="card" style="border-left: 4px solid var(--color-primary);">
-    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Total Exam Entries</div>
-    <div style="font-size: 1.8rem; font-weight: 700; margin-top: 0.25rem;">{{ total_results }}</div>
+<div class="metric-grid mb-4">
+  <div class="metric-card accent-purple">
+    <div class="metric-label">Total Exam Entries</div>
+    <div class="metric-value">{{ total_results }}</div>
   </div>
-  <div class="card" style="border-left: 4px solid #16a34a;">
-    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Passed</div>
-    <div style="font-size: 1.8rem; font-weight: 700; margin-top: 0.25rem; color: #16a34a;">{{ passed_count }}</div>
+  <div class="metric-card accent-green">
+    <div class="metric-label">Passed</div>
+    <div class="metric-value">{{ passed_count }}</div>
   </div>
-  <div class="card" style="border-left: 4px solid var(--color-danger);">
-    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Failed / Detained</div>
-    <div style="font-size: 1.8rem; font-weight: 700; margin-top: 0.25rem; color: var(--color-danger);">{{ failed_count }}</div>
+  <div class="metric-card accent-danger">
+    <div class="metric-label">Failed / Detained</div>
+    <div class="metric-value">{{ failed_count }}</div>
   </div>
-  <div class="card" style="border-left: 4px solid #d97706;">
-    <div style="color: var(--color-text-secondary); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Pending Moderation/Approval</div>
-    <div style="font-size: 1.8rem; font-weight: 700; margin-top: 0.25rem; color: #d97706;">{{ pending_approval_count }}</div>
+  <div class="metric-card accent-amber">
+    <div class="metric-label">Pending Moderation / Approval</div>
+    <div class="metric-value">{{ pending_approval_count }}</div>
   </div>
 </div>
 
 <!-- Filter Bar -->
-<div class="card mb-4" style="background-color: var(--color-surface);">
-  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
-    <div style="flex: 1; min-width: 180px;">
-      <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Exam Session</label>
-      <select name="session" class="form-select" onchange="this.form.submit()">
+<div class="card filter-card mb-4">
+  <form method="get" class="filter-grid">
+    <div class="filter-field">
+      <label class="form-label" for="id_session">Exam Session</label>
+      <select id="id_session" name="session" class="form-select" onchange="this.form.submit()">
         <option value="">All Active Sessions</option>
         {% for s in sessions %}
         <option value="{{ s.pk }}" {% if selected_session|stringformat:"s" == s.pk|stringformat:"s" %}selected{% endif %}>
@@ -54,9 +52,9 @@
       </select>
     </div>
 
-    <div style="flex: 1; min-width: 160px;">
-      <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Department</label>
-      <select name="department" class="form-select" onchange="this.form.submit()">
+    <div class="filter-field">
+      <label class="form-label" for="id_department">Department</label>
+      <select id="id_department" name="department" class="form-select" onchange="this.form.submit()">
         <option value="">All Departments</option>
         {% for d in departments %}
         <option value="{{ d.pk }}" {% if selected_dept|stringformat:"s" == d.pk|stringformat:"s" %}selected{% endif %}>
@@ -66,9 +64,9 @@
       </select>
     </div>
 
-    <div style="flex: 1; min-width: 140px;">
-      <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Semester</label>
-      <select name="semester" class="form-select" onchange="this.form.submit()">
+    <div class="filter-field">
+      <label class="form-label" for="id_semester">Semester</label>
+      <select id="id_semester" name="semester" class="form-select" onchange="this.form.submit()">
         <option value="">All Semesters</option>
         {% for sem in semesters %}
         <option value="{{ sem.pk }}" {% if selected_sem|stringformat:"s" == sem.pk|stringformat:"s" %}selected{% endif %}>
@@ -78,9 +76,9 @@
       </select>
     </div>
 
-    <div style="flex: 1.5; min-width: 220px;">
-      <label class="form-label" style="font-size: 0.85rem; font-weight: 600;">Course Offering</label>
-      <select name="offering" class="form-select" onchange="this.form.submit()">
+    <div class="filter-field-wide">
+      <label class="form-label" for="id_offering">Course Offering</label>
+      <select id="id_offering" name="offering" class="form-select" onchange="this.form.submit()">
         <option value="">All Course Offerings</option>
         {% for o in offerings %}
         <option value="{{ o.pk }}" {% if selected_offering|stringformat:"s" == o.pk|stringformat:"s" %}selected{% endif %}>
@@ -90,15 +88,15 @@
       </select>
     </div>
 
-    <div style="display: flex; gap: 0.5rem;">
-      <button type="submit" class="btn btn-primary">Filter</button>
-      <a href="{% url 'examinations:marks_ledger' %}" class="btn btn-outline">Reset</a>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="{% url 'examinations:marks_ledger' %}" class="btn btn-outline btn-sm">Reset</a>
     </div>
   </form>
 </div>
 
 <!-- Ledger Table -->
-<div class="card">
+<div class="card mb-0">
   {% if results %}
   <div class="table-responsive">
     <table class="table">
@@ -108,15 +106,15 @@
           <th>USN</th>
           <th>Student Name</th>
           <th>Course</th>
-          <th style="text-align: center;">CIE (50)</th>
-          <th style="text-align: center;">SEE (50)</th>
-          <th style="text-align: center;">Mod</th>
-          <th style="text-align: center;">Total (100)</th>
-          <th style="text-align: center;">Grade</th>
-          <th style="text-align: center;">GP</th>
-          <th style="text-align: center;">Result</th>
-          <th style="text-align: center;">Lifecycle State</th>
-          <th style="text-align: right;">Action</th>
+          <th class="text-center">CIE (50)</th>
+          <th class="text-center">SEE (50)</th>
+          <th class="text-center">Mod</th>
+          <th class="text-center">Total (100)</th>
+          <th class="text-center">Grade</th>
+          <th class="text-center">GP</th>
+          <th class="text-center">Result</th>
+          <th class="text-center">Lifecycle State</th>
+          <th class="text-right">Action</th>
         </tr>
       </thead>
       <tbody>
@@ -127,19 +125,19 @@
           <td><strong>{{ r.student.full_name }}</strong></td>
           <td>
             <strong>{{ r.course_offering.course.code }}</strong>
-            <div style="font-size: 0.8rem; color: var(--color-text-secondary);">Sec {{ r.course_offering.section.name|default:"All" }}</div>
+            <div class="text-xs text-muted">Sec {{ r.course_offering.section.name|default:"All" }}</div>
           </td>
-          <td style="text-align: center;">{{ r.cie_marks }}</td>
-          <td style="text-align: center;">{{ r.see_scaled_marks|default:"-" }}</td>
-          <td style="text-align: center;">
+          <td class="text-center">{{ r.cie_marks }}</td>
+          <td class="text-center">{{ r.see_scaled_marks|default:"-" }}</td>
+          <td class="text-center">
             {% if r.moderation_marks != 0 %}
-            <span style="color: #d97706; font-weight: 600;">+{{ r.moderation_marks }}</span>
+            <span class="text-warning font-semibold">+{{ r.moderation_marks }}</span>
             {% else %}
             -
             {% endif %}
           </td>
-          <td style="text-align: center;"><strong>{{ r.total_marks|default:"-" }}</strong></td>
-          <td style="text-align: center;">
+          <td class="text-center"><strong>{{ r.total_marks|default:"-" }}</strong></td>
+          <td class="text-center">
             {% if r.letter_grade %}
             <span class="badge {% if r.letter_grade == 'F' or r.letter_grade == 'AB' or r.letter_grade == 'NE' %}badge-danger{% else %}badge-success{% endif %}">
               {{ r.letter_grade }}
@@ -148,8 +146,8 @@
             -
             {% endif %}
           </td>
-          <td style="text-align: center;">{{ r.grade_point|default:"-" }}</td>
-          <td style="text-align: center;">
+          <td class="text-center">{{ r.grade_point|default:"-" }}</td>
+          <td class="text-center">
             {% if r.result_status == 'PASS' %}
             <span class="badge badge-success">PASS</span>
             {% elif r.result_status == 'FAIL' %}
@@ -160,18 +158,16 @@
             <span class="badge badge-danger">NE</span>
             {% endif %}
           </td>
-          <td style="text-align: center;">
+          <td class="text-center">
             <span class="badge {% if r.status == 'PUBLISHED' or r.status == 'LOCKED' %}badge-success{% elif r.status == 'APPROVED' %}badge-info{% elif r.status == 'MODERATED' %}badge-warning{% else %}badge-secondary{% endif %}">
               {{ r.get_status_display }}
             </span>
             {% if r.version > 1 %}
-            <small style="display: block; font-size: 0.75rem; color: var(--color-text-secondary);">v{{ r.version }}</small>
+            <small class="text-xs text-muted d-flex flex-col">v{{ r.version }}</small>
             {% endif %}
           </td>
-          <td style="text-align: right;">
-            <div style="display: inline-flex; gap: 0.25rem;">
-              <a href="{% url 'examinations:moderation_review' r.pk %}" class="btn btn-outline btn-sm" title="Review Moderation / Approve">Moderate</a>
-            </div>
+          <td class="text-right nowrap">
+            <a href="{% url 'examinations:moderation_review' r.pk %}" class="btn btn-outline btn-xs" title="Review Moderation / Approve">Moderate</a>
           </td>
         </tr>
         {% endfor %}
@@ -179,12 +175,10 @@
     </table>
   </div>
   {% else %}
-  <div style="text-align: center; padding: 2.5rem 1rem;">
-    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 0.5rem;">
-      No examination marks records match your search criteria.
-    </p>
-    <p style="font-size: 0.85rem; color: var(--color-text-secondary);">
-      To register exam scores, select an examination session and use the course marks entry interface.
+  <div class="empty-state">
+    <div class="empty-state-title">No Examination Records Found</div>
+    <p class="empty-state-sub">
+      No examination marks records match your search criteria. Select an examination session and use the course marks entry interface.
     </p>
   </div>
   {% endif %}

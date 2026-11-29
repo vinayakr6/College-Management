@@ -7,69 +7,68 @@
 <style>
 @media print {
   body { background: #ffffff !important; color: #000000 !important; font-size: 10pt; }
-  .navbar, .footer, .btn, .alert-container, .no-print { display: none !important; }
+  .navbar, .sidebar, .topbar, .footer, .btn, .alert-container, .no-print { display: none !important; }
   .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 2rem !important; }
   .table { width: 100% !important; border-collapse: collapse !important; }
   .table th, .table td { border: 1px solid #000 !important; padding: 4px 6px !important; font-size: 8.5pt !important; }
   .print-page-break { page-break-before: always; }
 }
-.sar-table th { background: #f1f5f9; text-align: center; vertical-align: middle; }
-.sar-table td { text-align: center; vertical-align: middle; }
-.sar-table td.text-left { text-align: left; }
+.sar-row-avg td { background: #E2E8F0; font-weight: 700; }
+.sar-row-direct td { background: #E0F2FE; font-weight: 700; }
+.sar-row-indirect td { background: #F8FAFC; font-weight: 700; }
+.sar-row-overall td { background: #DCFCE7; font-weight: 800; font-size: 0.85rem; }
+.sar-row-target td { background: #FFFFFF; font-weight: 700; }
+.sar-row-gap td { background: #FFFBEB; font-weight: 700; }
 </style>
 {% endblock %}
 
 {% block content %}
 <!-- Top Header & Action Controls -->
-<div class="card mb-4 no-print">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">{{ snapshot.title }}</h1>
-        <span class="badge badge-info">v{{ snapshot.version }}</span>
-        <span class="badge {{ snapshot.status|co_attainment_badge }}">{{ snapshot.get_status_display }}</span>
-        {% if snapshot.is_locked %}
-        <span class="badge badge-success">🔒 Locked &amp; Frozen</span>
-        {% endif %}
-      </div>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
-        Cycle: <strong>{{ snapshot.cycle.name }}</strong> &bull; Scheme: <strong>{{ snapshot.cycle.scheme.name }}</strong>
-        &bull; Framework: <strong>{{ snapshot.cycle.scheme.get_outcome_framework_display }}</strong>
-        &bull; CAY: <strong>{{ snapshot.cycle.cay_academic_year.name }}</strong>
-      </p>
+<div class="page-hero no-print">
+  <div class="page-hero-info">
+    <div class="d-flex items-center flex-wrap gap-2 mb-1">
+      <h1 class="page-hero-title">{{ snapshot.title }}</h1>
+      <span class="badge badge-info">v{{ snapshot.version }}</span>
+      <span class="badge {{ snapshot.status|co_attainment_badge }}">{{ snapshot.get_status_display }}</span>
+      {% if snapshot.is_locked %}
+      <span class="badge badge-success">Locked &amp; Frozen</span>
+      {% endif %}
     </div>
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <a href="{% url 'nba:cycle_detail' pk=snapshot.cycle.pk %}" class="btn btn-outline">&larr; Cycle Overview</a>
-      <button onclick="window.print()" class="btn btn-outline">🖨️ Print / Save PDF</button>
-      <div class="dropdown" style="display: inline-block;">
-        <a href="{% url 'nba:sar_export_csv' pk=snapshot.pk table_name='table_3_1_3' %}" class="btn btn-outline btn-sm">CSV Table 3.1.3</a>
-        <a href="{% url 'nba:sar_export_csv' pk=snapshot.pk table_name='table_3_2_2' %}" class="btn btn-outline btn-sm">CSV Table 3.2.2</a>
-        <a href="{% url 'nba:sar_export_csv' pk=snapshot.pk table_name='table_3_3_2' %}" class="btn btn-outline btn-sm">CSV Table 3.3.2</a>
-      </div>
-    </div>
+    <p class="page-hero-sub">
+      Cycle: <strong>{{ snapshot.cycle.name }}</strong> &bull; Scheme: <strong>{{ snapshot.cycle.scheme.name }}</strong>
+      &bull; Framework: <strong>{{ snapshot.cycle.scheme.get_outcome_framework_display }}</strong>
+      &bull; CAY: <strong>{{ snapshot.cycle.cay_academic_year.name }}</strong>
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'nba:cycle_detail' pk=snapshot.cycle.pk %}" class="btn btn-outline btn-sm">&larr; Cycle Overview</a>
+    <button onclick="window.print()" class="btn btn-primary btn-sm">Print / Save PDF</button>
+    <a href="{% url 'nba:sar_export_csv' pk=snapshot.pk table_name='table_3_1_3' %}" class="btn btn-outline btn-sm">CSV 3.1.3</a>
+    <a href="{% url 'nba:sar_export_csv' pk=snapshot.pk table_name='table_3_2_2' %}" class="btn btn-outline btn-sm">CSV 3.2.2</a>
+    <a href="{% url 'nba:sar_export_csv' pk=snapshot.pk table_name='table_3_3_2' %}" class="btn btn-outline btn-sm">CSV 3.3.2</a>
   </div>
 </div>
 
 <!-- Missing Data Warnings Banner -->
 {% if warnings %}
-<div class="card mb-4 no-print" style="border-left: 4px solid #dc2626; background: #fef2f2;">
-  <div style="display: flex; justify-content: space-between; align-items: center;">
+<div class="card card-accent-danger mb-4 no-print">
+  <div class="card-header">
     <div>
-      <h3 style="margin: 0; font-size: 1rem; font-weight: 700; color: #991b1b;">
-        ⚠️ Identified Data Gaps ({{ warnings|length }} Warning{{ warnings|length|pluralize }})
-      </h3>
-      <p style="color: #7f1d1d; font-size: 0.8125rem; margin: 0.25rem 0 0 0;">
+      <h2 class="card-title text-danger">
+        Identified Data Gaps ({{ warnings|length }} Warning{{ warnings|length|pluralize }})
+      </h2>
+      <p class="card-subtitle text-danger">
         Zero Fake Metrics Rule: Historical and outcome gaps are honestly highlighted. Never fabricate numbers.
       </p>
     </div>
-    <a href="{% url 'nba:sar_export_csv' pk=snapshot.pk table_name='warnings' %}" class="btn btn-outline btn-sm" style="border-color: #f87171; color: #991b1b;">
+    <a href="{% url 'nba:sar_export_csv' pk=snapshot.pk table_name='warnings' %}" class="btn btn-outline btn-danger-outline btn-sm">
       Download Gap CSV
     </a>
   </div>
-  <div style="margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem;">
+  <div class="d-flex flex-col gap-2">
     {% for w in warnings %}
-    <div style="font-size: 0.8125rem; background: #ffffff; padding: 0.5rem 0.75rem; border-radius: 4px; border: 1px solid #fecaca;">
-      <strong style="color: #b91c1c;">[{{ w.severity }}] {{ w.title }}:</strong> {{ w.details }}
+    <div class="sar-gap-item">
+      <strong class="text-danger">[{{ w.severity }}] {{ w.title }}:</strong> {{ w.details }}
     </div>
     {% endfor %}
   </div>
@@ -77,14 +76,14 @@
 {% endif %}
 
 <!-- Printable Formal NBA SAR Cover Header -->
-<div class="card mb-4" style="text-align: center; padding: 1.5rem; border: 1px solid var(--color-border);">
-  <h2 style="margin: 0; font-size: 1.25rem; font-weight: 800; text-transform: uppercase;">
-    National Board of Accreditation (NBA) - Self-Assessment Report (SAR)
+<div class="card sar-cover mb-4">
+  <h2 class="sar-cover-title">
+    National Board of Accreditation (NBA) &ndash; Self-Assessment Report (SAR)
   </h2>
-  <h3 style="margin: 0.25rem 0 0 0; font-size: 1.1rem; color: var(--color-primary); font-weight: 700;">
+  <h3 class="sar-cover-sub">
     Criterion 3: Course Outcomes and Program Outcomes (120 Marks)
   </h3>
-  <div style="font-size: 0.875rem; color: var(--color-text-secondary); margin-top: 0.5rem;">
+  <div class="text-sm text-muted mt-2">
     Program: <strong>{{ snapshot.cycle.program.name }} ({{ snapshot.cycle.program.code }})</strong> &bull;
     Regulation Scheme: <strong>{{ snapshot.cycle.scheme.name }}</strong> &bull;
     Outcome Framework: <strong>{{ snapshot.cycle.scheme.get_outcome_framework_display }}</strong> &bull;
@@ -96,26 +95,28 @@
 <!-- NBA Sub-Criterion 3.1: Course Outcomes and Articulation Matrix -->
 <!-- ========================================== -->
 <div class="card mb-4">
-  <h3 style="font-size: 1.15rem; font-weight: 700; border-bottom: 2px solid var(--color-border); padding-bottom: 0.5rem; margin-bottom: 1rem;">
-    3.1 Establish the correlation between the courses and the Program Outcomes (POs) &amp; PSOs (20 Marks)
-  </h3>
+  <div class="card-header">
+    <h2 class="card-title">
+      3.1 Establish the correlation between the courses and the Program Outcomes (POs) &amp; PSOs (20 Marks)
+    </h2>
+  </div>
 
   <!-- Table B.3.1.1: Course Outcomes -->
-  <div style="margin-bottom: 1.5rem;">
-    <h4 style="font-size: 1rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.5rem;">
+  <div class="mb-4">
+    <h3 class="feed-item-title mb-2">
       Table B.3.1.1: Course Outcomes (COs) for Sample Courses with Blooms Taxonomy Levels
-    </h4>
+    </h3>
     <div class="table-responsive">
-      <table class="table table-bordered sar-table" style="font-size: 0.8125rem;">
+      <table class="table table-bordered table-sm sar-table">
         <thead>
           <tr>
-            <th style="width: 100px;">Course Code</th>
+            <th>Course Code</th>
             <th>Course Title</th>
-            <th style="width: 70px;">CO Code</th>
-            <th style="width: 90px;">Bloom's Level</th>
+            <th>CO Code</th>
+            <th>Bloom's Level</th>
             <th>Course Outcome Measurable Statement</th>
-            <th style="width: 80px;">Target %</th>
-            <th style="width: 80px;">Target Level</th>
+            <th>Target %</th>
+            <th>Target Level</th>
           </tr>
         </thead>
         <tbody>
@@ -131,7 +132,7 @@
           </tr>
           {% empty %}
           <tr>
-            <td colspan="7" style="color: var(--color-text-secondary); padding: 1.5rem;">No CO records compiled.</td>
+            <td colspan="7" class="table-empty-cell">No CO records compiled.</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -140,18 +141,18 @@
   </div>
 
   <!-- Table B.3.1.2: Sample CO-PO Articulation Matrix -->
-  <div style="margin-bottom: 1.5rem;">
-    <h4 style="font-size: 1rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.5rem;">
+  <div class="mb-4">
+    <h3 class="feed-item-title mb-2">
       Table B.3.1.2: CO-PO / CO-PSO Articulation Matrix with Pedagogical Justifications
-    </h4>
+    </h3>
     <div class="table-responsive">
-      <table class="table table-bordered sar-table" style="font-size: 0.8125rem;">
+      <table class="table table-bordered table-sm sar-table">
         <thead>
           <tr>
-            <th style="width: 100px;">Course Code</th>
-            <th style="width: 70px;">CO Code</th>
-            <th style="width: 80px;">Target</th>
-            <th style="width: 90px;">Correlation Level</th>
+            <th>Course Code</th>
+            <th>CO Code</th>
+            <th>Target</th>
+            <th>Correlation Level</th>
             <th>Pedagogical Justification</th>
           </tr>
         </thead>
@@ -170,7 +171,7 @@
           </tr>
           {% empty %}
           <tr>
-            <td colspan="5" style="color: var(--color-text-secondary); padding: 1.5rem;">No mapping records compiled.</td>
+            <td colspan="5" class="table-empty-cell">No mapping records compiled.</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -180,22 +181,22 @@
 
   <!-- Table B.3.1.3: Program-Level Course-PO Matrix (All Courses across Curriculum) -->
   <div>
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-      <h4 style="font-size: 1rem; font-weight: 700; color: var(--color-primary); margin: 0;">
+    <div class="d-flex justify-between items-center flex-wrap gap-2 mb-2">
+      <h3 class="feed-item-title">
         Table B.3.1.3: Program Articulation Matrix (All Courses &times; All POs &amp; PSOs)
-      </h4>
+      </h3>
       <span class="badge {% if table_data.is_11_po %}badge-success{% else %}badge-neutral{% endif %}">
         {% if table_data.is_11_po %}Strict 11-PO Framework Enforced{% else %}12-PO Framework Preserved{% endif %}
       </span>
     </div>
     <div class="table-responsive">
-      <table class="table table-bordered sar-table" style="font-size: 0.775rem;">
+      <table class="table table-bordered table-sm sar-table">
         <thead>
           <tr>
-            <th style="width: 90px;">Course Code</th>
-            <th class="text-left" style="min-width: 180px;">Course Title</th>
+            <th>Course Code</th>
+            <th class="text-left">Course Title</th>
             {% for h in table_data.all_headers %}
-            <th style="min-width: 40px; background: {% if 'PSO' in h %}#fef3c7{% else %}#f1f5f9{% endif %};">
+            <th {% if 'PSO' in h %}class="th-pso-amber"{% endif %}>
               {{ h }}
             </th>
             {% endfor %}
@@ -212,11 +213,11 @@
           </tr>
           {% empty %}
           <tr>
-            <td colspan="15" style="color: var(--color-text-secondary); padding: 1.5rem;">No curriculum articulation data found.</td>
+            <td colspan="15" class="table-empty-cell">No curriculum articulation data found.</td>
           </tr>
           {% endfor %}
           <!-- Average Program Articulation Row -->
-          <tr style="background: #e2e8f0; font-weight: 700;">
+          <tr class="sar-row-avg">
             <td colspan="2" class="text-left">Average Program Articulation</td>
             {% for h in table_data.all_headers %}
             <td>{{ table_data.table_3_1_3_averages|dict_get:h }}</td>
@@ -232,20 +233,20 @@
 <!-- NBA Sub-Criterion 3.2: Attainment of Course Outcomes -->
 <!-- ========================================== -->
 <div class="card mb-4 print-page-break">
-  <h3 style="font-size: 1.15rem; font-weight: 700; border-bottom: 2px solid var(--color-border); padding-bottom: 0.5rem; margin-bottom: 1rem;">
-    3.2 Attainment of Course Outcomes (50 Marks)
-  </h3>
-
-  <div style="font-size: 0.825rem; color: var(--color-text-secondary); margin-bottom: 1rem;">
-    <strong>Assessment Tools:</strong> Direct Assessment (CIE + SEE) weighted per institutional policy (80% Direct / 20% Indirect).
-    Target Benchmark set at <strong>2.50</strong> on the 3-point NBA Rubric Scale.
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">3.2 Attainment of Course Outcomes (50 Marks)</h2>
+      <p class="card-subtitle">
+        Direct Assessment (CIE + SEE) weighted per institutional policy (80% Direct / 20% Indirect). Target Benchmark: <strong>2.50</strong> / 3.0.
+      </p>
+    </div>
   </div>
 
-  <h4 style="font-size: 1rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.5rem;">
+  <h3 class="feed-item-title mb-2">
     Table B.3.2.2: Course Outcome Attainment Record of all Courses
-  </h4>
+  </h3>
   <div class="table-responsive">
-    <table class="table table-bordered sar-table" style="font-size: 0.8125rem;">
+    <table class="table table-bordered table-sm sar-table">
       <thead>
         <tr>
           <th>Course Code</th>
@@ -268,7 +269,7 @@
           <td>{{ row.target_benchmark }}</td>
           <td>
             {% if row.is_attained %}
-            <span class="badge badge-success">✓ Attained</span>
+            <span class="badge badge-success">&#10003; Attained</span>
             {% elif row.status == 'NOT_CALCULATED' %}
             <span class="badge badge-danger">Missing Run</span>
             {% else %}
@@ -278,7 +279,7 @@
         </tr>
         {% empty %}
         <tr>
-          <td colspan="7" style="color: var(--color-text-secondary); padding: 1.5rem;">No course attainment records compiled.</td>
+          <td colspan="7" class="table-empty-cell">No course attainment records compiled.</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -290,26 +291,26 @@
 <!-- NBA Sub-Criterion 3.3: Attainment of POs and PSOs -->
 <!-- ========================================== -->
 <div class="card mb-4 print-page-break">
-  <h3 style="font-size: 1.15rem; font-weight: 700; border-bottom: 2px solid var(--color-border); padding-bottom: 0.5rem; margin-bottom: 1rem;">
-    3.3 Attainment of Program Outcomes &amp; Program Specific Outcomes (50 Marks)
-  </h3>
-
-  <div style="font-size: 0.825rem; color: var(--color-text-secondary); margin-bottom: 1rem;">
-    <strong>Calculation Methodology:</strong> Overall PO Attainment = (80% &times; Direct PO Attainment) + (20% &times; Indirect Survey Attainment).
-    Benchmark Target Level = <strong>2.50 / 3.00</strong>.
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">3.3 Attainment of Program Outcomes &amp; Program Specific Outcomes (50 Marks)</h2>
+      <p class="card-subtitle">
+        Overall PO Attainment = (80% &times; Direct PO Attainment) + (20% &times; Indirect Survey Attainment). Benchmark Target: <strong>2.50 / 3.00</strong>.
+      </p>
+    </div>
   </div>
 
-  <h4 style="font-size: 1rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.5rem;">
+  <h3 class="feed-item-title mb-2">
     Table B.3.3.2: Program Outcomes and PSOs Evaluation Summary Matrix
-  </h4>
+  </h3>
   <div class="table-responsive">
-    <table class="table table-bordered sar-table" style="font-size: 0.775rem;">
+    <table class="table table-bordered table-sm sar-table">
       <thead>
         <tr>
-          <th style="width: 100px;">Course Code</th>
-          <th class="text-left" style="min-width: 180px;">Course Title</th>
+          <th>Course Code</th>
+          <th class="text-left">Course Title</th>
           {% for h in table_data.table_3_3_2.headers %}
-          <th style="min-width: 45px; background: {% if 'PSO' in h %}#fef3c7{% else %}#f1f5f9{% endif %};">
+          <th {% if 'PSO' in h %}class="th-pso-amber"{% endif %}>
             {{ h }}
           </th>
           {% endfor %}
@@ -327,7 +328,7 @@
         {% endfor %}
 
         <!-- Direct Attainment Row -->
-        <tr style="background: #e0f2fe; font-weight: 700;">
+        <tr class="sar-row-direct">
           <td colspan="2" class="text-left">Direct PO Attainment (80% Weight)</td>
           {% for h in table_data.table_3_3_2.headers %}
           <td>{{ table_data.table_3_3_2.direct_attainment|dict_get:h }}</td>
@@ -335,7 +336,7 @@
         </tr>
 
         <!-- Indirect Survey Row -->
-        <tr style="background: #f8fafc; font-weight: 700;">
+        <tr class="sar-row-indirect">
           <td colspan="2" class="text-left">Indirect PO Attainment (20% Survey Weight)</td>
           {% for h in table_data.table_3_3_2.headers %}
           <td>{{ table_data.table_3_3_2.indirect_attainment|dict_get:h }}</td>
@@ -343,7 +344,7 @@
         </tr>
 
         <!-- Overall Attainment Row -->
-        <tr style="background: #dcfce7; font-weight: 800; font-size: 0.85rem;">
+        <tr class="sar-row-overall">
           <td colspan="2" class="text-left">Overall PO Attainment: (0.8 &times; Direct) + (0.2 &times; Indirect)</td>
           {% for h in table_data.table_3_3_2.headers %}
           <td>{{ table_data.table_3_3_2.overall_attainment|dict_get:h }}</td>
@@ -351,7 +352,7 @@
         </tr>
 
         <!-- Target Benchmark Row -->
-        <tr style="background: #ffffff; font-weight: 700;">
+        <tr class="sar-row-target">
           <td colspan="2" class="text-left">Target Benchmark</td>
           {% for h in table_data.table_3_3_2.headers %}
           <td>{{ table_data.table_3_3_2.target_benchmark }}</td>
@@ -359,7 +360,7 @@
         </tr>
 
         <!-- Attainment Gap Row -->
-        <tr style="background: #fffbeb; font-weight: 700;">
+        <tr class="sar-row-gap">
           <td colspan="2" class="text-left">Attainment Gap (Benchmark - Attained)</td>
           {% for h in table_data.table_3_3_2.headers %}
           <td>{{ table_data.table_3_3_2.attainment_gap|dict_get:h }}</td>
@@ -373,63 +374,60 @@
 <!-- ========================================== -->
 <!-- Peer Review Sign-Off & Governance Workflow -->
 <!-- ========================================== -->
-<div class="card mb-4 no-print">
+<div class="card mb-0 no-print">
   <div class="card-header">
-    <h3 class="card-title" style="margin: 0;">Accreditation Peer Review &amp; Formal Institutional Sign-Off</h3>
-    <span style="font-size: 0.8125rem; color: var(--color-text-secondary);">
-      Mandatory human verification per NBA &amp; IQAC guidelines
-    </span>
+    <div>
+      <h2 class="card-title">Accreditation Peer Review &amp; Formal Institutional Sign-Off</h2>
+      <p class="card-subtitle">Mandatory human verification per NBA &amp; IQAC guidelines</p>
+    </div>
   </div>
 
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+  <div class="dash-grid-2">
     <!-- Peer Review Form (if not locked) -->
     {% if not snapshot.is_locked %}
-    <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--border-radius); border: 1px solid var(--color-border);">
-      <h4 style="margin: 0 0 0.75rem 0; font-size: 0.95rem; font-weight: 700;">Submit Peer Review Sign-Off</h4>
+    <div class="card filter-card mb-0">
+      <h3 class="card-title mb-3">Submit Peer Review Sign-Off</h3>
       <form method="post" action="{% url 'nba:sar_review' pk=snapshot.pk %}">
         {% csrf_token %}
-        <div style="margin-bottom: 0.75rem;">
-          <label style="display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.25rem;">Action / Verdict *</label>
+        <div class="form-group">
+          <label class="form-label">Action / Verdict *</label>
           {{ review_form.action }}
         </div>
-        <div style="margin-bottom: 0.75rem;">
-          <label style="display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.25rem;">Evaluation Critique &amp; Remarks *</label>
+        <div class="form-group">
+          <label class="form-label">Evaluation Critique &amp; Remarks *</label>
           {{ review_form.comments }}
         </div>
         <button type="submit" class="btn btn-primary btn-sm">Record Peer Review Decision</button>
       </form>
     </div>
     {% else %}
-    <div class="alert alert-success" style="display: flex; align-items: center; gap: 0.75rem;">
-      <span style="font-size: 1.5rem;">🔒</span>
+    <div class="alert alert-success mb-0">
       <div>
-        <strong>Report Permanently Frozen &amp; Approved</strong><br>
-        <span style="font-size: 0.8125rem;">Approved by {{ snapshot.approved_by.get_full_name|default:snapshot.approved_by.username }} on {{ snapshot.approved_at|date:"d M Y, H:i" }}. Mutating this snapshot is strictly blocked.</span>
+        <strong>Report Permanently Frozen &amp; Approved</strong>
+        <div class="text-xs mt-1">
+          Approved by {{ snapshot.approved_by.get_full_name|default:snapshot.approved_by.username }} on {{ snapshot.approved_at|date:"d M Y, H:i" }}. Mutating this snapshot is strictly blocked.
+        </div>
       </div>
     </div>
     {% endif %}
 
     <!-- Audit History of Peer Reviews -->
     <div>
-      <h4 style="margin: 0 0 0.75rem 0; font-size: 0.95rem; font-weight: 700;">Governance Review History</h4>
-      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+      <h3 class="card-title mb-3">Governance Review History</h3>
+      <div class="feed-list">
         {% for r in peer_reviews %}
-        <div style="background: #ffffff; border: 1px solid var(--color-border); padding: 0.75rem; border-radius: var(--border-radius);">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <strong style="font-size: 0.875rem;">{{ r.reviewer.get_full_name|default:r.reviewer.username }} ({{ r.reviewer_role }})</strong>
+        <div class="feed-item">
+          <div class="feed-item-row">
+            <strong class="feed-item-title">{{ r.reviewer.get_full_name|default:r.reviewer.username }} ({{ r.reviewer_role }})</strong>
             <span class="badge badge-info">{{ r.get_action_display }}</span>
           </div>
-          <p style="font-size: 0.8125rem; margin: 0.25rem 0 0 0; color: var(--color-text-primary);">
-            {{ r.comments }}
-          </p>
-          <div style="font-size: 0.75rem; color: var(--color-text-secondary); margin-top: 0.25rem;">
-            {{ r.created_at|date:"d M Y, H:i" }}
-          </div>
+          <p class="text-sm text-main mt-1 mb-0">{{ r.comments }}</p>
+          <div class="feed-item-meta">{{ r.created_at|date:"d M Y, H:i" }}</div>
         </div>
         {% empty %}
-        <p style="color: var(--color-text-secondary); font-size: 0.8125rem;">
-          No peer reviews submitted for this snapshot version yet.
-        </p>
+        <div class="empty-state">
+          <p class="empty-state-sub mb-0">No peer reviews submitted for this snapshot version yet.</p>
+        </div>
         {% endfor %}
       </div>
     </div>

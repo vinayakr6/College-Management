@@ -24,6 +24,13 @@ SECRET_KEY = os.environ.get(
 
 DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
+# Explicit development-only toggle for quick-login helper buttons on /login/.
+# Strictly disabled in production (whenever DEBUG is False or flag is not opted in).
+ENABLE_DEV_QUICK_LOGIN = (
+    DEBUG
+    and os.environ.get('ENABLE_DEV_QUICK_LOGIN', 'False').lower() in ('true', '1', 'yes')
+)
+
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get('ALLOWED_HOSTS', '127.0.0.1,localhost,testserver').split(',')

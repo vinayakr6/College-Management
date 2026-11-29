@@ -3,36 +3,34 @@
 {% block title %}Laboratories - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Institutional Laboratories</h1>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">Department laboratories, seating capacity, safety compliance audits, and equipment inventory.</p>
-    </div>
-    <div style="display: flex; gap: 0.5rem;">
-      <a href="{% url 'library:dashboard' %}" class="btn btn-outline">&larr; Library &amp; Lab Dashboard</a>
-      {% if can_manage %}<a href="{% url 'library:lab_add' %}" class="btn btn-primary">+ Register Laboratory</a>{% endif %}
-    </div>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <h1 class="page-hero-title">Institutional Laboratories</h1>
+    <p class="page-hero-sub">Department laboratories, seating capacity, safety compliance audits, and equipment inventory.</p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'library:dashboard' %}" class="btn btn-outline btn-sm">&larr; Library &amp; Lab Dashboard</a>
+    {% if can_manage %}<a href="{% url 'library:lab_add' %}" class="btn btn-primary btn-sm">+ Register Laboratory</a>{% endif %}
   </div>
 </div>
 
-<div class="card">
+<div class="card mb-0">
   <div class="table-responsive">
     <table class="table table-striped">
-      <thead><tr><th>Lab Code</th><th>Name</th><th>Department</th><th>Room &amp; Capacity</th><th>In-Charge</th><th>Safety Status</th><th>Dossier</th></tr></thead>
+      <thead><tr><th>Lab Code</th><th>Name</th><th>Department</th><th>Room &amp; Capacity</th><th>In-Charge</th><th>Safety Status</th><th class="text-right">Dossier</th></tr></thead>
       <tbody>
         {% for lab in labs %}
         <tr>
           <td><strong>{{ lab.lab_code }}</strong></td>
-          <td><a href="{% url 'library:lab_detail' pk=lab.pk %}" style="font-weight: 600;">{{ lab.name }}</a></td>
+          <td><a href="{% url 'library:lab_detail' pk=lab.pk %}" class="link-primary">{{ lab.name }}</a></td>
           <td>{{ lab.department.code }}</td>
           <td>{{ lab.room_number }} (Cap: {{ lab.seating_capacity }})</td>
           <td>{{ lab.in_charge.get_full_name|default:lab.in_charge.username }}</td>
           <td><span class="badge {% if lab.safety_compliance_status == 'COMPLIANT' %}badge-success{% else %}badge-warning{% endif %}">{{ lab.get_safety_compliance_status_display }}</span></td>
-          <td><a href="{% url 'library:lab_detail' pk=lab.pk %}" class="btn btn-outline btn-sm">Equipment &amp; Logs &rarr;</a></td>
+          <td class="text-right nowrap"><a href="{% url 'library:lab_detail' pk=lab.pk %}" class="btn btn-outline btn-xs">Equipment &amp; Logs &rarr;</a></td>
         </tr>
         {% empty %}
-        <tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No laboratories registered.</td></tr>
+        <tr><td colspan="7" class="table-empty-cell">No laboratories registered.</td></tr>
         {% endfor %}
       </tbody>
     </table>

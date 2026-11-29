@@ -127,7 +127,7 @@
             {% elif b.status == 'VALIDATED' %}
               <span class="badge badge-info">Validated (Dry-Run)</span>
             {% elif b.status == 'MAPPED' %}
-              <span class="badge" style="background: #e0e7ff; color: #4338ca;">Mapped</span>
+              <span class="badge badge-primary">Mapped</span>
             {% elif b.status == 'PENDING' %}
               <span class="badge badge-warning">Pending Mapping</span>
             {% else %}
@@ -135,33 +135,33 @@
             {% endif %}
           </td>
           <td>
-            <div style="font-size: 0.85rem;">
+            <div class="text-sm">
               <strong>{{ b.imported_rows }}</strong> / {{ b.total_rows }} imported
             </div>
             {% if b.error_rows > 0 or b.duplicate_rows > 0 %}
-            <div style="font-size: 0.75rem; color: #ef4444;">
+            <div class="text-xs text-danger">
               {{ b.error_rows }} errors, {{ b.duplicate_rows }} duplicates
             </div>
             {% endif %}
           </td>
           <td>
-            <div style="font-size: 0.85rem;">{{ b.created_by.get_full_name|default:b.created_by.username }}</div>
-            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ b.created_at|date:"M d, Y" }}</div>
+            <div class="text-sm">{{ b.created_by.get_full_name|default:b.created_by.username }}</div>
+            <div class="text-xs text-muted">{{ b.created_at|date:"M d, Y" }}</div>
           </td>
           <td>
-            <div style="display: flex; gap: 0.35rem; align-items: center;">
+            <div class="d-flex gap-1 items-center">
               {% if b.status == 'PENDING' %}
-              <a href="{% url 'historical_import:batch_mapping' pk=b.pk %}" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">Map Columns</a>
+              <a href="{% url 'historical_import:batch_mapping' pk=b.pk %}" class="btn btn-outline btn-xs">Map Columns</a>
               {% elif b.status == 'MAPPED' or b.status == 'VALIDATED' %}
-              <a href="{% url 'historical_import:batch_dry_run' pk=b.pk %}" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">Dry-Run</a>
+              <a href="{% url 'historical_import:batch_dry_run' pk=b.pk %}" class="btn btn-outline btn-xs">Dry-Run</a>
               {% endif %}
-              <a href="{% url 'historical_import:batch_detail' pk=b.pk %}" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">View</a>
+              <a href="{% url 'historical_import:batch_detail' pk=b.pk %}" class="btn btn-outline btn-xs">View</a>
             </div>
           </td>
         </tr>
         {% empty %}
         <tr>
-          <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--color-text-secondary);">
+          <td colspan="8" class="table-empty-cell">
             No historical migration batches found. Click <strong>+ Upload New Migration Batch</strong> to begin importing historical records.
           </td>
         </tr>
@@ -171,13 +171,13 @@
   </div>
 
   {% if is_paginated %}
-  <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.5rem;">
+  <div class="pagination-bar pagination-bar-center">
     {% if page_obj.has_previous %}
-    <a href="?page={{ page_obj.previous_page_number }}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-outline">&laquo; Previous</a>
+    <a href="?page={{ page_obj.previous_page_number }}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-outline btn-sm">&laquo; Previous</a>
     {% endif %}
-    <span style="padding: 0.5rem 1rem; color: var(--color-text-secondary);">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <span class="pagination-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
     {% if page_obj.has_next %}
-    <a href="?page={{ page_obj.next_page_number }}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-outline">Next &raquo;</a>
+    <a href="?page={{ page_obj.next_page_number }}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-outline btn-sm">Next &raquo;</a>
     {% endif %}
   </div>
   {% endif %}

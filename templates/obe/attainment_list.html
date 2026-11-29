@@ -3,47 +3,47 @@
 {% block title %}Course Attainment Runs - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Course Attainment Calculation Runs</h2>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
-        Traceable, immutable calculation runs linking student assessments, direct scores, indirect surveys, and the PO/PSO matrix.
-      </p>
-    </div>
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <a href="{% url 'obe:dashboard' %}" class="btn btn-outline">&larr; OBE Dashboard</a>
-    </div>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <h1 class="page-hero-title">Course Attainment Calculation Runs</h1>
+    <p class="page-hero-sub">
+      Traceable, immutable calculation runs linking student assessments, direct scores, indirect surveys, and the PO/PSO matrix.
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'obe:dashboard' %}" class="btn btn-outline btn-sm">&larr; OBE Dashboard</a>
   </div>
 </div>
 
 <!-- Trigger New Calculation Card -->
-<div class="card mb-4" style="background-color: var(--color-surface);">
-  <h3 style="margin: 0 0 0.75rem 0; font-size: 1.1rem; font-weight: 700;">Calculate Attainment for Course Offering</h3>
-  <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+<div class="card filter-card mb-4">
+  <div class="card-header">
+    <h2 class="card-title">Calculate Attainment for Course Offering</h2>
+  </div>
+  <div class="dash-grid-2">
     {% for o in offerings %}
-    <div style="background: white; border: 1px solid var(--color-border); border-radius: var(--border-radius); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center; flex: 1; min-width: 320px;">
-      <div>
-        <strong>{{ o.course.code }}</strong> &ndash; {{ o.course.title|truncatewords:4 }}
-        <div style="font-size: 0.8rem; color: var(--color-text-secondary);">
+    <div class="action-row">
+      <div class="flex-1">
+        <div class="feed-item-title">{{ o.course.code }} &ndash; {{ o.course.title|truncatewords:4 }}</div>
+        <div class="feed-item-meta">
           Sec {{ o.section.name|default:"All" }} | {{ o.course.scheme.name }} ({{ o.course.scheme.outcome_framework }})
         </div>
       </div>
-      <form method="post" action="{% url 'obe:calculate_attainment' o.pk %}" style="display: inline;">
+      <form method="post" action="{% url 'obe:calculate_attainment' o.pk %}">
         {% csrf_token %}
-        <button type="submit" class="btn btn-primary btn-sm">&#9654; Calculate</button>
+        <button type="submit" class="btn btn-primary btn-xs">&#9654; Calculate</button>
       </form>
     </div>
     {% empty %}
-    <p style="color: var(--color-text-secondary); margin: 0;">No active course offerings found.</p>
+    <p class="text-sm text-muted mb-0">No active course offerings found.</p>
     {% endfor %}
   </div>
 </div>
 
 <!-- History of Runs Table -->
-<div class="card">
-  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem; margin-bottom: 1rem;">
-    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">Calculation History & Audit Roster</h3>
+<div class="card mb-0">
+  <div class="card-header">
+    <h2 class="card-title">Calculation History &amp; Audit Roster</h2>
   </div>
 
   {% if runs %}
@@ -59,7 +59,7 @@
           <th>Calculated Date</th>
           <th>Calculated By</th>
           <th>Status</th>
-          <th style="text-align: right;">Action</th>
+          <th class="text-right">Action</th>
         </tr>
       </thead>
       <tbody>
@@ -67,7 +67,7 @@
         <tr>
           <td>
             <strong>{{ r.course_offering.course.code }}</strong>
-            <div style="font-size: 0.8rem; color: var(--color-text-secondary);">{{ r.course_offering.course.title }}</div>
+            <div class="text-xs text-muted">{{ r.course_offering.course.title }}</div>
           </td>
           <td>Sec {{ r.course_offering.section.name|default:"All" }} ({{ r.course_offering.semester.name }})</td>
           <td>
@@ -82,8 +82,8 @@
               {{ r.get_status_display }}
             </span>
           </td>
-          <td style="text-align: right;">
-            <a href="{% url 'obe:attainment_detail' r.pk %}" class="btn btn-outline btn-sm">Inspect & Export</a>
+          <td class="text-right nowrap">
+            <a href="{% url 'obe:attainment_detail' r.pk %}" class="btn btn-outline btn-xs">Inspect &amp; Export</a>
           </td>
         </tr>
         {% endfor %}
@@ -91,12 +91,10 @@
     </table>
   </div>
   {% else %}
-  <div style="text-align: center; padding: 2.5rem 1rem;">
-    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 0.5rem;">
-      No attainment calculation runs recorded yet.
-    </p>
-    <p style="font-size: 0.85rem; color: var(--color-text-secondary);">
-      Use the action buttons above to compute formal OBE attainment for active course offerings.
+  <div class="empty-state">
+    <div class="empty-state-title">No Calculation Runs Yet</div>
+    <p class="empty-state-sub mb-0">
+      No attainment calculation runs recorded yet. Use the action buttons above to compute formal OBE attainment for active course offerings.
     </p>
   </div>
   {% endif %}

@@ -2,7 +2,7 @@
 Unit and integration tests for accounts, permissions, authentication, and audit trails.
 """
 
-from django.test import TestCase, Client
+from django.test import TestCase, Client, override_settings
 from django.urls import reverse
 from django.contrib.auth.models import User, Group
 from .models import Role, UserProfile, AuditEvent
@@ -287,3 +287,49 @@ class AccountsSecurityAndAuthTests(TestCase):
             self.assertContains(resp, left_panel)
             self.assertContains(resp, right_panel)
             self.assertContains(resp, 'kpi-pastel-card')
+
+    def test_all_eight_role_dashboards_render(self):
+        """Verifies EXAM_CELL, IQAC_NBA, and AUDITOR dashboards also render cleanly."""
+        exam_user = User.objects.create_user(username='exam_test', password=self.password)
+        exam_user.profile.role = Role.EXAM_CELL
+        exam_user.profile.save()
+
+        iqac_user = User.objects.create_user(username='iqac_test', password=self.password)
+        iqac_user.profile.role = Role.IQAC_NBA
+        iqac_user.profile.save()
+
+        checks = [
+            ('exam_test', 'Examination Cell Dashboard', 'Examination Schedule', 'Marks Processing'),
+            ('iqac_test', 'IQAC &amp; NBA Coordinator Dashboard', 'NBA Evidence Readiness', 'Pending Documentation'),
+            ('auditor_test', f'{Role.AUDITOR.label} Dashboard', 'Active Regulation Schemes', 'Read-Only Verification Links'),
+        ]
+        for uname, title, left_panel, right_panel in checks:
+            self.client.login(username=uname, password=self.password)
+            resp = self.client.get(reverse('accounts:dashboard'))
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, title)
+            self.assertContains(resp, left_panel)
+            self.assertContains(resp, right_panel)
+            self.assertContains(resp, 'kpi-pastel-card')
+
+    def test_login_page_gates_dev_quick_login_strictly(self):
+        """Dev quick-login buttons & passwords must never render when DEBUG=False or opt-in is False."""
+        with override_settings(DEBUG=False, ENABLE_DEV_QUICK_LOGIN=True):
+            resp = self.client.get(reverse('accounts:login'))
+            self.assertEqual(resp.status_code, 200)
+            self.assertNotContains(resp, 'data-demo-user')
+            self.assertNotContains(resp, 'Quick Login')
+            self.assertNotContains(resp, 'CollegeAdmin@2026')
+
+        with override_settings(DEBUG=True, ENABLE_DEV_QUICK_LOGIN=False):
+            resp = self.client.get(reverse('accounts:login'))
+            self.assertEqual(resp.status_code, 200)
+            self.assertNotContains(resp, 'data-demo-user')
+            self.assertNotContains(resp, 'Quick Login')
+            self.assertNotContains(resp, 'CollegeAdmin@2026')
+
+        with override_settings(DEBUG=True, ENABLE_DEV_QUICK_LOGIN=True):
+            resp = self.client.get(reverse('accounts:login'))
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, 'data-demo-user')
+            self.assertContains(resp, 'Quick Login (Development Only)')

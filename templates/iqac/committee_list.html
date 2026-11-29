@@ -3,42 +3,42 @@
 {% block title %}Institutional Committees - IQAC - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Institutional &amp; Department Committees</h1>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
-        Central IQAC, Program Assessment Committees (PAC), Department Advisory Boards (DAB), and Statutory Cells.
-      </p>
-    </div>
-    <div style="display: flex; gap: 0.5rem;">
-      <a href="{% url 'iqac:dashboard' %}" class="btn btn-outline">&larr; IQAC Dashboard</a>
-      {% if can_manage %}
-      <a href="{% url 'iqac:committee_add' %}" class="btn btn-primary">+ Create Committee</a>
-      {% endif %}
-    </div>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <h1 class="page-hero-title">Institutional &amp; Department Committees</h1>
+    <p class="page-hero-sub">
+      Central IQAC, Program Assessment Committees (PAC), Department Advisory Boards (DAB), and Statutory Cells.
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'iqac:dashboard' %}" class="btn btn-outline btn-sm">&larr; IQAC Dashboard</a>
+    {% if can_manage %}
+    <a href="{% url 'iqac:committee_add' %}" class="btn btn-primary btn-sm">+ Create Committee</a>
+    {% endif %}
   </div>
 </div>
 
 <!-- Filters -->
-<div class="card mb-4" style="background: #f8fafc; padding: 0.75rem 1rem;">
-  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
-    <select name="type" class="form-select" style="max-width: 280px;" onchange="this.form.submit()">
-      <option value="">All Committee Types</option>
-      {% for code, label in committee_types %}
-      <option value="{{ code }}" {% if selected_type == code %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-    <select name="dept" class="form-select" style="max-width: 240px;" onchange="this.form.submit()">
-      <option value="">All Departments (incl. Central)</option>
-      {% for d in departments %}
-      <option value="{{ d.id }}" {% if selected_dept == d.id|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>
-      {% endfor %}
-    </select>
+<div class="scope-bar mb-4">
+  <form method="get" class="scope-form">
+    <div class="scope-controls">
+      <select name="type" class="form-select" onchange="this.form.submit()">
+        <option value="">All Committee Types</option>
+        {% for code, label in committee_types %}
+        <option value="{{ code }}" {% if selected_type == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select name="dept" class="form-select" onchange="this.form.submit()">
+        <option value="">All Departments (incl. Central)</option>
+        {% for d in departments %}
+        <option value="{{ d.id }}" {% if selected_dept == d.id|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
   </form>
 </div>
 
-<div class="card">
+<div class="card mb-0">
   <div class="table-responsive">
     <table class="table table-striped">
       <thead>
@@ -50,30 +50,30 @@
           <th>Academic Year</th>
           <th>Chair &amp; Convener</th>
           <th>Status</th>
-          <th>Actions</th>
+          <th class="text-right">Actions</th>
         </tr>
       </thead>
       <tbody>
         {% for c in committees %}
         <tr>
           <td><strong>{{ c.code }}</strong></td>
-          <td><a href="{% url 'iqac:committee_detail' pk=c.pk %}" style="font-weight: 600;">{{ c.name }}</a></td>
+          <td><a href="{% url 'iqac:committee_detail' pk=c.pk %}" class="link-primary">{{ c.name }}</a></td>
           <td><span class="badge badge-info">{{ c.get_committee_type_display }}</span></td>
           <td>{{ c.department.code|default:"Central / Institution" }}</td>
           <td>{{ c.academic_year.name }}</td>
-          <td style="font-size: 0.8125rem;">
+          <td class="text-sm">
             <div>Chair: {{ c.chairperson.get_full_name|default:c.chairperson.username|default:"-" }}</div>
-            <div style="color: var(--color-text-secondary);">Convener: {{ c.convener.get_full_name|default:c.convener.username|default:"-" }}</div>
+            <div class="text-xs text-muted">Convener: {{ c.convener.get_full_name|default:c.convener.username|default:"-" }}</div>
           </td>
           <td>
             {% if c.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-neutral">Inactive</span>{% endif %}
           </td>
-          <td>
-            <a href="{% url 'iqac:committee_detail' pk=c.pk %}" class="btn btn-outline btn-sm">Roster &amp; Meetings &rarr;</a>
+          <td class="text-right nowrap">
+            <a href="{% url 'iqac:committee_detail' pk=c.pk %}" class="btn btn-outline btn-xs">Roster &amp; Meetings &rarr;</a>
           </td>
         </tr>
         {% empty %}
-        <tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No committees found matching the filters.</td></tr>
+        <tr><td colspan="8" class="table-empty-cell">No committees found matching the filters.</td></tr>
         {% endfor %}
       </tbody>
     </table>

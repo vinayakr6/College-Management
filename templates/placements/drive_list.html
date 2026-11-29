@@ -3,48 +3,48 @@
 {% block title %}Placement & Internship Drives - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Placement &amp; Internship Drives</h1>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
-        Campus recruitment schedules, eligibility cutoffs, student applications, and offer verification.
-      </p>
-    </div>
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      {% if is_staff_user %}
-      <a href="{% url 'placements:dashboard' %}" class="btn btn-outline">&larr; Placement Dashboard</a>
-      <a href="{% url 'placements:offers_export_csv' %}" class="btn btn-outline">Export Offers CSV</a>
-      {% else %}
-      <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline">&larr; Dashboard</a>
-      {% endif %}
-      {% if can_manage %}
-      <a href="{% url 'placements:drive_add' %}" class="btn btn-primary">+ Announce Drive</a>
-      {% endif %}
-    </div>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <h1 class="page-hero-title">Placement &amp; Internship Drives</h1>
+    <p class="page-hero-sub">
+      Campus recruitment schedules, eligibility cutoffs, student applications, and offer verification.
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    {% if is_staff_user %}
+    <a href="{% url 'placements:dashboard' %}" class="btn btn-outline btn-sm">&larr; Placement Dashboard</a>
+    <a href="{% url 'placements:offers_export_csv' %}" class="btn btn-outline btn-sm">Export Offers CSV</a>
+    {% else %}
+    <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline btn-sm">&larr; Dashboard</a>
+    {% endif %}
+    {% if can_manage %}
+    <a href="{% url 'placements:drive_add' %}" class="btn btn-primary btn-sm">+ Announce Drive</a>
+    {% endif %}
   </div>
 </div>
 
-<div class="card mb-4" style="background: #f8fafc; padding: 0.75rem 1rem;">
-  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
-    <select name="type" class="form-select" style="max-width: 240px;" onchange="this.form.submit()">
-      <option value="">All Drive Types</option>
-      {% for code, label in drive_types %}
-      <option value="{{ code }}" {% if selected_type == code %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-    <select name="status" class="form-select" style="max-width: 220px;" onchange="this.form.submit()">
-      <option value="">All Statuses</option>
-      {% for code, label in statuses %}
-      <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
+<div class="scope-bar mb-4">
+  <form method="get" class="scope-form">
+    <div class="scope-controls">
+      <select name="type" class="form-select" onchange="this.form.submit()">
+        <option value="">All Drive Types</option>
+        {% for code, label in drive_types %}
+        <option value="{{ code }}" {% if selected_type == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select name="status" class="form-select" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        {% for code, label in statuses %}
+        <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
   </form>
 </div>
 
-<div class="card">
+<div class="card mb-0">
   <div class="table-responsive">
-    <table class="table table-striped" style="font-size: 0.8125rem;">
+    <table class="table table-striped table-sm">
       <thead>
         <tr>
           <th>Drive Code</th>
@@ -54,7 +54,7 @@
           <th>Min CGPA</th>
           <th>Deadline / Drive Date</th>
           <th>Status</th>
-          <th>Actions</th>
+          <th class="text-right">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -62,8 +62,8 @@
         <tr>
           <td><strong>{{ drv.drive_code }}</strong></td>
           <td>
-            <a href="{% url 'placements:drive_detail' pk=drv.pk %}" style="font-weight: 600;">{{ drv.company.name }}</a>
-            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ drv.job_role }}</div>
+            <a href="{% url 'placements:drive_detail' pk=drv.pk %}" class="link-primary">{{ drv.company.name }}</a>
+            <div class="text-xs text-muted">{{ drv.job_role }}</div>
           </td>
           <td><span class="badge badge-info">{{ drv.get_drive_type_display }}</span></td>
           <td>
@@ -73,10 +73,10 @@
           <td>{{ drv.min_cgpa_cutoff }}</td>
           <td>Apply by: {{ drv.application_deadline|date:"d M Y" }}<br>Drive: {{ drv.drive_date|date:"d M Y" }}</td>
           <td><span class="badge {% if drv.status == 'APPLICATIONS_OPEN' %}badge-success{% elif drv.status == 'COMPLETED' %}badge-neutral{% else %}badge-warning{% endif %}">{{ drv.get_status_display }}</span></td>
-          <td><a href="{% url 'placements:drive_detail' pk=drv.pk %}" class="btn btn-outline btn-sm">Open &rarr;</a></td>
+          <td class="text-right nowrap"><a href="{% url 'placements:drive_detail' pk=drv.pk %}" class="btn btn-outline btn-xs">Open &rarr;</a></td>
         </tr>
         {% empty %}
-        <tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No placement drives found.</td></tr>
+        <tr><td colspan="8" class="table-empty-cell">No placement drives found.</td></tr>
         {% endfor %}
       </tbody>
     </table>

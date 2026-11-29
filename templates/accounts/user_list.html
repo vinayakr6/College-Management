@@ -102,11 +102,11 @@
   </div>
 
   {% if is_paginated %}
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
-    <span style="font-size: 0.8125rem; color: var(--text-muted);">
+  <div class="pagination-bar">
+    <span class="pagination-info">
       Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ paginator.count }} total users)
     </span>
-    <div style="display: flex; gap: 0.5rem;">
+    <div class="d-flex gap-2">
       {% if page_obj.has_previous %}
       <a href="?page={{ page_obj.previous_page_number }}&q={{ search_q }}&role={{ selected_role }}&dept={{ selected_dept }}" class="btn btn-outline btn-sm">&larr; Previous</a>
       {% endif %}

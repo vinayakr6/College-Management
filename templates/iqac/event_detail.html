@@ -3,68 +3,66 @@
 {% block title %}{{ event.title }} - Event Dossier - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">{{ event.title }}</h1>
-        <span class="badge badge-info">{{ event.get_category_display }}</span>
-        <span class="badge {% if event.status == 'REPORT_APPROVED' %}badge-success{% else %}badge-warning{% endif %}">{{ event.get_status_display }}</span>
-      </div>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
-        {{ event.start_date|date:"d M Y" }} to {{ event.end_date|date:"d M Y" }} ({{ event.duration_days }} days) &bull;
-        Venue: <strong>{{ event.venue }}</strong> &bull;
-        Coordinator: <strong>{{ event.coordinator.get_full_name|default:event.coordinator.username }}</strong>
-      </p>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <div class="d-flex items-center flex-wrap gap-2 mb-1">
+      <h1 class="page-hero-title">{{ event.title }}</h1>
+      <span class="badge badge-info">{{ event.get_category_display }}</span>
+      <span class="badge {% if event.status == 'REPORT_APPROVED' %}badge-success{% else %}badge-warning{% endif %}">{{ event.get_status_display }}</span>
     </div>
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <a href="{% url 'iqac:event_list' %}" class="btn btn-outline">&larr; All Events</a>
-      {% if can_manage %}
-      <a href="{% url 'iqac:event_export_csv' pk=event.pk %}" class="btn btn-outline">Export Participants CSV</a>
-      <a href="{% url 'iqac:event_edit' pk=event.pk %}" class="btn btn-outline">Edit</a>
-      {% endif %}
-      {% if can_approve and event.status != 'REPORT_APPROVED' %}
-      <form method="post" action="{% url 'iqac:event_approve' pk=event.pk %}" style="display: inline;">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-primary">Approve Event Report</button>
-      </form>
-      {% endif %}
-      {% if can_approve and event.status == 'REPORT_APPROVED' and not event.linked_evidence %}
-      <form method="post" action="{% url 'iqac:link_nba_evidence' source_type='event' pk=event.pk %}" style="display: inline;">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-outline">+ Promote to NBA Evidence</button>
-      </form>
-      {% endif %}
-    </div>
+    <p class="page-hero-sub">
+      {{ event.start_date|date:"d M Y" }} to {{ event.end_date|date:"d M Y" }} ({{ event.duration_days }} days) &bull;
+      Venue: <strong>{{ event.venue }}</strong> &bull;
+      Coordinator: <strong>{{ event.coordinator.get_full_name|default:event.coordinator.username }}</strong>
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'iqac:event_list' %}" class="btn btn-outline btn-sm">&larr; All Events</a>
+    {% if can_manage %}
+    <a href="{% url 'iqac:event_export_csv' pk=event.pk %}" class="btn btn-outline btn-sm">Export Participants CSV</a>
+    <a href="{% url 'iqac:event_edit' pk=event.pk %}" class="btn btn-outline btn-sm">Edit</a>
+    {% endif %}
+    {% if can_approve and event.status != 'REPORT_APPROVED' %}
+    <form method="post" action="{% url 'iqac:event_approve' pk=event.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary btn-sm">Approve Event Report</button>
+    </form>
+    {% endif %}
+    {% if can_approve and event.status == 'REPORT_APPROVED' and not event.linked_evidence %}
+    <form method="post" action="{% url 'iqac:link_nba_evidence' source_type='event' pk=event.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline btn-sm">+ Promote to NBA Evidence</button>
+    </form>
+    {% endif %}
   </div>
 </div>
 
 <!-- Event Metrics & Details -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;" class="mb-4">
-  <div class="card">
-    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase;">Attended Count</div>
-    <div style="font-size: 1.5rem; font-weight: 700;">{{ attended_count }}</div>
+<div class="metric-grid mb-4">
+  <div class="metric-card accent-navy">
+    <div class="metric-label">Attended Count</div>
+    <div class="metric-value">{{ attended_count }}</div>
   </div>
-  <div class="card">
-    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase;">Certificates Issued</div>
-    <div style="font-size: 1.5rem; font-weight: 700; color: #16a34a;">{{ certificates_count }}</div>
+  <div class="metric-card accent-green">
+    <div class="metric-label">Certificates Issued</div>
+    <div class="metric-value">{{ certificates_count }}</div>
   </div>
-  <div class="card">
-    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase;">Avg Feedback Rating</div>
-    <div style="font-size: 1.5rem; font-weight: 700; color: #0284c7;">{{ avg_feedback|default:"-" }}{% if avg_feedback %} / 5.0{% endif %}</div>
+  <div class="metric-card accent-sky">
+    <div class="metric-label">Avg Feedback Rating</div>
+    <div class="metric-value">{{ avg_feedback|default:"-" }}{% if avg_feedback %} / 5.0{% endif %}</div>
   </div>
-  <div class="card">
-    <div style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase;">Outcome Alignment</div>
-    <div style="font-size: 0.95rem; font-weight: 700; margin-top: 0.25rem;">{{ event.target_po_codes|default:"General Quality" }}</div>
+  <div class="metric-card accent-purple">
+    <div class="metric-label">Outcome Alignment</div>
+    <div class="metric-value kpi-value-sm">{{ event.target_po_codes|default:"General Quality" }}</div>
   </div>
 </div>
 
-<div class="card mb-4">
-  <p style="margin: 0 0 0.5rem 0;"><strong>Resource Person:</strong> {{ event.resource_person|default:"Internal Faculty / TBA" }}</p>
-  <p style="margin: 0 0 0.5rem 0;"><strong>Objectives:</strong> {{ event.objectives }}</p>
-  <p style="margin: 0;"><strong>Outcomes Summary:</strong> {{ event.outcomes_summary|default:"Pending completion summary." }}</p>
+<div class="card filter-card mb-4">
+  <p class="text-sm mb-2"><strong>Resource Person:</strong> {{ event.resource_person|default:"Internal Faculty / TBA" }}</p>
+  <p class="text-sm mb-2"><strong>Objectives:</strong> {{ event.objectives }}</p>
+  <p class="text-sm mb-0"><strong>Outcomes Summary:</strong> {{ event.outcomes_summary|default:"Pending completion summary." }}</p>
   {% if event.linked_evidence %}
-  <div class="alert alert-success" style="margin-top: 0.75rem; margin-bottom: 0;">
+  <div class="alert alert-success mt-3 mb-0">
     Linked NBA Evidence Vault Record: <strong>{{ event.linked_evidence.title }}</strong>
   </div>
   {% endif %}
@@ -72,12 +70,12 @@
 
 <!-- Participation Register -->
 {% if can_manage %}
-<div class="card">
+<div class="card mb-0">
   <div class="card-header">
-    <h2 class="card-title" style="margin: 0;">Participation &amp; Certificate Register</h2>
+    <h2 class="card-title">Participation &amp; Certificate Register</h2>
   </div>
-  <div class="table-responsive" style="margin-top: 0.75rem;">
-    <table class="table table-striped" style="font-size: 0.8125rem;">
+  <div class="table-responsive">
+    <table class="table table-striped table-sm">
       <thead>
         <tr>
           <th>Participant Name</th>
@@ -101,24 +99,24 @@
           <td>{{ p.feedback_rating|default:"-" }}{% if p.feedback_remarks %} ({{ p.feedback_remarks }}){% endif %}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="7" style="text-align: center; padding: 1.5rem; color: var(--color-text-secondary);">No participants logged yet.</td></tr>
+        <tr><td colspan="7" class="table-empty-cell">No participants logged yet.</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 
-  <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-border);">
-    <h4 style="margin: 0 0 0.5rem 0; font-size: 0.9rem;">Record Participant</h4>
-    <form method="post" action="{% url 'iqac:participant_add' event_id=event.pk %}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; align-items: end;">
+  <div class="form-divider">
+    <h3 class="card-title mb-2">Record Participant</h3>
+    <form method="post" action="{% url 'iqac:participant_add' event_id=event.pk %}" class="inline-form-grid">
       {% csrf_token %}
-      <div><label style="font-size: 0.75rem;">Name *</label>{{ participation_form.participant_name }}</div>
-      <div><label style="font-size: 0.75rem;">Type</label>{{ participation_form.participant_type }}</div>
-      <div><label style="font-size: 0.75rem;">USN / EmpID</label>{{ participation_form.identifier }}</div>
-      <div><label style="font-size: 0.75rem;">Role</label>{{ participation_form.role }}</div>
-      <div><label style="font-size: 0.75rem;">Rating (1-5)</label>{{ participation_form.feedback_rating }}</div>
+      <div><label class="form-label">Name *</label>{{ participation_form.participant_name }}</div>
+      <div><label class="form-label">Type</label>{{ participation_form.participant_type }}</div>
+      <div><label class="form-label">USN / EmpID</label>{{ participation_form.identifier }}</div>
+      <div><label class="form-label">Role</label>{{ participation_form.role }}</div>
+      <div><label class="form-label">Rating (1-5)</label>{{ participation_form.feedback_rating }}</div>
       <div>
-        <label style="font-size: 0.75rem;">{{ participation_form.attended }} Attended</label><br>
-        <label style="font-size: 0.75rem;">{{ participation_form.certificate_issued }} Certificate</label>
+        <label class="form-check"><span class="form-check-label">{{ participation_form.attended }} Attended</span></label>
+        <label class="form-check mb-0"><span class="form-check-label">{{ participation_form.certificate_issued }} Certificate</span></label>
       </div>
       <div><button type="submit" class="btn btn-primary btn-sm">+ Add Participant</button></div>
     </form>

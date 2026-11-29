@@ -4,62 +4,58 @@
 {% block title %}Attainment Report - {{ course.code }} v{{ run.version }} - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-        <span class="badge badge-info">{{ course.code }}</span>
-        <span class="badge badge-secondary">v{{ run.version }}</span>
-        <span class="badge {% if run.status == 'APPROVED' or run.status == 'FROZEN' %}badge-success{% elif run.status == 'REVIEWED' %}badge-info{% else %}badge-warning{% endif %}">
-          {{ run.get_status_display }}
-        </span>
-      </div>
-      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">
-        Course Outcome & PO Attainment Report: {{ course.title }}
-      </h2>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
-        Section {{ run.course_offering.section.name|default:"All" }} | {{ course.scheme.name }} ({{ course.scheme.outcome_framework }}) | Policy: {{ run.policy.name }}
-      </p>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <div class="d-flex items-center flex-wrap gap-2 mb-1">
+      <span class="badge badge-info">{{ course.code }}</span>
+      <span class="badge badge-secondary">v{{ run.version }}</span>
+      <span class="badge {% if run.status == 'APPROVED' or run.status == 'FROZEN' %}badge-success{% elif run.status == 'REVIEWED' %}badge-info{% else %}badge-warning{% endif %}">
+        {{ run.get_status_display }}
+      </span>
     </div>
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <a href="{% url 'obe:attainment_list' %}" class="btn btn-outline">&larr; Attainment Runs</a>
-      <a href="?export=csv" class="btn btn-outline">&#128190; Export Report (CSV)</a>
-      <button onclick="window.print()" class="btn btn-primary">&#128438; Print Report</button>
-    </div>
+    <h1 class="page-hero-title">Course Outcome &amp; PO Attainment Report: {{ course.title }}</h1>
+    <p class="page-hero-sub">
+      Section {{ run.course_offering.section.name|default:"All" }} | {{ course.scheme.name }} ({{ course.scheme.outcome_framework }}) | Policy: {{ run.policy.name }}
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'obe:attainment_list' %}" class="btn btn-outline btn-sm">&larr; Attainment Runs</a>
+    <a href="?export=csv" class="btn btn-outline btn-sm">Export Report (CSV)</a>
+    <button onclick="window.print()" class="btn btn-primary btn-sm">Print Report</button>
   </div>
 </div>
 
 <!-- Attainment Policy Formula Summary Banner -->
-<div class="card mb-4" style="background-color: var(--color-surface); border: 1px solid var(--color-border);">
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; text-align: center;">
+<div class="card filter-card mb-4">
+  <div class="summary-strip">
     <div>
-      <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--color-text-secondary);">Direct Weight</div>
-      <div style="font-size: 1.4rem; font-weight: 700; color: #0284c7;">{{ run.policy.direct_weight }}%</div>
-      <div style="font-size: 0.75rem; color: var(--color-text-secondary);">(50% CIE + 50% SEE)</div>
+      <div class="summary-stat-label">Direct Weight</div>
+      <div class="summary-stat-val text-purple">{{ run.policy.direct_weight }}%</div>
+      <div class="text-xs text-muted">(50% CIE + 50% SEE)</div>
     </div>
     <div>
-      <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--color-text-secondary);">Indirect Weight</div>
-      <div style="font-size: 1.4rem; font-weight: 700; color: #7c3aed;">{{ run.policy.indirect_weight }}%</div>
-      <div style="font-size: 0.75rem; color: var(--color-text-secondary);">(Course Exit Survey)</div>
+      <div class="summary-stat-label">Indirect Weight</div>
+      <div class="summary-stat-val text-navy">{{ run.policy.indirect_weight }}%</div>
+      <div class="text-xs text-muted">(Course Exit Survey)</div>
     </div>
     <div>
-      <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--color-text-secondary);">Rubric Scale</div>
-      <div style="font-size: 1.4rem; font-weight: 700; color: var(--color-primary);">3.0 Scale</div>
-      <div style="font-size: 0.75rem; color: var(--color-text-secondary);">L1 &ge; 50%, L2 &ge; 60%, L3 &ge; 70%</div>
+      <div class="summary-stat-label">Rubric Scale</div>
+      <div class="summary-stat-val text-success">3.0 Scale</div>
+      <div class="text-xs text-muted">L1 &ge; 50%, L2 &ge; 60%, L3 &ge; 70%</div>
     </div>
     <div>
-      <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--color-text-secondary);">Calculated By</div>
-      <div style="font-size: 1.15rem; font-weight: 600; margin-top: 0.2rem;">{{ run.calculated_by.username }}</div>
-      <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ run.calculated_at|date:"d M Y H:i" }}</div>
+      <div class="summary-stat-label">Calculated By</div>
+      <div class="font-bold text-navy mt-1">{{ run.calculated_by.username }}</div>
+      <div class="text-xs text-muted">{{ run.calculated_at|date:"d M Y H:i" }}</div>
     </div>
   </div>
 </div>
 
 <!-- Section 1: Course Outcome Attainment Table -->
 <div class="card mb-4">
-  <h3 style="margin: 0 0 1rem 0; font-size: 1.15rem; font-weight: 700; border-bottom: 1px solid var(--color-border); padding-bottom: 0.5rem;">
-    1. Course Outcome (CO) Attainment Evaluation
-  </h3>
+  <div class="card-header">
+    <h2 class="card-title">1. Course Outcome (CO) Attainment Evaluation</h2>
+  </div>
 
   <div class="table-responsive">
     <table class="table">
@@ -67,11 +63,11 @@
         <tr>
           <th>Course Outcome</th>
           <th>Bloom Level</th>
-          <th style="text-align: center;">Target Threshold</th>
-          <th style="text-align: center;">% Students Attained</th>
-          <th style="text-align: center;">Direct Level (3-pt)</th>
-          <th style="text-align: center;">Indirect Score (3-pt)</th>
-          <th style="text-align: center; background-color: #f0fdf4;">Final CO Attainment</th>
+          <th class="text-center">Target Threshold</th>
+          <th class="text-center">% Students Attained</th>
+          <th class="text-center">Direct Level (3-pt)</th>
+          <th class="text-center">Indirect Score (3-pt)</th>
+          <th class="cell-final-co">Final CO Attainment</th>
         </tr>
       </thead>
       <tbody>
@@ -79,27 +75,27 @@
         {% with direct_info=run.direct_attainment_matrix|dict_lookup:co.code %}
         <tr>
           <td>
-            <strong style="color: var(--color-primary);">{{ co.code }}</strong>
-            <div style="font-size: 0.8rem; color: var(--color-text-secondary);">{{ co.statement|truncatewords:8 }}</div>
+            <strong class="text-purple">{{ co.code }}</strong>
+            <div class="text-xs text-muted">{{ co.statement|truncatewords:8 }}</div>
           </td>
           <td><span class="badge badge-secondary">{{ co.get_bloom_level_display }}</span></td>
-          <td style="text-align: center;">&ge; {{ co.target_percentage }}%</td>
-          <td style="text-align: center;">
+          <td class="text-center">&ge; {{ co.target_percentage }}%</td>
+          <td class="text-center">
             <strong>{{ direct_info.percentage_attained|default:"-" }}%</strong>
           </td>
-          <td style="text-align: center;">
+          <td class="text-center">
             <span class="badge {% if direct_info.level == 3 %}badge-success{% elif direct_info.level == 2 %}badge-info{% elif direct_info.level == 1 %}badge-warning{% else %}badge-danger{% endif %}">
               Level {{ direct_info.level|default:"0" }}
             </span>
           </td>
-          <td style="text-align: center;">
+          <td class="text-center">
             {{ run.indirect_attainment_matrix|dict_lookup:co.code|default:"2.50" }}
           </td>
-          <td style="text-align: center; background-color: #f0fdf4;">
-            <strong style="font-size: 1.1rem; color: #16a34a;">
+          <td class="cell-final-co">
+            <strong class="text-success font-bold">
               {{ run.overall_co_attainment|dict_lookup:co.code|default:"-" }}
             </strong>
-            <span style="font-size: 0.75rem; color: var(--color-text-secondary);">/ 3.0</span>
+            <span class="text-xs text-muted">/ 3.0</span>
           </td>
         </tr>
         {% endwith %}
@@ -111,45 +107,39 @@
 
 <!-- Section 2: Program Outcome (PO / PSO) Attainment Matrix -->
 <div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border); padding-bottom: 0.5rem; margin-bottom: 1rem;">
-    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">
-      2. Computed Program Outcome (PO & PSO) Attainment Contribution
-    </h3>
-    <small style="color: var(--color-text-secondary);">
-      Formula: \( \text{PO}_j = \frac{\sum (CO_i \times \text{Mapping}_{ij})}{\sum \text{Mapping}_{ij}} \)
-    </small>
+  <div class="card-header">
+    <h2 class="card-title">
+      2. Computed Program Outcome (PO &amp; PSO) Attainment Contribution
+    </h2>
+    <span class="text-xs text-muted">Weighted CO &times; Mapping average (0&ndash;3.0 scale)</span>
   </div>
 
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; text-align: center;">
+  <div class="po-tile-grid">
     {% for out_key, score in run.po_attainment_matrix.items %}
-    <div style="border: 1px solid var(--color-border); border-radius: var(--border-radius); padding: 1rem; background: {% if 'PSO' in out_key %}#f0fdfa{% else %}#f8fafc{% endif %};">
-      <div style="font-size: 0.85rem; font-weight: 700; color: {% if 'PSO' in out_key %}#0f766e{% else %}var(--color-primary){% endif %};">
-        {{ out_key }}
-      </div>
-      <div style="font-size: 1.6rem; font-weight: 800; margin-top: 0.25rem; color: #16a34a;">
-        {{ score }}
-      </div>
-      <div style="font-size: 0.75rem; color: var(--color-text-secondary);">out of 3.0</div>
+    <div class="po-tile {% if 'PSO' in out_key %}is-pso{% endif %}">
+      <div class="po-tile-code">{{ out_key }}</div>
+      <div class="po-tile-score">{{ score }}</div>
+      <div class="text-xs text-muted">out of 3.0</div>
     </div>
     {% empty %}
-    <p style="color: var(--color-text-secondary);">No active mappings found to compute PO attainment.</p>
+    <p class="empty-state">No active mappings found to compute PO attainment.</p>
     {% endfor %}
   </div>
 </div>
 
 <!-- Section 3: Review & Approval Workflow (for HOD / IQAC / Principal) -->
 {% if can_review and run.status != 'FROZEN' %}
-<div class="card mb-4" style="border: 1px solid var(--color-primary);">
-  <h3 style="margin: 0 0 1rem 0; font-size: 1.15rem; font-weight: 700;">
-    HOD & IQAC Peer Review & Approval
-  </h3>
+<div class="card card-accent-left mb-4">
+  <div class="card-header">
+    <h2 class="card-title">HOD &amp; IQAC Peer Review &amp; Approval</h2>
+  </div>
 
   <form method="post" action="{% url 'obe:review_attainment' run.pk %}">
     {% csrf_token %}
 
     <div class="form-group mb-3">
       <label class="form-label" for="id_status">Workflow State Advancement *</label>
-      <select name="status" id="id_status" class="form-select" style="max-width: 320px;">
+      <select name="status" id="id_status" class="form-select">
         <option value="REVIEWED" {% if run.status == 'REVIEWED' %}selected{% endif %}>REVIEWED (Departmental Committee Verified)</option>
         <option value="APPROVED" {% if run.status == 'APPROVED' %}selected{% endif %}>APPROVED (Authorized for Accreditation SAR)</option>
         <option value="FROZEN" {% if run.status == 'FROZEN' %}selected{% endif %}>FROZEN (Permanently Locked)</option>
@@ -162,17 +152,19 @@
                 placeholder="Detail the departmental evaluation observations, attainment gap analysis, and action items for next semester.">{{ run.review_comments }}</textarea>
     </div>
 
-    <button type="submit" class="btn btn-primary">Save Review & Advance State</button>
+    <button type="submit" class="btn btn-primary">Save Review &amp; Advance State</button>
   </form>
 </div>
 {% endif %}
 
 {% if run.review_comments %}
-<div class="card mb-4" style="background-color: var(--color-surface);">
-  <h4 style="margin: 0 0 0.5rem 0; font-size: 1rem; font-weight: 700;">Committee Review Comments</h4>
-  <p style="color: var(--color-text-secondary); margin: 0; font-style: italic;">"{{ run.review_comments }}"</p>
+<div class="card filter-card mb-0">
+  <div class="card-header">
+    <h3 class="card-title">Committee Review Comments</h3>
+  </div>
+  <p class="text-sm text-muted mb-0">"{{ run.review_comments }}"</p>
   {% if run.approved_by %}
-  <div style="font-size: 0.8rem; color: var(--color-text-secondary); margin-top: 0.5rem;">
+  <div class="text-xs text-muted mt-2">
     Approved by: <strong>{{ run.approved_by.username }}</strong> on {{ run.approved_at|date:"d M Y H:i" }}
   </div>
   {% endif %}

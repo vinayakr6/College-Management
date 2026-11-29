@@ -4,13 +4,13 @@
 
 {% block content %}
 <!-- Policy Notice Card -->
-<div class="card" style="border-left: 4px solid var(--secondary); background: #f8fafc;">
-  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--primary); margin-bottom: 0.25rem;">
-        VTU Regulation Schemes & Outcome Framework Governance
+<div class="card card-accent-navy filter-card mb-4">
+  <div class="page-hero mb-0 p-0">
+    <div class="page-hero-info">
+      <h2 class="card-title mb-1">
+        VTU Regulation Schemes &amp; Outcome Framework Governance
       </h2>
-      <p style="font-size: 0.8125rem; color: var(--text-muted); max-width: 850px;">
+      <p class="card-subtitle">
         Per VTU official circulars and NBA accreditation guidelines:
         <strong>Pre-2025 schemes maintain the standard 12-PO framework</strong> (including PO12), while
         <strong>2025 schemes onwards strictly maintain the 11-PO framework</strong>.
@@ -18,29 +18,29 @@
       </p>
     </div>
     {% if can_manage_schemes %}
-    <div>
+    <div class="page-hero-actions">
       <a href="{% url 'institution:scheme_create' %}" class="btn btn-primary btn-sm">+ Register New Scheme</a>
     </div>
     {% endif %}
   </div>
 
-  <div style="display: flex; gap: 1.5rem; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">
-    <div style="font-size: 0.8125rem;">
-      <span class="badge badge-neutral" style="font-size: 0.8125rem;">{{ framework_12_count }} Schemes</span>
-      <span style="color: #4b5563; font-weight: 500; margin-left: 0.35rem;">Pre-2025 (12-PO Framework)</span>
+  <div class="form-divider d-flex flex-wrap gap-4 text-sm">
+    <div>
+      <span class="badge badge-neutral">{{ framework_12_count }} Schemes</span>
+      <span class="text-muted font-semibold">Pre-2025 (12-PO Framework)</span>
     </div>
-    <div style="font-size: 0.8125rem;">
-      <span class="badge badge-info" style="font-size: 0.8125rem;">{{ framework_11_count }} Schemes</span>
-      <span style="color: #1e3a8a; font-weight: 500; margin-left: 0.35rem;">2025 Onwards (11-PO Framework)</span>
+    <div>
+      <span class="badge badge-info">{{ framework_11_count }} Schemes</span>
+      <span class="text-navy font-semibold">2025 Onwards (11-PO Framework)</span>
     </div>
   </div>
 </div>
 
 <!-- Schemes Table -->
-<div class="card">
+<div class="card mb-0">
   <div class="card-header">
-    <h1 class="card-title" style="font-size: 1.25rem;">Registered VTU Schemes & Regulations</h1>
-    <span style="font-size: 0.8125rem; color: var(--text-muted);">Verified against official notifications</span>
+    <h1 class="card-title">Registered VTU Schemes &amp; Regulations</h1>
+    <span class="text-xs text-muted">Verified against official notifications</span>
   </div>
 
   <div class="table-responsive">
@@ -54,30 +54,30 @@
           <th>Official Source Document</th>
           <th>Verification Status</th>
           <th>Linked Cohorts</th>
-          <th>Actions</th>
+          <th class="text-right">Actions</th>
         </tr>
       </thead>
       <tbody>
         {% for sch in schemes %}
         <tr>
           <td>
-            <a href="{% url 'institution:scheme_detail' sch.pk %}" style="font-weight: 600; text-decoration: none; color: var(--primary);">
+            <a href="{% url 'institution:scheme_detail' sch.pk %}" class="link-primary">
               {{ sch.name }}
             </a>
           </td>
           <td>{{ sch.scheme_year }}</td>
           <td>
             {% if sch.outcome_framework == '11_PO' %}
-            <span class="badge badge-info" style="font-weight: 700;">11 POs (2025+)</span>
+            <span class="badge badge-info">11 POs (2025+)</span>
             {% else %}
-            <span class="badge badge-neutral" style="font-weight: 700;">12 POs (&lt;2025)</span>
+            <span class="badge badge-neutral">12 POs (&lt;2025)</span>
             {% endif %}
           </td>
-          <td style="font-size: 0.8125rem;">{{ sch.total_credits_required }} Credits</td>
-          <td style="font-size: 0.8125rem; max-width: 280px;">
-            <div style="font-weight: 500;">{{ sch.source_document_title|truncatechars:45 }}</div>
+          <td class="text-sm">{{ sch.total_credits_required }} Credits</td>
+          <td class="text-sm">
+            <div class="font-semibold">{{ sch.source_document_title|truncatechars:45 }}</div>
             {% if sch.source_document_ref_no %}
-            <div style="font-family: monospace; font-size: 0.7rem; color: var(--text-muted);">
+            <div class="text-mono text-xs text-muted">
               Ref: {{ sch.source_document_ref_no }}
             </div>
             {% endif %}
@@ -94,18 +94,18 @@
           <td>
             <span class="badge badge-neutral">{{ sch.cohorts.count }} Batches</span>
           </td>
-          <td>
-            <div style="display: flex; gap: 0.35rem;">
-              <a href="{% url 'institution:scheme_detail' sch.pk %}" class="btn btn-outline btn-sm">Inspect</a>
+          <td class="text-right nowrap">
+            <div class="d-flex gap-1 justify-between">
+              <a href="{% url 'institution:scheme_detail' sch.pk %}" class="btn btn-outline btn-xs">Inspect</a>
               {% if can_manage_schemes %}
-              <a href="{% url 'institution:scheme_update' sch.pk %}" class="btn btn-outline btn-sm">Edit</a>
+              <a href="{% url 'institution:scheme_update' sch.pk %}" class="btn btn-outline btn-xs">Edit</a>
               {% endif %}
             </div>
           </td>
         </tr>
         {% empty %}
         <tr>
-          <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+          <td colspan="8" class="table-empty-cell">
             No regulation schemes registered.
           </td>
         </tr>

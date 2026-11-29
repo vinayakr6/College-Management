@@ -3,47 +3,45 @@
 {% block title %}Departments - College ERP{% endblock %}
 
 {% block content %}
-<div class="card">
-  <div class="card-header">
-    <div>
-      <h1 class="card-title" style="font-size: 1.35rem;">Academic & Administrative Departments</h1>
-      <p style="font-size: 0.8125rem; color: var(--text-muted);">
-        Institutional organizational units, degree programs, and academic staff allocations.
-      </p>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <h1 class="page-hero-title">Academic &amp; Administrative Departments</h1>
+    <p class="page-hero-sub">
+      Institutional organizational units, degree programs, and academic staff allocations.
+    </p>
+  </div>
+</div>
+
+<div class="dash-grid-2">
+  {% for dept in departments %}
+  <div class="card card-accent-left mb-0">
+    <div class="d-flex justify-between items-center flex-wrap gap-2 mb-2">
+      <div>
+        <span class="badge badge-neutral mb-1">{{ dept.code }}</span>
+        <h2 class="card-title">
+          <a href="{% url 'institution:department_detail' dept.pk %}" class="link-primary">
+            {{ dept.name }}
+          </a>
+        </h2>
+      </div>
+      <span class="badge badge-info">{{ dept.get_department_type_display }}</span>
+    </div>
+
+    <div class="text-sm text-muted mb-3">
+      <span>Established: <strong>{{ dept.established_year|default:"1997" }}</strong></span> &bull;
+      <span>Programs: <strong>{{ dept.programs.count }}</strong></span> &bull;
+      <span>Staff Assigned: <strong>{{ dept.members.count }}</strong></span>
+    </div>
+
+    <div class="d-flex justify-between items-center flex-wrap gap-2">
+      <span class="badge {% if dept.is_active %}badge-success{% else %}badge-neutral{% endif %}">
+        {% if dept.is_active %}Active Department{% else %}Inactive{% endif %}
+      </span>
+      <a href="{% url 'institution:department_detail' dept.pk %}" class="btn btn-outline btn-xs">
+        View Programs &amp; Staff &rarr;
+      </a>
     </div>
   </div>
-
-  <div class="grid grid-cols-2">
-    {% for dept in departments %}
-    <div style="border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem; background: #ffffff;">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
-        <div>
-          <span class="badge badge-neutral" style="font-size: 0.75rem; margin-bottom: 0.25rem;">{{ dept.code }}</span>
-          <h2 style="font-size: 1.125rem; font-weight: 600; color: var(--primary);">
-            <a href="{% url 'institution:department_detail' dept.pk %}" style="text-decoration: none; color: inherit;">
-              {{ dept.name }}
-            </a>
-          </h2>
-        </div>
-        <span class="badge badge-info">{{ dept.get_department_type_display }}</span>
-      </div>
-
-      <div style="font-size: 0.8125rem; color: var(--text-muted); margin: 0.75rem 0;">
-        <span>Established: <strong>{{ dept.established_year|default:"1997" }}</strong></span> &bull;
-        <span>Programs: <strong>{{ dept.programs.count }}</strong></span> &bull;
-        <span>Staff Assigned: <strong>{{ dept.members.count }}</strong></span>
-      </div>
-
-      <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
-        <span class="badge {% if dept.is_active %}badge-success{% else %}badge-neutral{% endif %}">
-          {% if dept.is_active %}Active Department{% else %}Inactive{% endif %}
-        </span>
-        <a href="{% url 'institution:department_detail' dept.pk %}" class="btn btn-outline btn-sm">
-          View Programs & Staff &rarr;
-        </a>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
+  {% endfor %}
 </div>
 {% endblock %}

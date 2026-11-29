@@ -4,30 +4,28 @@
 {% block title %}Missing Data Diagnostics & Compliance - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">NBA Missing Data Diagnostics</h1>
-        <span class="badge badge-warning">Zero Fake Metrics Audit</span>
-      </div>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
-        Transparent audit of unmapped outcomes, uncalculated courses, missing marks, and incomplete evidence preventing SAR finalization.
-      </p>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <div class="d-flex items-center flex-wrap gap-2 mb-1">
+      <h1 class="page-hero-title">NBA Missing Data Diagnostics</h1>
+      <span class="badge badge-warning">Zero Fake Metrics Audit</span>
     </div>
-    <div style="display: flex; gap: 0.5rem;">
-      <a href="{% url 'nba:dashboard' %}" class="btn btn-outline">&larr; NBA Dashboard</a>
-      <a href="{% url 'nba:attainment_dashboard' %}" class="btn btn-outline">Attainment Dashboard</a>
-    </div>
+    <p class="page-hero-sub">
+      Transparent audit of unmapped outcomes, uncalculated courses, missing marks, and incomplete evidence preventing SAR finalization.
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'nba:dashboard' %}" class="btn btn-outline btn-sm">&larr; NBA Dashboard</a>
+    <a href="{% url 'nba:attainment_dashboard' %}" class="btn btn-outline btn-sm">Attainment Dashboard</a>
   </div>
 </div>
 
 <!-- Cycle Selector -->
-<div class="card mb-4" style="background: #f8fafc; border: 1px solid var(--color-border); padding: 0.75rem 1rem;">
-  <form method="get" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
-    <div style="display: flex; align-items: center; gap: 0.75rem;">
-      <strong style="font-size: 0.875rem;">Accreditation Scope:</strong>
-      <select name="cycle" class="form-select" style="min-width: 320px; font-size: 0.875rem;" onchange="this.form.submit()">
+<div class="scope-bar mb-4">
+  <form method="get" class="scope-form w-full justify-between">
+    <div class="scope-controls">
+      <label class="scope-label" for="id_cycle">Accreditation Scope:</label>
+      <select id="id_cycle" name="cycle" class="form-select" onchange="this.form.submit()">
         {% for c in cycles %}
         <option value="{{ c.id }}" {% if selected_cycle and selected_cycle.id == c.id %}selected{% endif %}>
           {{ c.name }} ({{ c.program.code }}) - {{ c.cay_academic_year.name }}
@@ -35,7 +33,7 @@
         {% endfor %}
       </select>
     </div>
-    <div>
+    <div class="d-flex gap-2">
       <span class="badge badge-danger">{{ critical_count }} Critical</span>
       <span class="badge badge-warning">{{ warning_count }} Warnings</span>
     </div>
@@ -43,22 +41,24 @@
 </div>
 
 <!-- Diagnostics Audit Table -->
-<div class="card">
+<div class="card mb-0">
   <div class="card-header">
-    <h2 class="card-title" style="margin: 0;">Identified Data Gaps & Compliance Checklist</h2>
-    <span style="font-size: 0.8125rem; color: var(--color-text-secondary);">
-      Total {{ warnings|length }} item(s) requiring institutional action before formal peer-review sign-off.
-    </span>
+    <div>
+      <h2 class="card-title">Identified Data Gaps &amp; Compliance Checklist</h2>
+      <p class="card-subtitle">
+        Total {{ warnings|length }} item(s) requiring institutional action before formal peer-review sign-off.
+      </p>
+    </div>
   </div>
 
-  <div class="table-responsive" style="margin-top: 1rem;">
-    <table class="table table-striped" style="font-size: 0.8125rem;">
+  <div class="table-responsive">
+    <table class="table table-striped table-sm">
       <thead>
         <tr>
-          <th style="width: 120px;">Severity</th>
-          <th style="width: 160px;">Deficiency Code</th>
+          <th>Severity</th>
+          <th>Deficiency Code</th>
           <th>Title &amp; Diagnostic Details</th>
-          <th style="width: 200px;">Recommended Corrective Action</th>
+          <th>Recommended Corrective Action</th>
         </tr>
       </thead>
       <tbody>
@@ -72,28 +72,27 @@
           <td><code>{{ w.code }}</code></td>
           <td>
             <strong>{{ w.title }}</strong>
-            <p style="margin: 0.25rem 0 0 0; color: var(--color-text-secondary);">{{ w.details }}</p>
+            <p class="text-xs text-muted mt-1 mb-0">{{ w.details }}</p>
           </td>
-          <td>
+          <td class="nowrap">
             {% if w.code == 'NO_COURSES' %}
-            <a href="{% url 'academics:course_list' %}" class="btn btn-outline btn-sm">Configure Catalog &rarr;</a>
+            <a href="{% url 'academics:course_list' %}" class="btn btn-outline btn-xs">Configure Catalog &rarr;</a>
             {% elif w.code == 'MISSING_COS' %}
-            <a href="{% url 'academics:course_list' %}" class="btn btn-outline btn-sm">Add Course Outcomes &rarr;</a>
+            <a href="{% url 'academics:course_list' %}" class="btn btn-outline btn-xs">Add Course Outcomes &rarr;</a>
             {% elif w.code == 'UNMAPPED_COS' %}
-            <a href="{% url 'obe:copo_matrix' course_id=1 %}" class="btn btn-outline btn-sm">Complete Matrix &rarr;</a>
+            <a href="{% url 'obe:copo_matrix' course_id=1 %}" class="btn btn-outline btn-xs">Complete Matrix &rarr;</a>
             {% elif w.code == 'UNCOMPUTED_ATTAINMENT' %}
-            <a href="{% url 'obe:attainment_list' %}" class="btn btn-primary btn-sm">Execute Attainment &rarr;</a>
+            <a href="{% url 'obe:attainment_list' %}" class="btn btn-primary btn-xs">Execute Attainment &rarr;</a>
             {% else %}
-            <span style="color: var(--color-text-secondary);">Review departmental records</span>
+            <span class="text-xs text-muted">Review departmental records</span>
             {% endif %}
           </td>
         </tr>
         {% empty %}
         <tr>
-          <td colspan="4" style="text-align: center; padding: 2.5rem; color: #16a34a;">
-            <div style="font-size: 2rem;">✓</div>
-            <strong>Zero Data Gaps Detected!</strong>
-            <p style="font-size: 0.8125rem; color: var(--color-text-secondary); margin-top: 0.25rem;">
+          <td colspan="4" class="table-empty-cell">
+            <div class="empty-state-title text-success">&#10003; Zero Data Gaps Detected</div>
+            <p class="empty-state-sub mb-0">
               All courses, outcomes, matrices, and attainment runs are complete and ready for SAR freeze.
             </p>
           </td>

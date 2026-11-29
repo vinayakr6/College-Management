@@ -1,0 +1,125 @@
+<div class="dash-split-grid">
+  <div class="dash-panel">
+    <div class="dash-panel-header">
+      <h2 class="dash-panel-title">Key Performance</h2>
+      <div class="d-flex gap-3 text-xs text-muted">
+        <span><span class="legend-dot" style="display:inline-block;background:#C7D2FE;margin-right:4px;"></span>Target</span>
+        <span><span class="legend-dot" style="display:inline-block;background:#6C63D9;margin-right:4px;"></span>Achieved</span>
+      </div>
+    </div>
+    <svg viewBox="0 0 500 185" style="width: 100%; height: auto; max-height: 220px;" role="img" aria-label="Institutional Key Performance Chart">
+      <text x="8" y="29" font-size="10" fill="#64748B">100%</text>
+      <line x1="38" y1="25" x2="485" y2="25" stroke="#EEF2F7" stroke-width="1"/>
+      <text x="12" y="55" font-size="10" fill="#64748B">80%</text>
+      <line x1="38" y1="51" x2="485" y2="51" stroke="#EEF2F7" stroke-width="1"/>
+      <text x="12" y="81" font-size="10" fill="#64748B">60%</text>
+      <line x1="38" y1="77" x2="485" y2="77" stroke="#EEF2F7" stroke-width="1"/>
+      <text x="12" y="107" font-size="10" fill="#64748B">40%</text>
+      <line x1="38" y1="103" x2="485" y2="103" stroke="#EEF2F7" stroke-width="1"/>
+      <text x="12" y="133" font-size="10" fill="#64748B">20%</text>
+      <line x1="38" y1="129" x2="485" y2="129" stroke="#EEF2F7" stroke-width="1"/>
+      <text x="18" y="159" font-size="10" fill="#64748B">0%</text>
+      <line x1="38" y1="155" x2="485" y2="155" stroke="#CBD5E1" stroke-width="1.2"/>
+      {% for bar in principal_perf_bars %}
+      <rect x="{{ bar.x_target }}" y="{{ bar.y_target }}" width="18" height="{{ bar.h_target }}" rx="3" fill="#C7D2FE"><title>{{ bar.label }} Target: {{ bar.target }}%</title></rect>
+      <rect x="{{ bar.x_achieved }}" y="{{ bar.y_achieved }}" width="18" height="{{ bar.h_achieved }}" rx="3" fill="#6C63D9"><title>{{ bar.label }} Achieved: {{ bar.achieved }}%</title></rect>
+      <text x="{{ bar.x_center }}" y="172" text-anchor="middle" font-size="10.5" fill="#475569">{{ bar.label }}</text>
+      {% endfor %}
+    </svg>
+  </div>
+
+  <div class="dash-panel">
+    <div class="dash-panel-header">
+      <h2 class="dash-panel-title">Pending Approvals</h2>
+    </div>
+    <div class="action-list">
+      {% if 'examinations' in accessible_modules %}
+      <a href="{% url 'examinations:session_list' %}" class="action-row">
+        <span class="action-row-left">
+          <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/></svg></span>
+          <span>Exam sessions pending publish ({{ pending_exam_drafts_count }})</span>
+        </span>
+        <span class="action-chevron">&rsaquo;</span>
+      </a>
+      {% endif %}
+      {% if 'nba' in accessible_modules %}
+      <a href="{% url 'nba:dashboard' %}" class="action-row">
+        <span class="action-row-left">
+          <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+          <span>SAR snapshots pending freeze ({{ pending_sar_count }})</span>
+        </span>
+        <span class="action-chevron">&rsaquo;</span>
+      </a>
+      {% endif %}
+      {% if 'notifications' in accessible_modules %}
+      <a href="{% url 'notifications:inbox' %}" class="action-row">
+        <span class="action-row-left">
+          <span class="action-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4"/></svg></span>
+          <span>Service requests in queue ({{ pending_requests_count }})</span>
+        </span>
+        <span class="action-chevron">&rsaquo;</span>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="dash-split-grid">
+  <div class="dash-panel">
+    <div class="dash-panel-header">
+      <h2 class="dash-panel-title">Department Performance Overview</h2>
+      <span class="dash-panel-sub">Attendance {{ inst_att_pct }}% &bull; Exam Pass {{ inst_pass_pct }}%</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Department</th>
+            <th>Students</th>
+            <th>Faculty</th>
+            <th>Courses</th>
+            <th>Attendance</th>
+            <th>OBE Runs</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in principal_dept_perf %}
+          <tr>
+            <td><strong>{{ row.dept.code }}</strong> &ndash; {{ row.dept.name|truncatechars:26 }}</td>
+            <td>{{ row.students }}</td>
+            <td>{{ row.faculty }}</td>
+            <td>{{ row.courses }}</td>
+            <td>{% if row.att_pct is not None %}<span class="badge {% if row.att_pct >= 85 %}badge-success{% elif row.att_pct >= 75 %}badge-warning{% else %}badge-danger{% endif %}">{{ row.att_pct }}%</span>{% else %}<span class="text-muted text-xs">No logs</span>{% endif %}</td>
+            <td>{{ row.attainment_runs }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted">No department records found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="dash-panel">
+    <div class="dash-panel-header">
+      <h2 class="dash-panel-title">Institutional Alerts</h2>
+    </div>
+    {% if principal_alerts %}
+    <div class="feed-list">
+      {% for msg in principal_alerts %}
+      <div class="feed-item">
+        <div class="feed-item-row">
+          <span class="text-sm font-semibold text-navy">{{ msg }}</span>
+          <span class="badge badge-warning">Attention</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-title">All clear</div>
+      <p class="empty-state-sub">No overdue governance actions or compliance alerts at this time.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>

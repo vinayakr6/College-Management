@@ -1,0 +1,146 @@
+<div class="kpi-pastel-grid">
+  {% if dash_role_code == 'SUPER_ADMIN' %}
+    <a href="{% if 'students' in accessible_modules %}{% url 'students:student_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Total Students</div><div class="kpi-value">{{ student_count }}</div></div>
+    </a>
+    <a href="{% if 'faculty' in accessible_modules %}{% url 'faculty:faculty_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Faculty</div><div class="kpi-value">{{ faculty_count }}</div></div>
+    </a>
+    <a href="{% if 'institution' in accessible_modules %}{% url 'institution:program_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-lavender">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Programs</div><div class="kpi-value">{{ prog_count }}</div></div>
+    </a>
+    <a href="{% if 'institution' in accessible_modules %}{% url 'institution:department_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-amber">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Departments</div><div class="kpi-value">{{ dept_count }}</div></div>
+    </a>
+
+  {% elif dash_role_code == 'PRINCIPAL' %}
+    <a href="{% if 'students' in accessible_modules %}{% url 'students:student_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Students</div><div class="kpi-value">{{ student_count }}</div></div>
+    </a>
+    <a href="{% if 'faculty' in accessible_modules %}{% url 'faculty:faculty_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Faculty</div><div class="kpi-value">{{ faculty_count }}</div></div>
+    </a>
+    <a href="{% if 'placements' in accessible_modules %}{% url 'placements:dashboard' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-lavender">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Placement (This Year)</div><div class="kpi-value">{{ inst_placement_pct }}%</div></div>
+    </a>
+    <a href="{% if 'nba' in accessible_modules %}{% url 'nba:dashboard' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-amber">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">NBA Readiness</div><div class="kpi-value">{{ nba_readiness_pct }}%</div></div>
+    </a>
+
+  {% elif dash_role_code == 'HOD' %}
+    <a href="{% if 'students' in accessible_modules %}{% url 'students:student_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Dept. Students</div><div class="kpi-value">{{ hod_student_count }}</div></div>
+    </a>
+    <a href="{% if 'faculty' in accessible_modules %}{% url 'faculty:faculty_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Dept. Faculty</div><div class="kpi-value">{{ hod_faculty_count }}</div></div>
+    </a>
+    <a href="{% if 'academics' in accessible_modules %}{% url 'academics:course_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-lavender">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Dept. Courses</div><div class="kpi-value">{{ hod_course_count }}</div></div>
+    </a>
+    <a href="{% if 'attendance' in accessible_modules %}{% url 'attendance:dashboard' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-amber">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Avg. Attendance</div><div class="kpi-value">{{ hod_avg_attendance }}%</div></div>
+    </a>
+
+  {% elif dash_role_code == 'FACULTY' %}
+    <a href="{% if 'academics' in accessible_modules %}{% url 'academics:course_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Assigned Subjects</div><div class="kpi-value">{{ faculty_classes_count }}</div></div>
+    </a>
+    <a href="{% if 'students' in accessible_modules %}{% url 'students:student_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-lavender">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">My Students</div><div class="kpi-value">{{ faculty_students_count }}</div></div>
+    </a>
+    <a href="{% if 'attendance' in accessible_modules %}{% url 'attendance:dashboard' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Class Attendance</div><div class="kpi-value">{{ faculty_att_pct }}%</div></div>
+    </a>
+    <a href="{% if 'assessment' in accessible_modules %}{% url 'assessment:workspace' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-rose">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M9 15l2 2 4-4"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Pending CIE Approvals</div><div class="kpi-value">{{ faculty_cie_pending }}</div></div>
+    </a>
+
+  {% elif dash_role_code == 'STUDENT' %}
+    <div class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Program</div><div class="kpi-value kpi-value-sm">{% if stu_profile %}{{ stu_profile.program.code }}{% else %}N/A{% endif %}</div></div>
+    </div>
+    <div class="kpi-pastel-card kpi-lavender">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Current Semester</div><div class="kpi-value">Sem {{ stu_semester }}</div></div>
+    </div>
+    <a href="{% if 'attendance' in accessible_modules %}{% url 'attendance:student_attendance' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">My Attendance</div><div class="kpi-value">{{ stu_att_pct }}%</div></div>
+    </a>
+    <a href="{% if 'examinations' in accessible_modules %}{% url 'examinations:student_grade_card' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-amber">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">SGPA (Published)</div><div class="kpi-value">{{ stu_sgpa }}</div></div>
+    </a>
+
+  {% elif dash_role_code == 'EXAM_CELL' %}
+    <a href="{% if 'examinations' in accessible_modules %}{% url 'examinations:session_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Exam Sessions</div><div class="kpi-value">{{ exam_session_count }}</div></div>
+    </a>
+    <a href="{% if 'examinations' in accessible_modules %}{% url 'examinations:session_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-amber">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Pending Publication</div><div class="kpi-value">{{ pending_exam_drafts_count }}</div></div>
+    </a>
+    <a href="{% if 'examinations' in accessible_modules %}{% url 'examinations:marks_ledger' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Published Results</div><div class="kpi-value">{{ published_result_count }}</div></div>
+    </a>
+    <a href="{% if 'examinations' in accessible_modules %}{% url 'examinations:eligibility_roster' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-lavender">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M9 15l2 2 4-4"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">CIE Ready Records</div><div class="kpi-value">{{ exam_cie_ready_count }}</div></div>
+    </a>
+
+  {% elif dash_role_code == 'IQAC_NBA' %}
+    <a href="{% if 'nba' in accessible_modules %}{% url 'nba:dashboard' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-lavender">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">NBA Readiness</div><div class="kpi-value">{{ nba_readiness_pct }}%</div></div>
+    </a>
+    <a href="{% if 'obe' in accessible_modules %}{% url 'obe:attainment_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Attainment Runs</div><div class="kpi-value">{{ attainment_runs_count }}</div></div>
+    </a>
+    <a href="{% if 'iqac' in accessible_modules %}{% url 'iqac:dashboard' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">IQAC Committees</div><div class="kpi-value">{{ iqac_committees_count }}</div></div>
+    </a>
+    <a href="{% if 'obe' in accessible_modules %}{% url 'obe:evidence_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-amber">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Evidence Vault</div><div class="kpi-value">{{ nba_evidence_count }}</div></div>
+    </a>
+
+  {% else %}
+    <a href="{% if 'audit_log' in accessible_modules %}{% url 'accounts:audit_log' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-sky">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Audit Events</div><div class="kpi-value">{{ total_audits }}</div></div>
+    </a>
+    <a href="{% if 'obe' in accessible_modules %}{% url 'obe:attainment_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-mint">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">IQAC Approved Runs</div><div class="kpi-value">{{ auditor_approved_runs_count }}</div></div>
+    </a>
+    <a href="{% if 'nba' in accessible_modules %}{% url 'nba:dashboard' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-lavender">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Verified Evidence</div><div class="kpi-value">{{ nba_items_verified }}</div></div>
+    </a>
+    <a href="{% if 'examinations' in accessible_modules %}{% url 'examinations:session_list' %}{% else %}#{% endif %}" class="kpi-pastel-card kpi-amber">
+      <span class="kpi-icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg></span>
+      <div class="kpi-meta"><div class="kpi-label">Published Results</div><div class="kpi-value">{{ published_result_count }}</div></div>
+    </a>
+  {% endif %}
+</div>

@@ -3,30 +3,28 @@
 {% block title %}Course Outcomes - {{ course.code }} - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-        <span class="badge badge-info">{{ course.code }}</span>
-        {% if course.scheme %}
-        <span class="badge badge-secondary">{{ course.scheme.name }} ({{ course.scheme.outcome_framework }})</span>
-        {% endif %}
-      </div>
-      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">
-        Course Outcomes: {{ course.title }}
-      </h2>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
-        Department: {{ course.department.name }} | Credits: {{ course.credits }} | Max CIE: {{ course.total_cie_marks }} | Max SEE: {{ course.total_see_marks }}
-      </p>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <div class="d-flex items-center flex-wrap gap-2 mb-1">
+      <span class="badge badge-info">{{ course.code }}</span>
+      {% if course.scheme %}
+      <span class="badge badge-secondary">{{ course.scheme.name }} ({{ course.scheme.outcome_framework }})</span>
+      {% endif %}
     </div>
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <a href="{% url 'obe:copo_matrix' course.pk %}" class="btn btn-primary">&#9638; View CO-PO Articulation Matrix</a>
-      <a href="{% url 'obe:co_add' course.pk %}" class="btn btn-outline">+ Add Course Outcome</a>
-    </div>
+    <h1 class="page-hero-title">
+      Course Outcomes: {{ course.title }}
+    </h1>
+    <p class="page-hero-sub">
+      Department: {{ course.department.name }} | Credits: {{ course.credits }} | Max CIE: {{ course.total_cie_marks }} | Max SEE: {{ course.total_see_marks }}
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'obe:copo_matrix' course.pk %}" class="btn btn-primary btn-sm">View CO-PO Articulation Matrix</a>
+    <a href="{% url 'obe:co_add' course.pk %}" class="btn btn-outline btn-sm">+ Add Course Outcome</a>
   </div>
 </div>
 
-<div class="card">
+<div class="card mb-0">
   {% if cos %}
   <div class="table-responsive">
     <table class="table">
@@ -39,17 +37,17 @@
           <th>Target Threshold</th>
           <th>Target Level</th>
           <th>Status</th>
-          <th style="text-align: right;">Action</th>
+          <th class="text-right">Action</th>
         </tr>
       </thead>
       <tbody>
         {% for co in cos %}
         <tr>
-          <td><span class="badge badge-info"><strong>{{ co.code }}</strong></span></td>
+          <td><span class="badge badge-info">{{ co.code }}</span></td>
           <td>{{ co.number }}</td>
-          <td style="max-width: 450px;">{{ co.statement }}</td>
+          <td>{{ co.statement }}</td>
           <td><span class="badge badge-secondary">{{ co.get_bloom_level_display }}</span></td>
-          <td><strong style="color: #16a34a;">&ge; {{ co.target_percentage }}%</strong></td>
+          <td><strong class="text-success">&ge; {{ co.target_percentage }}%</strong></td>
           <td><strong>{{ co.target_level }} / 3.0</strong></td>
           <td>
             {% if co.is_active %}
@@ -58,8 +56,8 @@
             <span class="badge badge-secondary">Inactive</span>
             {% endif %}
           </td>
-          <td style="text-align: right;">
-            <a href="{% url 'obe:co_edit' co.pk %}" class="btn btn-outline btn-sm">Edit CO</a>
+          <td class="text-right nowrap">
+            <a href="{% url 'obe:co_edit' co.pk %}" class="btn btn-outline btn-xs">Edit CO</a>
           </td>
         </tr>
         {% endfor %}
@@ -67,11 +65,11 @@
     </table>
   </div>
   {% else %}
-  <div style="text-align: center; padding: 2.5rem 1rem;">
-    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">
+  <div class="empty-state">
+    <p class="empty-state-sub">
       No Course Outcomes defined for {{ course.code }} yet.
     </p>
-    <a href="{% url 'obe:co_add' course.pk %}" class="btn btn-primary">+ Define First Course Outcome</a>
+    <a href="{% url 'obe:co_add' course.pk %}" class="btn btn-primary btn-sm">+ Define First Course Outcome</a>
   </div>
   {% endif %}
 </div>

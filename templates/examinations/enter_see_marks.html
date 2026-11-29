@@ -3,34 +3,34 @@
 {% block title %}Enter SEE Marks - {{ offering.course.code }} - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-        <span class="badge badge-info">{{ exam_session.session_code }}</span>
-        <span class="badge badge-secondary">{{ offering.course.scheme.name }} ({{ offering.course.scheme.outcome_framework }})</span>
-      </div>
-      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">
-        Semester End Examination Marks: {{ offering.course.code }} &ndash; {{ offering.course.title }}
-      </h2>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
-        Section: {{ offering.section.name|default:"All" }} | Credits: {{ offering.course.credits }} | Max SEE: {{ offering.course.total_see_marks }} | Max CIE: {{ offering.course.total_cie_marks }}
-      </p>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <div class="d-flex items-center flex-wrap gap-2 mb-1">
+      <span class="badge badge-info">{{ exam_session.session_code }}</span>
+      <span class="badge badge-secondary">{{ offering.course.scheme.name }} ({{ offering.course.scheme.outcome_framework }})</span>
     </div>
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <a href="{% url 'examinations:marks_ledger' %}" class="btn btn-outline">&larr; Back to Marks Ledger</a>
-    </div>
+    <h1 class="page-hero-title">
+      Semester End Examination Marks: {{ offering.course.code }} &ndash; {{ offering.course.title }}
+    </h1>
+    <p class="page-hero-sub">
+      Section: {{ offering.section.name|default:"All" }} | Credits: {{ offering.course.credits }} | Max SEE: {{ offering.course.total_see_marks }} | Max CIE: {{ offering.course.total_cie_marks }}
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'examinations:marks_ledger' %}" class="btn btn-outline btn-sm">&larr; Back to Marks Ledger</a>
   </div>
 </div>
 
 <form method="post">
   {% csrf_token %}
 
-  <div class="card mb-4">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem; margin-bottom: 1rem;">
-      <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">Student Evaluation Roster</h3>
-      <div style="font-size: 0.85rem; color: var(--color-text-secondary);">
-        * If raw paper is evaluated out of 100, entering marks &gt; 50 will automatically scale to 50 marks.
+  <div class="card mb-0">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Student Evaluation Roster</h2>
+        <p class="card-subtitle">
+          * If raw paper is evaluated out of 100, entering marks &gt; 50 will automatically scale to 50 marks.
+        </p>
       </div>
     </div>
 
@@ -40,13 +40,13 @@
           <tr>
             <th>USN</th>
             <th>Student Name</th>
-            <th style="text-align: center;">Frozen CIE (50)</th>
-            <th style="min-width: 140px;">SEE Raw Marks</th>
-            <th style="text-align: center;">Absent</th>
-            <th style="text-align: center;">Scaled SEE</th>
-            <th style="text-align: center;">Total (100)</th>
-            <th style="text-align: center;">Grade</th>
-            <th style="text-align: center;">Status</th>
+            <th class="text-center">Frozen CIE (50)</th>
+            <th>SEE Raw Marks</th>
+            <th class="text-center">Absent</th>
+            <th class="text-center">Scaled SEE</th>
+            <th class="text-center">Total (100)</th>
+            <th class="text-center">Grade</th>
+            <th class="text-center">Status</th>
           </tr>
         </thead>
         <tbody>
@@ -54,11 +54,11 @@
           <tr>
             <td><code>{{ row.student.usn }}</code></td>
             <td><strong>{{ row.student.full_name }}</strong></td>
-            <td style="text-align: center;">
+            <td class="text-center">
               {% if row.cie_marks >= 20 %}
-              <span style="font-weight: 600; color: #16a34a;">{{ row.cie_marks }}</span>
+              <span class="font-semibold text-success">{{ row.cie_marks }}</span>
               {% else %}
-              <span style="font-weight: 700; color: var(--color-danger);">{{ row.cie_marks }} (Fail)</span>
+              <span class="font-bold text-danger">{{ row.cie_marks }} (Fail)</span>
               {% endif %}
             </td>
             <td>
@@ -68,10 +68,9 @@
                      value="{{ row.see_raw_marks|default:'' }}"
                      class="form-control"
                      placeholder="0 &ndash; 100"
-                     {% if row.result_record and row.result_record.result_status == 'AB' %}disabled{% endif %}
-                     style="max-width: 130px;">
+                     {% if row.result_record and row.result_record.result_status == 'AB' %}disabled{% endif %}>
             </td>
-            <td style="text-align: center;">
+            <td class="text-center">
               <input type="checkbox"
                      name="absent_{{ row.student.id }}"
                      id="absent_{{ row.student.id }}"
@@ -79,13 +78,13 @@
                      onchange="toggleAbsent('{{ row.student.id }}')"
                      {% if row.result_record and row.result_record.result_status == 'AB' %}checked{% endif %}>
             </td>
-            <td style="text-align: center;">
+            <td class="text-center">
               {{ row.see_scaled_marks|default:"-" }}
             </td>
-            <td style="text-align: center;">
+            <td class="text-center">
               <strong>{{ row.total_marks|default:"-" }}</strong>
             </td>
-            <td style="text-align: center;">
+            <td class="text-center">
               {% if row.letter_grade %}
               <span class="badge {% if row.letter_grade == 'F' or row.letter_grade == 'AB' or row.letter_grade == 'NE' %}badge-danger{% else %}badge-success{% endif %}">
                 {{ row.letter_grade }}
@@ -94,7 +93,7 @@
               -
               {% endif %}
             </td>
-            <td style="text-align: center;">
+            <td class="text-center">
               {% if row.result_record %}
               <span class="badge badge-info">{{ row.result_record.get_status_display }}</span>
               {% else %}
@@ -107,9 +106,9 @@
       </table>
     </div>
 
-    <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--color-border);">
+    <div class="form-actions">
       <a href="{% url 'examinations:marks_ledger' %}" class="btn btn-outline">Cancel</a>
-      <button type="submit" class="btn btn-primary">Save SEE Marks & Compute Grades</button>
+      <button type="submit" class="btn btn-primary">Save SEE Marks &amp; Compute Grades</button>
     </div>
   </div>
 </form>

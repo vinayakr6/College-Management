@@ -1,104 +1,93 @@
 {% extends "base.html" %}
 
-{% block title %}Outcome-Based Education (OBE) & NBA Accreditation - College ERP{% endblock %}
+{% block title %}Outcome-Based Education (OBE) & NBA Accreditation — College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div style="flex: 1 1 320px; min-width: 0;">
-      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Outcome-Based Education (OBE) & NBA Accreditation</h2>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
-        Program Educational Objectives (PEO), Program Specific Outcomes (PSO), Course Outcomes (CO), Articulation Matrices, and versioned Attainment calculation runs.
-      </p>
-    </div>
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <a href="{% url 'obe:po_list' %}" class="btn btn-outline">PO Frameworks (11-PO & 12-PO)</a>
-      <a href="{% url 'obe:attainment_list' %}" class="btn btn-outline">Attainment Runs</a>
-      <a href="{% url 'obe:evidence_list' %}" class="btn btn-primary">NBA Evidence Vault</a>
-    </div>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <h1 class="page-hero-title">Outcome-Based Education (OBE) &amp; NBA Accreditation</h1>
+    <p class="page-hero-sub">
+      Program Educational Objectives (PEO), Program Specific Outcomes (PSO), Course Outcomes (CO), Articulation Matrices, and versioned Attainment calculation runs.
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'obe:po_list' %}" class="btn btn-outline btn-sm">PO Frameworks (11-PO &amp; 12-PO)</a>
+    <a href="{% url 'obe:attainment_list' %}" class="btn btn-outline btn-sm">Attainment Runs</a>
+    <a href="{% url 'obe:evidence_list' %}" class="btn btn-primary btn-sm">NBA Evidence Vault</a>
   </div>
 </div>
 
 <!-- Framework Coexistence Architecture Banner -->
-<div class="card mb-4" style="border-left: 4px solid var(--color-primary); background: linear-gradient(to right, #eff6ff, #f8fafc);">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+<div class="card card-accent-left mb-4">
+  <div class="card-header">
     <div>
-      <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--color-primary);">
-        Mandatory 11-PO / 12-PO Coexistence Architecture
-      </h3>
-      <p style="color: var(--color-text-secondary); font-size: 0.875rem; margin: 0.25rem 0 0 0;">
-        Verified compliance with VTU Regulations & NBA Criterion 3. Zero fake metrics rule strictly enforced.
-      </p>
+      <h2 class="card-title">Mandatory 11-PO / 12-PO Coexistence Architecture</h2>
+      <p class="card-subtitle">Verified compliance with VTU Regulations &amp; NBA Criterion 3. Zero fake metrics rule strictly enforced.</p>
     </div>
     <span class="badge badge-success">&#10003; Dual Framework Active</span>
   </div>
 
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
-    <div style="background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--border-radius); padding: 1rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <strong style="color: #0f766e; font-size: 0.95rem;">Pre-2025 Schemes (e.g. VTU 2022 Scheme)</strong>
+  <div class="scheme-split">
+    <div class="scheme-box">
+      <div class="d-flex justify-between items-center gap-2">
+        <span class="scheme-box-title">Pre-2025 Schemes (e.g. VTU 2022 Scheme)</span>
         <span class="badge badge-info">{{ po_12_count }} POs Configured</span>
       </div>
-      <p style="font-size: 0.825rem; color: var(--color-text-secondary); margin: 0.5rem 0 0 0;">
+      <p class="scheme-box-desc">
         Maintains PO1 through PO12 including historical attainment inputs, CO-PO mappings, and past course files. Never retroactively truncated.
       </p>
     </div>
 
-    <div style="background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--border-radius); padding: 1rem;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <strong style="color: #1e40af; font-size: 0.95rem;">2025 Scheme Onwards (New Regulations)</strong>
-        <span class="badge badge-info">{{ po_11_count }} POs Configured</span>
+    <div class="scheme-box">
+      <div class="d-flex justify-between items-center gap-2">
+        <span class="scheme-box-title">2025 Scheme Onwards (New Regulations)</span>
+        <span class="badge badge-primary">{{ po_11_count }} POs Configured</span>
       </div>
-      <p style="font-size: 0.825rem; color: var(--color-text-secondary); margin: 0.5rem 0 0 0;">
+      <p class="scheme-box-desc">
         Configured strictly for 11 Program Outcomes. Never creates a synthetic PO12. All calculations strictly adhere to verified institutional policies.
       </p>
     </div>
   </div>
 </div>
 
-<!-- Key Metrics Grid -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;" class="mb-4">
-  <div class="card" style="border-left: 4px solid #0284c7;">
-    <div style="color: var(--color-text-secondary); font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Program Objectives (PEO)</div>
-    <div style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem; color: #0284c7;">{{ total_peos }}</div>
-    <a href="{% url 'obe:peo_list' %}" style="font-size: 0.8rem; color: #0284c7; text-decoration: none; margin-top: 0.25rem; display: inline-block;">Manage PEOs &rarr;</a>
+<!-- Key Metrics Grid (3x2 balanced grid) -->
+<div class="metric-grid metric-grid-3">
+  <div class="metric-card accent-sky">
+    <div class="metric-label">Program Objectives (PEO)</div>
+    <div class="metric-value">{{ total_peos }}</div>
+    <a href="{% url 'obe:peo_list' %}" class="metric-link">Manage PEOs &rarr;</a>
   </div>
-
-  <div class="card" style="border-left: 4px solid #7c3aed;">
-    <div style="color: var(--color-text-secondary); font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Specific Outcomes (PSO)</div>
-    <div style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem; color: #7c3aed;">{{ total_psos }}</div>
-    <a href="{% url 'obe:pso_list' %}" style="font-size: 0.8rem; color: #7c3aed; text-decoration: none; margin-top: 0.25rem; display: inline-block;">Manage PSOs &rarr;</a>
+  <div class="metric-card accent-purple">
+    <div class="metric-label">Specific Outcomes (PSO)</div>
+    <div class="metric-value">{{ total_psos }}</div>
+    <a href="{% url 'obe:pso_list' %}" class="metric-link">Manage PSOs &rarr;</a>
   </div>
-
-  <div class="card" style="border-left: 4px solid #16a34a;">
-    <div style="color: var(--color-text-secondary); font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Course Outcomes (CO)</div>
-    <div style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem; color: #16a34a;">{{ total_cos }}</div>
-    <a href="{% url 'academics:course_list' %}" style="font-size: 0.8rem; color: #16a34a; text-decoration: none; margin-top: 0.25rem; display: inline-block;">Browse Courses &rarr;</a>
+  <div class="metric-card accent-green">
+    <div class="metric-label">Course Outcomes (CO)</div>
+    <div class="metric-value">{{ total_cos }}</div>
+    <a href="{% url 'academics:course_list' %}" class="metric-link">Browse Courses &rarr;</a>
   </div>
-
-  <div class="card" style="border-left: 4px solid #d97706;">
-    <div style="color: var(--color-text-secondary); font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Active CO-PO Mappings</div>
-    <div style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem; color: #d97706;">{{ total_mappings }}</div>
-    <span style="font-size: 0.8rem; color: var(--color-text-secondary); margin-top: 0.25rem; display: inline-block;">Articulation Cells</span>
+  <div class="metric-card accent-amber">
+    <div class="metric-label">Active CO-PO Mappings</div>
+    <div class="metric-value">{{ total_mappings }}</div>
+    <div class="metric-meta">Articulation Cells</div>
   </div>
-
-  <div class="card" style="border-left: 4px solid #ec4899;">
-    <div style="color: var(--color-text-secondary); font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">Attainment Runs</div>
-    <div style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem; color: #ec4899;">{{ attainment_runs_count }}</div>
-    <a href="{% url 'obe:attainment_list' %}" style="font-size: 0.8rem; color: #ec4899; text-decoration: none; margin-top: 0.25rem; display: inline-block;">View Runs &rarr;</a>
+  <div class="metric-card accent-danger">
+    <div class="metric-label">Attainment Runs</div>
+    <div class="metric-value">{{ attainment_runs_count }}</div>
+    <a href="{% url 'obe:attainment_list' %}" class="metric-link">View Runs &rarr;</a>
   </div>
-
-  <div class="card" style="border-left: 4px solid #475569;">
-    <div style="color: var(--color-text-secondary); font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">NBA Evidence Records</div>
-    <div style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem; color: #475569;">{{ evidence_count }}</div>
-    <a href="{% url 'obe:evidence_list' %}" style="font-size: 0.8rem; color: #475569; text-decoration: none; margin-top: 0.25rem; display: inline-block;">Evidence Roster &rarr;</a>
+  <div class="metric-card accent-navy">
+    <div class="metric-label">NBA Evidence Records</div>
+    <div class="metric-value">{{ evidence_count }}</div>
+    <a href="{% url 'obe:evidence_list' %}" class="metric-link">Evidence Roster &rarr;</a>
   </div>
 </div>
 
-<!-- Recent Calculation Runs Table -->
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem; margin-bottom: 1rem;">
-    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">Latest Course Attainment Runs</h3>
+<!-- Latest Course Attainment Runs Table -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Latest Course Attainment Runs</h2>
     <a href="{% url 'obe:attainment_list' %}" class="btn btn-outline btn-sm">All Runs &rarr;</a>
   </div>
 
@@ -114,7 +103,7 @@
           <th>Version</th>
           <th>Calculated Date</th>
           <th>Status</th>
-          <th style="text-align: right;">Action</th>
+          <th class="text-right">Action</th>
         </tr>
       </thead>
       <tbody>
@@ -122,7 +111,7 @@
         <tr>
           <td>
             <strong>{{ r.course_offering.course.code }}</strong>
-            <div style="font-size: 0.8rem; color: var(--color-text-secondary);">{{ r.course_offering.course.title }}</div>
+            <div class="text-xs text-muted">{{ r.course_offering.course.title }}</div>
           </td>
           <td>{{ r.course_offering.section.name|default:"All" }}</td>
           <td>
@@ -134,13 +123,13 @@
           </td>
           <td>{{ r.policy.name }}</td>
           <td><span class="badge badge-secondary">v{{ r.version }}</span></td>
-          <td>{{ r.calculated_at|date:"d M Y H:i" }}</td>
+          <td class="nowrap">{{ r.calculated_at|date:"d M Y H:i" }}</td>
           <td>
             <span class="badge {% if r.status == 'APPROVED' or r.status == 'FROZEN' %}badge-success{% elif r.status == 'REVIEWED' %}badge-info{% else %}badge-warning{% endif %}">
               {{ r.get_status_display }}
             </span>
           </td>
-          <td style="text-align: right;">
+          <td class="text-right">
             <a href="{% url 'obe:attainment_detail' r.pk %}" class="btn btn-outline btn-sm">Inspect Report</a>
           </td>
         </tr>
@@ -149,8 +138,8 @@
     </table>
   </div>
   {% else %}
-  <div style="text-align: center; padding: 2rem 1rem;">
-    <p style="color: var(--color-text-secondary); margin-bottom: 0.5rem;">No OBE attainment calculation runs executed yet.</p>
+  <div class="empty-state">
+    <p class="empty-state-sub">No OBE attainment calculation runs executed yet.</p>
     <a href="{% url 'obe:attainment_list' %}" class="btn btn-primary btn-sm">Trigger First Attainment Calculation</a>
   </div>
   {% endif %}

@@ -3,53 +3,54 @@
 {% block title %}Institutional Circulars & Notices - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Targeted Circulars &amp; Official Notices</h1>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
-        Academic, examination, placement, and IQAC notices scoped by role, department, program, and cohort.
-      </p>
-    </div>
-    <div style="display: flex; gap: 0.5rem;">
-      <a href="{% url 'notifications:inbox' %}" class="btn btn-outline">&larr; Notifications Inbox</a>
-      {% if can_create %}
-      <a href="{% url 'notifications:notice_add' %}" class="btn btn-primary">+ Draft Notice</a>
-      {% endif %}
-    </div>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <h1 class="page-hero-title">Targeted Circulars &amp; Official Notices</h1>
+    <p class="page-hero-sub">
+      Academic, examination, placement, and IQAC notices scoped by role, department, program, and cohort.
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'notifications:inbox' %}" class="btn btn-outline btn-sm">&larr; Notifications Inbox</a>
+    {% if can_create %}
+    <a href="{% url 'notifications:notice_add' %}" class="btn btn-primary btn-sm">+ Draft Notice</a>
+    {% endif %}
   </div>
 </div>
 
-<div class="card mb-4" style="background: #f8fafc; padding: 0.75rem 1rem;">
-  <form method="get" style="display: flex; gap: 1rem; align-items: center;">
-    <select name="category" class="form-select" style="max-width: 280px;" onchange="this.form.submit()">
-      <option value="">All Notice Categories</option>
-      {% for code, label in categories %}
-      <option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
+<div class="scope-bar mb-4">
+  <form method="get" class="scope-form">
+    <div class="scope-controls">
+      <label class="scope-label" for="id_category">Category:</label>
+      <select id="id_category" name="category" class="form-select" onchange="this.form.submit()">
+        <option value="">All Notice Categories</option>
+        {% for code, label in categories %}
+        <option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
   </form>
 </div>
 
-<div class="card">
+<div class="card mb-0">
   <div class="table-responsive">
-    <table class="table table-striped" style="font-size: 0.8125rem;">
-      <thead><tr><th>Ref #</th><th>Title</th><th>Category &amp; Priority</th><th>Target Audience</th><th>Status</th><th>View</th></tr></thead>
+    <table class="table table-striped table-sm">
+      <thead><tr><th>Ref #</th><th>Title</th><th>Category &amp; Priority</th><th>Target Audience</th><th>Status</th><th class="text-right">View</th></tr></thead>
       <tbody>
         {% for n in notices %}
         <tr>
           <td><strong>{{ n.reference_number }}</strong> {% if n.is_pinned %}<span class="badge badge-info">Pinned</span>{% endif %}</td>
-          <td><a href="{% url 'notifications:notice_detail' pk=n.pk %}" style="font-weight: 600;">{{ n.title }}</a></td>
+          <td><a href="{% url 'notifications:notice_detail' pk=n.pk %}" class="link-primary">{{ n.title }}</a></td>
           <td>
             <div>{{ n.get_category_display }}</div>
             <span class="badge {% if n.priority == 'URGENT' %}badge-danger{% elif n.priority == 'IMPORTANT' %}badge-warning{% else %}badge-neutral{% endif %}">{{ n.get_priority_display }}</span>
           </td>
-          <td>{{ n.get_audience_role_display }}{% if n.target_department %}<br>{{ n.target_department.code }}{% endif %}</td>
+          <td>{{ n.get_audience_role_display }}{% if n.target_department %}<br><span class="text-xs text-muted">{{ n.target_department.code }}</span>{% endif %}</td>
           <td><span class="badge {% if n.status == 'PUBLISHED' %}badge-success{% else %}badge-warning{% endif %}">{{ n.get_status_display }}</span></td>
-          <td><a href="{% url 'notifications:notice_detail' pk=n.pk %}" class="btn btn-outline btn-sm">Read &rarr;</a></td>
+          <td class="text-right nowrap"><a href="{% url 'notifications:notice_detail' pk=n.pk %}" class="btn btn-outline btn-xs">Read &rarr;</a></td>
         </tr>
         {% empty %}
-        <tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--color-text-secondary);">No notices visible for your account.</td></tr>
+        <tr><td colspan="6" class="table-empty-cell">No notices visible for your account.</td></tr>
         {% endfor %}
       </tbody>
     </table>

@@ -121,51 +121,51 @@
     <tbody>
       {% for row in grid_rows %}
       <tr>
-        <td style="font-weight: 700; position: sticky; left: 0; z-index: 1; background: var(--color-bg-alt, #f8fafc); border-right: 2px solid var(--color-border); vertical-align: middle;">
+        <td class="tt-day-col">
           {{ row.day_name }}
         </td>
         {% for cell in row.cells %}
-        <td style="border-right: 1px solid var(--color-border); padding: 0.5rem; vertical-align: top; min-width: 130px; {% if cell.is_recess %}background: #f1f5f9; text-align: center;{% endif %}">
+        <td class="tt-cell {% if cell.is_recess %}tt-cell-recess{% endif %}">
           {% if cell.is_recess %}
-            <div style="color: var(--color-text-secondary); font-size: 0.75rem; font-weight: 600; padding: 1.5rem 0;">
+            <div class="tt-recess-label">
               INTERVAL
             </div>
           {% elif cell.entry %}
-            <div style="background: #ffffff; border: 1px solid #cbd5e1; border-left: 4px solid var(--color-primary, #1e40af); border-radius: 4px; padding: 0.5rem; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-              <div style="font-weight: 700; font-size: 0.875rem; color: var(--color-primary, #1e40af);">
+            <div class="tt-entry">
+              <div class="tt-entry-code">
                 {{ cell.entry.course_offering.course.code }}
               </div>
-              <div style="font-size: 0.75rem; font-weight: 500; color: var(--color-text-primary); margin-top: 0.15rem; line-height: 1.2;">
+              <div class="tt-entry-title">
                 {{ cell.entry.course_offering.course.title|truncatechars:28 }}
               </div>
 
               {% if mode == 'faculty' %}
-              <div style="font-size: 0.75rem; color: var(--color-text-secondary); margin-top: 0.25rem;">
+              <div class="tt-entry-meta">
                 Sec: <strong>{{ cell.entry.section.name }}</strong> (Sem {{ cell.entry.semester.number }})
               </div>
               {% else %}
-              <div style="font-size: 0.75rem; color: var(--color-text-secondary); margin-top: 0.25rem;">
+              <div class="tt-entry-meta">
                 {{ cell.entry.faculty.user.get_full_name|default:cell.entry.faculty.user.username }}
               </div>
               {% endif %}
 
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.35rem; font-size: 0.72rem;">
-                <span class="badge badge-secondary" style="font-size: 0.7rem; padding: 0.15rem 0.35rem;">
+              <div class="tt-entry-foot">
+                <span class="badge badge-secondary">
                   {{ cell.entry.room_number }}
                 </span>
                 {% if can_manage %}
-                <span>
-                  <a href="{% url 'timetable:entry_edit' cell.entry.pk %}" style="color: var(--color-primary); text-decoration: none; margin-right: 0.25rem;">Edit</a>
-                  <a href="{% url 'timetable:entry_delete' cell.entry.pk %}" style="color: var(--color-danger); text-decoration: none;">&times;</a>
+                <span class="nowrap">
+                  <a href="{% url 'timetable:entry_edit' cell.entry.pk %}" class="link-primary text-xs">Edit</a>
+                  <a href="{% url 'timetable:entry_delete' cell.entry.pk %}" class="text-danger text-xs">&times;</a>
                 </span>
                 {% endif %}
               </div>
             </div>
           {% else %}
-            <div style="text-align: center; padding: 1.25rem 0; color: #94a3b8; font-size: 0.75rem;">
+            <div class="tt-free">
               {% if can_manage and selected_section and cell.slot %}
               <a href="{% url 'timetable:entry_add' %}?section={{ selected_section.id }}&academic_year={{ selected_ay.id }}&time_slot={{ cell.slot.id }}" 
-                 style="color: #94a3b8; text-decoration: none; display: block; border: 1px dashed #cbd5e1; border-radius: 4px; padding: 0.4rem;"
+                 class="tt-add-link"
                  title="Add class to this slot">
                 + Free
               </a>
@@ -183,14 +183,14 @@
 </div>
 
 <!-- Conflict Engine Explanation Card -->
-<div class="card mt-4" style="background: #f8fafc; border: 1px dashed #cbd5e1;">
-  <h4 style="margin-top: 0; font-size: 1rem; color: var(--color-text-primary);">
+<div class="card callout-dashed mt-4">
+  <h4 class="card-title mb-2">
     Automated Timetable Conflict Prevention Rules
   </h4>
-  <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 0.5rem;">
+  <p class="text-sm text-muted mb-2">
     The timetable module validates every assignment before saving to guarantee zero schedule clashes:
   </p>
-  <ul style="font-size: 0.85rem; color: var(--color-text-secondary); margin: 0; padding-left: 1.25rem;">
+  <ul class="callout-list">
     <li><strong>Faculty Collision Check:</strong> Prevents any faculty member from being scheduled to teach two different sections or rooms in the same time slot.</li>
     <li><strong>Section Collision Check:</strong> Prevents a student classroom section from being assigned multiple concurrent courses.</li>
     <li><strong>Room Double-Booking Check:</strong> Prevents two courses or sections from booking the same lecture hall or laboratory simultaneously.</li>

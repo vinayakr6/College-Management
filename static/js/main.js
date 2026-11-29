@@ -1,10 +1,10 @@
 /**
  * College Management ERP - Vanilla Client JavaScript
- * Zero external library dependencies.
+ * Handles sidebar collapse/drawer, topbar menus, alerts, password visibility, and loading states.
  */
 
 document.addEventListener('DOMContentLoaded', function () {
-  // 1. Collapsible Left Sidebar (Desktop collapse + Mobile drawer)
+  // 1. Collapsible Left Sidebar (Desktop rail + Mobile off-canvas drawer)
   const toggleBtn = document.getElementById('sidebarToggleBtn');
   const backdrop = document.getElementById('sidebarBackdrop');
 
@@ -27,7 +27,14 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // 1b. User dropdown menu toggle in topbar
+  // Close mobile drawer when navigating cleanly
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 768) {
+      document.body.classList.remove('sidebar-mobile-open');
+    }
+  });
+
+  // 2. Topbar User Profile Dropdown
   const userBtn = document.getElementById('userDropdownTrigger');
   const userMenu = document.getElementById('userDropdownMenu');
   if (userBtn && userMenu) {
@@ -50,31 +57,44 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // 2. Alert dismissal
-  const closeButtons = document.querySelectorAll('.alert-close');
-  closeButtons.forEach(function (btn) {
+  // 3. Alert Dismissal
+  document.querySelectorAll('.alert-close').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      const alert = this.closest('.alert');
-      if (alert) {
-        alert.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-        alert.style.opacity = '0';
-        alert.style.transform = 'translateY(-6px)';
+      const alertEl = this.closest('.alert');
+      if (alertEl) {
+        alertEl.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+        alertEl.style.opacity = '0';
+        alertEl.style.transform = 'translateY(-4px)';
         setTimeout(function () {
-          alert.remove();
-        }, 250);
+          alertEl.remove();
+        }, 200);
       }
     });
   });
 
-  // 3. Auto-fill demo credentials on login page if demo pill is clicked
-  const demoButtons = document.querySelectorAll('[data-demo-user]');
-  demoButtons.forEach(function (pill) {
+  // 4. Password Visibility Toggle on Login Page
+  const pwdToggle = document.getElementById('togglePwd');
+  const pwdInput = document.getElementById('id_password');
+  const eyeIcon = document.getElementById('eyeIcon');
+  if (pwdToggle && pwdInput && eyeIcon) {
+    pwdToggle.addEventListener('click', function () {
+      const reveal = pwdInput.type === 'password';
+      pwdInput.type = reveal ? 'text' : 'password';
+      pwdToggle.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+      eyeIcon.innerHTML = reveal
+        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    });
+  }
+
+  // 5. Development Quick-Fill Handler (only active when rendered in dev mode)
+  document.querySelectorAll('[data-demo-user]').forEach(function (pill) {
     pill.addEventListener('click', function () {
       const usernameInput = document.getElementById('id_username');
       const passwordInput = document.getElementById('id_password');
       if (usernameInput && passwordInput) {
         usernameInput.value = this.getAttribute('data-demo-user');
-        passwordInput.value = this.getAttribute('data-demo-pass') || 'CollegeAdmin@2026';
+        passwordInput.value = this.getAttribute('data-demo-pass') || '';
         usernameInput.focus();
       }
     });

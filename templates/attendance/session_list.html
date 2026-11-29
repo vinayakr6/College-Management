@@ -3,27 +3,25 @@
 {% block title %}Conducted Class Sessions - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">Conducted Class Sessions & Log Archive</h2>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0;">
-        Chronological audit log of all instructional sessions, syllabus coverage, and student attendance registers.
-      </p>
-    </div>
-    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <a href="{% url 'attendance:dashboard' %}" class="btn btn-outline">&larr; Attendance Dashboard</a>
-      <a href="{% url 'attendance:take_attendance' %}" class="btn btn-primary">+ Record Attendance</a>
-    </div>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <h1 class="page-hero-title">Conducted Class Sessions &amp; Log Archive</h1>
+    <p class="page-hero-sub">
+      Chronological audit log of all instructional sessions, syllabus coverage, and student attendance registers.
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'attendance:dashboard' %}" class="btn btn-outline btn-sm">&larr; Attendance Dashboard</a>
+    <a href="{% url 'attendance:take_attendance' %}" class="btn btn-primary btn-sm">+ Record Attendance</a>
   </div>
 </div>
 
 <!-- Offering Filter -->
-<div class="card mb-4" style="background: var(--color-bg-alt, #f8fafc);">
-  <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
-    <div style="flex: 1; min-width: 280px;">
-      <label class="form-label" style="font-size: 0.85rem;">Filter by Course Offering</label>
-      <select name="offering" class="form-select" onchange="this.form.submit()">
+<div class="card filter-card mb-4">
+  <form method="get" class="filter-grid">
+    <div class="filter-field-wide">
+      <label class="form-label" for="id_offering">Filter by Course Offering</label>
+      <select id="id_offering" name="offering" class="form-select" onchange="this.form.submit()">
         <option value="">All Course Offerings</option>
         {% for o in offerings %}
         <option value="{{ o.id }}" {% if selected_offering == o.id|stringformat:"s" %}selected{% endif %}>
@@ -32,14 +30,12 @@
         {% endfor %}
       </select>
     </div>
-    <div>
-      <a href="{% url 'attendance:session_list' %}" class="btn btn-outline">Reset Filter</a>
-    </div>
+    <a href="{% url 'attendance:session_list' %}" class="btn btn-outline btn-sm">Reset Filter</a>
   </form>
 </div>
 
 <!-- Sessions Table -->
-<div class="card">
+<div class="card mb-0">
   {% if sessions %}
   <div class="table-responsive">
     <table class="table">
@@ -54,22 +50,22 @@
           <th>Topic Covered</th>
           <th>Present / Total</th>
           <th>Attendance Rate</th>
-          <th style="text-align: right;">Action</th>
+          <th class="text-right">Action</th>
         </tr>
       </thead>
       <tbody>
         {% for s in sessions %}
         <tr>
-          <td style="white-space: nowrap; font-weight: 600;">{{ s.session_date|date:"d M Y" }}</td>
+          <td class="nowrap font-semibold">{{ s.session_date|date:"d M Y" }}</td>
           <td>
             <strong>{{ s.course_offering.course.code }}</strong>
-            <div style="font-size: 0.75rem; color: var(--color-text-secondary);">{{ s.course_offering.course.title|truncatechars:30 }}</div>
+            <div class="text-xs text-muted">{{ s.course_offering.course.title|truncatechars:30 }}</div>
           </td>
           <td>Sec {{ s.section.name }}</td>
           <td>{{ s.faculty.full_name }}</td>
           <td><span class="badge badge-secondary">{{ s.get_session_type_display }}</span></td>
           <td><strong>{{ s.hours_conducted }} hr</strong></td>
-          <td style="max-width: 240px;">{{ s.topic_covered|truncatechars:45 }}</td>
+          <td>{{ s.topic_covered|truncatechars:45 }}</td>
           <td>{{ s.present_count }} / {{ s.total_records }}</td>
           <td>
             {% if s.attendance_percentage >= 85.0 %}
@@ -80,8 +76,8 @@
             <span class="badge badge-danger">{{ s.attendance_percentage }}%</span>
             {% endif %}
           </td>
-          <td style="text-align: right; white-space: nowrap;">
-            <a href="{% url 'attendance:session_detail' s.pk %}" class="btn btn-outline btn-sm">View Register</a>
+          <td class="text-right nowrap">
+            <a href="{% url 'attendance:session_detail' s.pk %}" class="btn btn-outline btn-xs">View Register</a>
           </td>
         </tr>
         {% endfor %}
@@ -89,11 +85,11 @@
     </table>
   </div>
   {% else %}
-  <div style="text-align: center; padding: 2.5rem 1rem;">
-    <p style="color: var(--color-text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">
+  <div class="empty-state">
+    <p class="empty-state-sub">
       No conducted class sessions found.
     </p>
-    <a href="{% url 'attendance:take_attendance' %}" class="btn btn-primary">+ Record First Session</a>
+    <a href="{% url 'attendance:take_attendance' %}" class="btn btn-primary btn-sm">+ Record First Session</a>
   </div>
   {% endif %}
 </div>

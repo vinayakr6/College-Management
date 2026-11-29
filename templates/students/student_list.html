@@ -125,7 +125,7 @@
         </tr>
         {% empty %}
         <tr>
-          <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+          <td colspan="9" class="table-empty-cell">
             No student records found matching search filters.
           </td>
         </tr>
@@ -135,11 +135,11 @@
   </div>
 
   {% if is_paginated %}
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
-    <span style="font-size: 0.8125rem; color: var(--text-muted);">
+  <div class="pagination-bar">
+    <span class="pagination-info">
       Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ paginator.count }} students)
     </span>
-    <div style="display: flex; gap: 0.5rem;">
+    <div class="d-flex gap-2">
       {% if page_obj.has_previous %}
       <a href="?page={{ page_obj.previous_page_number }}&q={{ search_q }}&program={{ selected_prog }}&cohort={{ selected_cohort }}&quota={{ selected_quota }}&status={{ selected_status }}" class="btn btn-outline btn-sm">&larr; Previous</a>
       {% endif %}

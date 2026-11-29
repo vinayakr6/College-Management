@@ -3,69 +3,67 @@
 {% block title %}{{ req_obj.request_code }} - {{ req_obj.subject }} - College ERP{% endblock %}
 
 {% block content %}
-<div class="card mb-4">
-  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <h1 style="margin: 0; font-size: 1.5rem; font-weight: 700;">{{ req_obj.request_code }}: {{ req_obj.subject }}</h1>
-        <span class="badge badge-info">{{ req_obj.get_request_type_display }}</span>
-        <span class="badge {% if req_obj.status == 'APPROVED' %}badge-success{% elif req_obj.status == 'REJECTED' or req_obj.status == 'CANCELLED' %}badge-danger{% else %}badge-warning{% endif %}">{{ req_obj.get_status_display }}</span>
-      </div>
-      <p style="color: var(--color-text-secondary); margin: 0.25rem 0 0 0; font-size: 0.875rem;">
-        Requester: <strong>{{ req_obj.requester.get_full_name|default:req_obj.requester.username }}</strong>
-        {% if req_obj.department %} &bull; Dept: <strong>{{ req_obj.department.code }}</strong>{% endif %}
-        &bull; Submitted: {{ req_obj.created_at|date:"d M Y, H:i" }}
-      </p>
+<div class="page-hero">
+  <div class="page-hero-info">
+    <div class="d-flex items-center flex-wrap gap-2 mb-1">
+      <h1 class="page-hero-title">{{ req_obj.request_code }}: {{ req_obj.subject }}</h1>
+      <span class="badge badge-info">{{ req_obj.get_request_type_display }}</span>
+      <span class="badge {% if req_obj.status == 'APPROVED' %}badge-success{% elif req_obj.status == 'REJECTED' or req_obj.status == 'CANCELLED' %}badge-danger{% else %}badge-warning{% endif %}">{{ req_obj.get_status_display }}</span>
     </div>
-    <div style="display: flex; gap: 0.5rem;">
-      <a href="{% url 'notifications:request_list' %}" class="btn btn-outline">&larr; All Requests</a>
-      {% if can_cancel %}
-      <form method="post" action="{% url 'notifications:request_cancel' pk=req_obj.pk %}" style="display: inline;">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-outline">Cancel Request</button>
-      </form>
-      {% endif %}
-    </div>
+    <p class="page-hero-sub">
+      Requester: <strong>{{ req_obj.requester.get_full_name|default:req_obj.requester.username }}</strong>
+      {% if req_obj.department %} &bull; Dept: <strong>{{ req_obj.department.code }}</strong>{% endif %}
+      &bull; Submitted: {{ req_obj.created_at|date:"d M Y, H:i" }}
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'notifications:request_list' %}" class="btn btn-outline btn-sm">&larr; All Requests</a>
+    {% if can_cancel %}
+    <form method="post" action="{% url 'notifications:request_cancel' pk=req_obj.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline btn-danger-outline btn-sm">Cancel Request</button>
+    </form>
+    {% endif %}
   </div>
 </div>
 
-<div class="card mb-4">
-  <p style="margin: 0 0 0.5rem 0;"><strong>Justification:</strong> {{ req_obj.justification }}</p>
-  <p style="margin: 0;"><strong>Needed By:</strong> {{ req_obj.needed_by_date|date:"d M Y"|default:"Standard SLA" }}</p>
+<div class="card filter-card mb-4">
+  <p class="text-sm mb-2"><strong>Justification:</strong> {{ req_obj.justification }}</p>
+  <p class="text-sm mb-0"><strong>Needed By:</strong> {{ req_obj.needed_by_date|date:"d M Y"|default:"Standard SLA" }}</p>
   {% if req_obj.decided_by %}
-  <div class="alert {% if req_obj.status == 'APPROVED' %}alert-success{% else %}alert-danger{% endif %}" style="margin-top: 0.75rem; margin-bottom: 0;">
+  <div class="alert {% if req_obj.status == 'APPROVED' %}alert-success{% else %}alert-danger{% endif %} mt-3 mb-0">
     <strong>Decision ({{ req_obj.get_status_display }}) by {{ req_obj.decided_by.get_full_name|default:req_obj.decided_by.username }}:</strong>
     {{ req_obj.decision_remarks|default:"Processed" }}
   </div>
   {% endif %}
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem;">
-  <div class="card">
-    <div class="card-header"><h2 class="card-title" style="margin: 0;">Workflow Audit Timeline</h2></div>
-    <div style="margin-top: 0.75rem;">
+<div class="dash-grid-2">
+  <div class="card mb-0">
+    <div class="card-header"><h2 class="card-title">Workflow Audit Timeline</h2></div>
+    <div class="feed-list">
       {% for log in action_logs %}
-      <div style="padding: 0.6rem 0; border-bottom: 1px solid var(--color-border);">
-        <div style="display: flex; justify-content: space-between;">
-          <strong style="font-size: 0.85rem;">{{ log.actor.username }} &rarr; {{ log.to_status }}</strong>
-          <span style="font-size: 0.72rem; color: var(--color-text-secondary);">{{ log.created_at|date:"d M Y, H:i" }}</span>
+      <div class="feed-item">
+        <div class="feed-item-row">
+          <strong class="feed-item-title">{{ log.actor.username }} &rarr; {{ log.to_status }}</strong>
+          <span class="activity-time">{{ log.created_at|date:"d M Y, H:i" }}</span>
         </div>
-        {% if log.comments %}<div style="font-size: 0.8rem; color: var(--color-text-secondary); margin-top: 0.2rem;">{{ log.comments }}</div>{% endif %}
+        {% if log.comments %}<div class="feed-item-meta">{{ log.comments }}</div>{% endif %}
       </div>
       {% empty %}
-      <p style="color: var(--color-text-secondary);">No workflow events logged yet.</p>
+      <div class="empty-state">No workflow events logged yet.</div>
       {% endfor %}
     </div>
   </div>
 
   {% if can_decide %}
-  <div class="card">
-    <div class="card-header"><h2 class="card-title" style="margin: 0;">Reviewer Decision &amp; Approval</h2></div>
-    <form method="post" action="{% url 'notifications:request_process' pk=req_obj.pk %}" style="margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem;">
+  <div class="card mb-0">
+    <div class="card-header"><h2 class="card-title">Reviewer Decision &amp; Approval</h2></div>
+    <form method="post" action="{% url 'notifications:request_process' pk=req_obj.pk %}" class="d-flex flex-col gap-3">
       {% csrf_token %}
-      <div><label style="font-size: 0.8125rem; font-weight: 600;">Action / Next State *</label>{{ decision_form.status }}</div>
-      <div><label style="font-size: 0.8125rem; font-weight: 600;">Remarks (mandatory if rejecting)</label>{{ decision_form.decision_remarks }}</div>
-      <button type="submit" class="btn btn-primary btn-sm">Process Decision &amp; Notify Requester</button>
+      <div><label class="form-label">Action / Next State *</label>{{ decision_form.status }}</div>
+      <div><label class="form-label">Remarks (mandatory if rejecting)</label>{{ decision_form.decision_remarks }}</div>
+      <div><button type="submit" class="btn btn-primary btn-sm">Process Decision &amp; Notify Requester</button></div>
     </form>
   </div>
   {% endif %}
