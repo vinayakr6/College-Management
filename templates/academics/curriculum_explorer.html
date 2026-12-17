@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+
+{% block title %}VTU Curriculum Explorer - College ERP{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="page-hero-info">
+    <h1 class="page-hero-title">VTU Curriculum &amp; Scheme Explorer</h1>
+    <p class="page-hero-sub">
+      Official B.E. curricula for VTU 2022 (12-PO CBCS) and VTU 2025 (11-PO NCrF) schemes across all six engineering branches without cross-scheme mixing or duplicate shared-course records.
+    </p>
+  </div>
+  <div class="page-hero-actions">
+    <a href="{% url 'academics:course_list' %}" class="btn btn-outline btn-sm">Full Course Catalogue</a>
+    {% if selected_scheme %}
+    <a href="{% url 'institution:scheme_detail' selected_scheme.pk %}" class="btn btn-outline btn-sm">Scheme Regulations</a>
+    {% endif %}
+    <a href="{% url 'obe:po_list' %}" class="btn btn-primary btn-sm">PO Frameworks</a>
+  </div>
+</div>
+
+<!-- Filter Panel -->
+<div class="card filter-card mb-4">
+  <form method="get" class="filter-grid">
+    <div class="filter-field">
+      <label class="form-label" for="id_scheme">Regulation Scheme</label>
+      <select id="id_scheme" name="scheme" class="form-select">
+        {% for s in schemes %}
+        <option value="{{ s.pk }}" {% if selected_scheme and selected_scheme.pk == s.pk %}selected{% endif %}>
+          {{ s.name }} ({% if s.outcome_framework == '11_PO' %}11-PO{% else %}12-PO{% endif %})
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-field-wide">
+      <label class="form-label" for="id_program">Engineering Branch / Program</label>
+      <select id="id_program" name="program" class="form-select">
+        {% for p in programs %}
+        <option value="{{ p.pk }}" {% if selected_program and selected_program.pk == p.pk %}selected{% endif %}>
+          {{ p.code }}{% if p.vtu_branch_code %} [{{ p.vtu_branch_code }}]{% endif %} &mdash; {{ p.official_vtu_name|default:p.name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label class="form-label" for="id_semester">Semester</label>
+      <select id="id_semester" name="semester" class="form-select">
+        <option value="">All Semesters (I&ndash;VIII)</option>
+        {% for sem_no in semester_choices %}
+        <option value="{{ sem_no }}" {% if selected_sem == sem_no %}selected{% endif %}>Semester {{ sem_no }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label class="form-label" for="id_cycle">Cycle / Track</label>
+      <select id="id_cycle" name="cycle" class="form-select">
+        <option value="">All Cycles</option>
+        {% for cyc_code, cyc_label in cycle_choices %}
+        <option value="{{ cyc_code }}" {% if selected_cycle == cyc_code %}selected{% endif %}>{{ cyc_label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-field-wide">
+      <label class="form-label" for="id_q">Filter Code or Title</label>
+      <input id="id_q" type="text" name="q" value="{{ search_q }}" class="form-control" placeholder="e.g. 1BMAT, BCV703, Artificial...">
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary btn-sm">View Curriculum</button>
+      <a href="{% url 'academics:curriculum_explorer' %}" class="btn btn-outline btn-sm">Reset</a>
+    </div>
+  </form>
+</div>
+
+{% if selected_scheme and selected_program %}
+<!-- Key Regulation & Curriculum KPIs -->
+<div class="metric-grid metric-grid-5 mb-4">
+  <div class="metric-card accent-purple">
+    <div class="metric-label">Active Scheme</div>
+    <div class="metric-value">{{ selected_scheme.scheme_year }}</div>
+    <div class="metric-meta">
+      {{ selected_scheme.credit_framework|default:"CBCS" }} &bull;
+      {% if selected_scheme.outcome_framework == '11_PO' %}11-PO Framework{% else %}12-PO Framework{% endif %}
+    </div>
+  </div>
+  <div class="metric-card accent-navy">
+    <div class="metric-label">VTU Branch Code</div>
+    <div class="metric-value">{{ selected_program.vtu_branch_code|default:selected_program.code }}</div>
+    <div class="metric-meta">{{ selected_program.vtu_stream|default:selected_program.department.name }}</div>
+  </div>
+  <div class="metric-card accent-sky">
+    <div class="metric-label">Mapped Slots</div>
+    <div class="metric-value">{{ total_entries }}</div>
+    <div class="metric-meta">{{ common_count }} shared / common offerings</div>
+  </div>
+  <div class="metric-card accent-green">
+    <div class="metric-label">Published Syllabi</div>
+    <div class="metric-value">{{ total_published }}</div>
+    <div class="metric-meta">{{ total_scheme_only }} scheme-table only</div>
+  </div>
+  <div class="metric-card accent-amber">
+    <div class="metric-label">Degree Passing Norm</div>
+    <div class="metric-value">{{ selected_scheme.min_passing_cgpa|default:"4.00" }} CGPA</div>
+    <div class="metric-meta">
+      {{ selected_scheme.total_credits_required }} Cr
+      {% if selected_scheme.additional_skill_labs_required %}+ {{ selected_scheme.additional_skill_labs_required }} Skill Labs{% endif %}
+      {% if selected_scheme.requires_ipcc_split_cie_pass %}&bull; IPCC Split CIE{% endif %}
+    </div>
+  </div>
+</div>
+
+{% if portal_notice %}
+<div class="alert alert-info mb-4">
+  <div>
+    <strong>Official VTU Portal Publication Status:</strong> {{ portal_notice }}
+  </div>
+</div>
+{% endif %}
+
+{% if withdrawn_count %}
+<div class="alert alert-warning mb-4">
+  <div>
+    <strong>Circular Amendment Notice:</strong> {{ withdrawn_count }} mapped course entry in this view is flagged as officially withdrawn by VTU circular (marked with a Withdrawn badge below and inactive for active teaching).
+  </div>
+</div>
+{% endif %}
+
+<!-- Semester Groups -->
+{% for group in semester_groups %}
+<div class="card mb-4">
+  <div class="card-header">
+    <div class="curriculum-sem-header w-full">
+      <div>
+        <h2 class="card-title">
+          Semester {{ group.semester_number }}
+          &mdash; {{ selected_program.official_vtu_name|default:selected_program.name }}
+        </h2>
+        <div class="curriculum-table-note">
+          {{ group.total_count }} curriculum entries ({{ group.mandatory_count }} core/mandatory, {{ group.elective_count }} elective/choice options)
+          &bull; {{ group.published_count }} full syllabi imported
+          {% if group.scheme_only_count %}
+          &bull; <span class="text-warning">{{ group.scheme_only_count }} scheme-only awaiting individual syllabus PDF</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="badge-group">
+        {% if group.scheme_only_count and not group.published_count %}
+        <span class="badge badge-warning">Scheme Structure Only</span>
+        {% elif group.scheme_only_count %}
+        <span class="badge badge-warning">Mixed Published / Scheme-Only</span>
+        {% else %}
+        <span class="badge badge-success">Syllabi Imported</span>
+        {% endif %}
+        <span class="badge badge-neutral">Core Ref Credits: {{ group.mandatory_credits_est }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Course Title &amp; Scope</th>
+          <th>Cycle</th>
+          <th>Category</th>
+          <th>L-T-P</th>
+          <th>Cr</th>
+          <th>Status</th>
+          <th>COs</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in group.items %}
+        <tr{% if entry.course.is_withdrawn %} class="row-muted"{% endif %}>
+          <td>
+            <a href="{% url 'academics:course_detail' entry.course.pk %}" class="code-pill">{{ entry.course.code }}</a>
+            {% if entry.slot_label %}
+            <div class="text-xs text-muted mt-1">Slot {{ entry.slot_label }}</div>
+            {% endif %}
+          </td>
+          <td>
+            <div class="font-semibold">
+              <a href="{% url 'academics:course_detail' entry.course.pk %}" class="link-primary">{{ entry.course.title }}</a>
+            </div>
+            <div class="badge-group mt-1">
+              {% if entry.course.is_common_course %}
+              <span class="badge badge-info">Common / Shared ({{ entry.course.vtu_stream_scope|default:entry.course.department.code }})</span>
+              {% endif %}
+              {% if entry.elective_group %}
+              <span class="badge badge-primary">Basket: {{ entry.elective_group }}</span>
+              {% endif %}
+              {% if entry.course.is_withdrawn %}
+              <span class="badge badge-danger">Withdrawn</span>
+              {% endif %}
+            </div>
+          </td>
+          <td class="text-xs">{{ entry.get_cycle_display }}</td>
+          <td>
+            <span class="badge badge-secondary">{{ entry.course_category|default:entry.course.vtu_category_label|default:entry.course.course_type }}</span>
+            {% if not entry.is_mandatory %}
+            <div class="text-xs text-muted mt-1">Elective Option</div>
+            {% endif %}
+          </td>
+          <td class="text-mono text-xs nowrap">
+            {% if entry.scheme_ltp %}
+              {{ entry.scheme_ltp }}
+            {% else %}
+              {{ entry.course.lecture_hours }}-{{ entry.course.tutorial_hours }}-{{ entry.course.practical_hours }}
+            {% endif %}
+          </td>
+          <td class="font-bold text-center">{{ entry.effective_credits }}</td>
+          <td>
+            {% if entry.course.is_withdrawn %}
+              <span class="badge badge-danger">Withdrawn</span>
+            {% elif entry.has_published_syllabus %}
+              <span class="badge badge-success">Syllabus PDF</span>
+            {% else %}
+              <span class="badge badge-warning">Scheme Slot</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if entry.co_count %}
+              <span class="badge badge-primary">{{ entry.co_count }} COs</span>
+            {% else %}
+              <span class="text-xs text-muted">0</span>
+            {% endif %}
+          </td>
+          <td class="nowrap">
+            <div class="d-flex gap-1">
+              <a href="{% url 'academics:course_detail' entry.course.pk %}" class="btn btn-outline btn-xs">Syllabus</a>
+              <a href="{% url 'obe:copo_matrix' entry.course.pk %}?program={{ selected_program.pk }}" class="btn btn-outline btn-xs">Matrix</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% empty %}
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-state-title">No curriculum records match this selection</div>
+    <div class="empty-state-sub">
+      {% if selected_scheme.scheme_year == 2025 and selected_sem and selected_sem >= 5 and selected_program.vtu_branch_code in 'EC,ME,CV,EE' %}
+        VTU has not published 2025 Scheme Semester {{ selected_sem }} documents for {{ selected_program.official_vtu_name|default:selected_program.name }} yet. Switch to Semesters I&ndash;IV for 2025 Scheme or compare with VTU 2022 Scheme.
+      {% else %}
+        Try clearing filters or selecting another semester or regulation scheme.
+      {% endif %}
+    </div>
+    <a href="{% url 'academics:curriculum_explorer' %}?scheme={{ selected_scheme.pk }}&program={{ selected_program.pk }}" class="btn btn-outline btn-sm">Show All Available Semesters</a>
+  </div>
+</div>
+{% endfor %}
+
+{% if mooc_electives %}
+<div class="card mt-4">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Semester VIII Official MOOC / NPTEL Online Elective Catalog ({{ mooc_electives|length }} Options)</h2>
+      <p class="card-subtitle">
+        Imported verbatim from VTU 2022 Scheme online elective Excel workbooks for {{ selected_program.official_vtu_name|default:selected_program.name }}. Original VTU portal links and platform details preserved without inventing synthetic course codes.
+      </p>
+    </div>
+    <span class="badge badge-primary">{{ selected_scheme.name }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Online Course Title</th>
+          <th>Discipline / SME</th>
+          <th>Platform</th>
+          <th>Duration</th>
+          <th>Credits</th>
+          <th>Fee</th>
+          <th>VTU Portal Link</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for mooc in mooc_electives %}
+        <tr>
+          <td class="text-muted text-xs">{{ forloop.counter }}</td>
+          <td class="font-semibold">{{ mooc.course_title }}</td>
+          <td class="text-sm text-muted">{{ mooc.sme_name|default:"--" }}</td>
+          <td><span class="badge badge-info">{{ mooc.platform }}</span></td>
+          <td class="text-xs nowrap">{{ mooc.duration_weeks|default:"--" }}</td>
+          <td class="text-center font-bold">{{ mooc.credits }}</td>
+          <td class="text-xs">{{ mooc.fee_type|default:"--" }}</td>
+          <td>
+            {% if mooc.course_url %}
+            <a href="{{ mooc.course_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-xs">Open VTU Link</a>
+            {% else %}
+            <span class="text-xs text-muted">--</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

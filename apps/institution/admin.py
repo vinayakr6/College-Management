@@ -37,9 +37,9 @@ class SemesterInline(admin.TabularInline):
 
 @admin.register(Program)
 class ProgramAdmin(admin.ModelAdmin):
-    list_display = ('code', 'name', 'department', 'degree_level', 'duration_years', 'is_active')
-    list_filter = ('degree_level', 'department', 'is_active')
-    search_fields = ('code', 'name')
+    list_display = ('code', 'vtu_branch_code', 'name', 'department', 'vtu_stream', 'degree_level', 'is_active')
+    list_filter = ('degree_level', 'department', 'vtu_stream', 'is_active')
+    search_fields = ('code', 'vtu_branch_code', 'name', 'official_vtu_name')
     inlines = [SemesterInline]
 
 
@@ -60,7 +60,12 @@ class AcademicRegulationSchemeAdmin(admin.ModelAdmin):
     search_fields = ('name', 'source_document_title', 'source_document_ref_no', 'issuing_authority')
     fieldsets = (
         ('Scheme Core Specification', {
-            'fields': ('name', 'scheme_year', 'outcome_framework', 'total_credits_required', 'grading_system_summary', 'is_active_for_admissions')
+            'fields': (
+                'name', 'scheme_year', 'outcome_framework', 'total_credits_required',
+                'min_passing_cgpa', 'credit_framework', 'additional_skill_labs_required',
+                'aicte_activity_points_regular', 'requires_ipcc_split_cie_pass',
+                'grading_system_summary', 'is_active_for_admissions'
+            )
         }),
         ('Official Source Verification (NBA/VTU Compliance)', {
             'fields': (

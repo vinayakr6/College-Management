@@ -19,6 +19,8 @@
   </div>
   <div class="page-hero-actions">
     <a href="{% url 'institution:scheme_list' %}" class="btn btn-outline btn-sm">&larr; Back to Schemes</a>
+    <a href="{% url 'academics:curriculum_explorer' %}?scheme={{ scheme.pk }}" class="btn btn-navy btn-sm">Explore VTU Curriculum</a>
+    <a href="{% url 'academics:course_list' %}?scheme={{ scheme.pk }}" class="btn btn-outline btn-sm">Courses ({{ scheme.courses.count }})</a>
     {% if can_manage_schemes %}
     <a href="{% url 'institution:scheme_update' scheme.pk %}" class="btn btn-primary btn-sm">Edit Scheme</a>
     {% endif %}
@@ -63,6 +65,34 @@
         Verified by <strong>{{ scheme.verified_by.get_full_name|default:scheme.verified_by }}</strong> on {{ scheme.verification_date|date:"F d, Y" }}
         {% else %}
         <span class="text-muted">Awaiting official institutional sign-off</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div>
+      <div class="detail-label">Credit Framework &amp; Skill Labs</div>
+      <div class="detail-value">
+        {{ scheme.credit_framework|default:"CBCS" }} &bull; {{ scheme.total_credits_required }} Credits
+        {% if scheme.additional_skill_labs_required %}
+        <span class="badge badge-info">+{{ scheme.additional_skill_labs_required }} Offline Skill Labs</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div>
+      <div class="detail-label">Min Passing CGPA &amp; AICTE Points</div>
+      <div class="detail-value">
+        CGPA &ge; {{ scheme.min_passing_cgpa|default:"5.00" }} &bull; {{ scheme.aicte_activity_points_regular }} AICTE Activity Points (Regular)
+      </div>
+    </div>
+
+    <div>
+      <div class="detail-label">IPCC CIE Passing Regulation</div>
+      <div class="detail-value">
+        {% if scheme.requires_ipcc_split_cie_pass %}
+        <span class="badge badge-warning">Split CIE Pass Required (40% Theory &amp; 40% Lab)</span>
+        {% else %}
+        Combined CIE &ge; 40% / Legacy Rule
         {% endif %}
       </div>
     </div>

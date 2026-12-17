@@ -13,8 +13,9 @@ Detects data gaps and emits actionable warnings without fabricating missing data
 """
 
 from decimal import Decimal
+from django.db.models import Q
 from apps.institution.models import OutcomeFrameworkType
-from apps.academics.models import Course, CourseOffering
+from apps.academics.models import Course, CourseOffering, ProgramCurriculumCourse
 from apps.obe.models import (
     ProgramOutcome, ProgramSpecificOutcome, CourseOutcome,
     COPOMapping, CourseAttainmentRun, OBEAttainmentPolicy
@@ -52,18 +53,33 @@ def generate_criterion_3_payload(cycle):
 
     warnings = []
 
-    # 2. Courses under this scheme
-    courses = Course.objects.filter(
-        scheme=scheme,
-        department=program.department,
-        is_active=True
-    ).order_by('code')
+    # 2. Courses under this scheme and program (supporting shared common courses + department legacy courses)
+    has_curriculum = ProgramCurriculumCourse.objects.filter(
+        program=program, scheme=scheme
+    ).exists()
+    if has_curriculum:
+        courses = Course.objects.filter(
+            scheme=scheme,
+            is_active=True,
+            is_withdrawn=False,
+        ).filter(
+            Q(program_mappings__program=program, program_mappings__scheme=scheme) |
+            Q(department=program.department)
+        ).distinct().order_by('code')
+    else:
+        courses = Course.objects.filter(
+            scheme=scheme,
+            department=program.department,
+            is_active=True,
+            is_withdrawn=False,
+        ).order_by('code')
 
     if not courses.exists():
         # Fallback to all courses in scheme if department-specific filter yields empty
         courses = Course.objects.filter(
             scheme=scheme,
-            is_active=True
+            is_active=True,
+            is_withdrawn=False,
         ).order_by('code')
 
     if not courses.exists():

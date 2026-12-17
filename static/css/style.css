@@ -1873,3 +1873,89 @@ body.sidebar-collapsed .app-workspace { margin-left: var(--sidebar-collapsed); }
   border: 1px solid var(--border-color);
   white-space: nowrap;
 }
+
+/* ── 26. VTU CURRICULUM EXPLORER & SYLLABUS DETAILS ────────── */
+.badge-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+.code-pill {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--navy);
+  background: #F1F5F9;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.15rem 0.45rem;
+  white-space: nowrap;
+}
+.row-muted td {
+  background: #F8FAFC;
+  color: var(--text-muted);
+}
+.syllabus-module-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.syllabus-module-card {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  padding: 0.85rem 1rem;
+}
+.syllabus-module-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+}
+.syllabus-module-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--navy);
+}
+.syllabus-module-meta {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--purple);
+}
+.syllabus-module-body {
+  font-size: 0.85rem;
+  color: var(--text-main);
+  line-height: 1.55;
+  white-space: pre-line;
+}
+.resource-list {
+  margin: 0.25rem 0 0 1.25rem;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  line-height: 1.55;
+}
+.resource-list li + li {
+  margin-top: 0.35rem;
+}
+.pre-wrap-text {
+  font-size: 0.85rem;
+  color: var(--text-main);
+  line-height: 1.55;
+  white-space: pre-line;
+}
+.curriculum-sem-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.curriculum-table-note {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}

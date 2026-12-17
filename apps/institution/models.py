@@ -4,6 +4,7 @@ Enforces the mandatory coexistence of 11-PO (2025 onwards) and 12-PO (pre-2025) 
 and captures official verification metadata to preserve historical academic truth.
 """
 
+from decimal import Decimal
 from django.db import models
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
@@ -92,6 +93,21 @@ class Program(models.Model):
     )
     name = models.CharField(max_length=200)
     code = models.CharField(max_length=30, unique=True, help_text=_("Program code, e.g., BE-CSE, BE-ECE"))
+    vtu_branch_code = models.CharField(
+        max_length=15,
+        blank=True,
+        help_text=_("Official VTU branch code, e.g., EC, ME, CV, CS, EE, CI")
+    )
+    official_vtu_name = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text=_("Exact VTU programme/branch title from official documents")
+    )
+    vtu_stream = models.CharField(
+        max_length=60,
+        blank=True,
+        help_text=_("VTU Engineering Stream, e.g., EEE Stream, Mechanical Stream, Civil Stream, CSE Stream")
+    )
     degree_level = models.CharField(
         max_length=5,
         choices=DegreeLevel.choices,
@@ -180,7 +196,30 @@ class AcademicRegulationScheme(models.Model):
     )
     total_credits_required = models.PositiveIntegerField(
         default=160,
-        help_text=_("Standard total degree credits (e.g. 160 credits for 2022 CBCS, 175 for 2018).")
+        help_text=_("Standard total degree credits (e.g. 160 credits for 2022/2025 CBCS, 175 for 2018).")
+    )
+    min_passing_cgpa = models.DecimalField(
+        max_digits=3,
+        decimal_places=2,
+        default=Decimal('5.00'),
+        help_text=_("Minimum CGPA required for degree award (5.00 in VTU 2022 Scheme; 4.00 in VTU 2025 Scheme).")
+    )
+    credit_framework = models.CharField(
+        max_length=60,
+        default="CBCS Contact Hours",
+        help_text=_("Credit basis, e.g. 'CBCS Contact Hours' (2022) or 'NCrF (30 Notional Hours/Credit)' (2025).")
+    )
+    additional_skill_labs_required = models.PositiveSmallIntegerField(
+        default=0,
+        help_text=_("Mandatory additional offline Skill Labs before Sem VII (5 x 1-cr 30h labs in 2025 Scheme).")
+    )
+    aicte_activity_points_regular = models.PositiveSmallIntegerField(
+        default=100,
+        help_text=_("AICTE Activity Points required for 4-year regular students (100 regular / 75 lateral / 50 transfer).")
+    )
+    requires_ipcc_split_cie_pass = models.BooleanField(
+        default=False,
+        help_text=_("True in VTU 2025 Scheme: IPCC requires separate 40% min (10/25) in both Theory IA and Practical CIE.")
     )
     grading_system_summary = models.TextField(
         blank=True,

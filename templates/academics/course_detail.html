@@ -5,111 +5,320 @@
 {% block content %}
 <div class="page-hero">
   <div class="page-hero-info">
-    <div class="d-flex items-center flex-wrap gap-2 mb-1">
-      <span class="badge badge-neutral text-mono">{{ course.code }}</span>
-      {% if course.po_count == 11 %}
-      <span class="badge badge-info">11-PO Framework (2025+)</span>
+    <div class="badge-group mb-2">
+      <span class="code-pill">{{ course.code }}</span>
+      <span class="badge badge-secondary">{{ course.get_course_type_display }}</span>
+      {% if course.scheme.outcome_framework == '11_PO' %}
+      <span class="badge badge-primary">{{ course.scheme.name }} &bull; 11-PO</span>
       {% else %}
-      <span class="badge badge-neutral">12-PO Framework (Pre-2025)</span>
+      <span class="badge badge-neutral">{{ course.scheme.name }} &bull; 12-PO</span>
+      {% endif %}
+      {% if course.is_common_course %}
+      <span class="badge badge-info">Common Course ({{ course.vtu_stream_scope|default:"Shared" }})</span>
+      {% endif %}
+      {% if course.is_withdrawn %}
+      <span class="badge badge-danger">Withdrawn by VTU Circular</span>
       {% endif %}
     </div>
     <h1 class="page-hero-title">{{ course.title }}</h1>
     <p class="page-hero-sub">
-      Department: {{ course.department.name }} &bull; Governing Scheme: {{ course.scheme.name }} &bull; Type: {{ course.get_course_type_display }}
+      Owner Dept: {{ course.department.name }} &bull; {{ course.ltpc_format }}
+      {% if course.source_document %}&bull; Source: {{ course.source_document }}{% if course.source_page_range %} ({{ course.source_page_range }}){% endif %}{% endif %}
     </p>
   </div>
   <div class="page-hero-actions">
+    <a href="{% url 'academics:curriculum_explorer' %}?scheme={{ course.scheme.pk }}" class="btn btn-outline btn-sm">Curriculum Explorer</a>
     <a href="{% url 'academics:course_list' %}" class="btn btn-outline btn-sm">&larr; Back to Catalogue</a>
+    <a href="{% url 'obe:co_list' course.pk %}" class="btn btn-outline btn-sm">Course Outcomes ({{ course_outcomes|length }})</a>
+    <a href="{% url 'obe:copo_matrix' course.pk %}" class="btn btn-navy btn-sm">CO&ndash;PO Matrix</a>
     {% if can_manage_courses %}
     <a href="{% url 'academics:course_update' course.pk %}" class="btn btn-primary btn-sm">Edit Course</a>
     {% endif %}
   </div>
 </div>
 
-<div class="metric-grid mb-4">
-  <div class="metric-card accent-purple">
-    <div class="metric-label">Credits</div>
-    <div class="metric-value">{{ course.credits }}</div>
-    <div class="metric-meta">L-T-P: {{ course.lecture_hours }}-{{ course.tutorial_hours }}-{{ course.practical_hours }}</div>
-  </div>
-
-  <div class="metric-card accent-sky">
-    <div class="metric-label">CIE Max Marks</div>
-    <div class="metric-value">{{ course.total_cie_marks }}</div>
-    <div class="metric-meta">Internal Evaluation</div>
-  </div>
-
-  <div class="metric-card accent-amber">
-    <div class="metric-label">SEE Max Marks</div>
-    <div class="metric-value">{{ course.total_see_marks }}</div>
-    <div class="metric-meta">Semester End Exam</div>
-  </div>
-
-  <div class="metric-card accent-navy">
-    <div class="metric-label">Total Marks</div>
-    <div class="metric-value">{{ course.total_marks }}</div>
-    <div class="metric-meta">Passing threshold per VTU</div>
+{% if course.is_withdrawn %}
+<div class="alert alert-danger mb-4">
+  <div>
+    <strong>Withdrawn Course Notice:</strong> This course was officially withdrawn by VTU circular and is marked inactive. {{ course.source_notes }}
   </div>
 </div>
-
-{% if course.syllabus_summary %}
-<div class="card mb-4">
-  <div class="card-header">
-    <h2 class="card-title">Syllabus Module Overview</h2>
+{% elif course.source_notes %}
+<div class="alert alert-info mb-4">
+  <div>
+    <strong>VTU Document Note:</strong> {{ course.source_notes }}
   </div>
-  <p class="text-sm mb-0">{{ course.syllabus_summary|linebreaksbr }}</p>
 </div>
 {% endif %}
 
-<!-- Active Course Offerings -->
-<div class="card mb-0">
+<!-- Core Metadata Grid -->
+<div class="card mb-4">
   <div class="card-header">
-    <h2 class="card-title">Course Teaching Offerings ({{ offerings.count }})</h2>
+    <div>
+      <h2 class="card-title">Course Metadata &amp; Assessment Structure</h2>
+      <p class="card-subtitle">Official parameters imported from the VTU regulation scheme and syllabus document.</p>
+    </div>
+    <span class="badge {% if course.is_active %}badge-success{% else %}badge-danger{% endif %}">
+      {% if course.is_active %}Active{% else %}Inactive{% endif %}
+    </span>
+  </div>
+  <div class="detail-grid">
+    <div>
+      <div class="detail-label">L-T-P &amp; Credits</div>
+      <div class="detail-value text-mono">{{ course.lecture_hours }}-{{ course.tutorial_hours }}-{{ course.practical_hours }} &bull; {{ course.credits }} Credits</div>
+    </div>
+    <div>
+      <div class="detail-label">Pedagogy / Total Hours</div>
+      <div class="detail-value">{{ course.pedagogy_hours|default:"As per L-T-P scheme" }}</div>
+    </div>
+    <div>
+      <div class="detail-label">CIE / SEE / Total Marks</div>
+      <div class="detail-value font-bold">{{ course.total_cie_marks }} CIE + {{ course.total_see_marks }} SEE = {{ course.total_marks }} Marks</div>
+    </div>
+    <div>
+      <div class="detail-label">Examination Mode &amp; Hours</div>
+      <div class="detail-value">{{ course.exam_type|default:"--" }} ({{ course.exam_hours|default:"--" }})</div>
+    </div>
+    <div>
+      <div class="detail-label">VTU Category Label</div>
+      <div class="detail-value">{{ course.vtu_category_label|default:course.course_type }}</div>
+    </div>
+    <div>
+      <div class="detail-label">Stream / Branch Scope</div>
+      <div class="detail-value">{{ course.vtu_stream_scope|default:course.department.code }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Branch & Semester Applicability -->
+{% if program_mappings %}
+<div class="card mb-4">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Branch &amp; Semester Applicability ({{ program_mappings|length }})</h2>
+      <p class="card-subtitle">Programs governed by {{ course.scheme.name }} that include this course in their official curriculum.</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Program</th>
+          <th>VTU Code</th>
+          <th>Semester</th>
+          <th>Cycle / Track</th>
+          <th>Category</th>
+          <th>Basket / Elective</th>
+          <th>Syllabus Status</th>
+          <th>Explorer</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pm in program_mappings %}
+        <tr>
+          <td class="font-semibold">{{ pm.program.official_vtu_name|default:pm.program.name }}</td>
+          <td><span class="code-pill">{{ pm.program.vtu_branch_code|default:pm.program.code }}</span></td>
+          <td class="font-bold">Semester {{ pm.semester_number }}</td>
+          <td class="text-xs">{{ pm.get_cycle_display }}</td>
+          <td><span class="badge badge-secondary">{{ pm.course_category|default:course.course_type }}</span></td>
+          <td class="text-xs">
+            {% if pm.is_mandatory %}Core / Mandatory{% else %}Elective{% endif %}
+            {% if pm.elective_group %}({{ pm.elective_group }}){% endif %}
+          </td>
+          <td>
+            {% if pm.has_published_syllabus %}
+            <span class="badge badge-success">Published PDF</span>
+            {% else %}
+            <span class="badge badge-warning">Scheme Slot Only</span>
+            {% endif %}
+          </td>
+          <td class="nowrap">
+            <a href="{% url 'academics:curriculum_explorer' %}?scheme={{ course.scheme.pk }}&program={{ pm.program.pk }}&semester={{ pm.semester_number }}" class="btn btn-outline btn-xs">Open Sem {{ pm.semester_number }}</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Official Syllabus Details -->
+<div class="card mb-4">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Official Syllabus Content</h2>
+      <p class="card-subtitle">Preserved verbatim from official VTU syllabus PDFs; unprinted sections are marked explicitly.</p>
+    </div>
   </div>
 
+  <div class="detail-grid mb-4">
+    <div>
+      <div class="detail-label">Prerequisites</div>
+      <div class="detail-value pre-wrap-text">{{ course.prerequisites|default:"Not specified in official VTU syllabus PDF." }}</div>
+    </div>
+    <div>
+      <div class="detail-label">Course Learning Objectives</div>
+      <div class="detail-value pre-wrap-text">{{ course.course_objectives|default:"See module descriptions / official syllabus PDF." }}</div>
+    </div>
+  </div>
+
+  {% if course.syllabus_modules %}
+  <div class="detail-label mb-2">Module / Unit Breakdown ({{ course.syllabus_modules|length }} Modules)</div>
+  <div class="syllabus-module-list mb-4">
+    {% for mod in course.syllabus_modules %}
+    <div class="syllabus-module-card">
+      <div class="syllabus-module-head">
+        <div class="syllabus-module-title">
+          {% if mod.module %}Module {{ mod.module }}{% if mod.title %}: {{ mod.title }}{% endif %}{% elif mod.title %}{{ mod.title }}{% else %}Module {{ forloop.counter }}{% endif %}
+        </div>
+        {% if mod.hours %}
+        <span class="syllabus-module-meta">{{ mod.hours }}</span>
+        {% endif %}
+      </div>
+      {% if mod.content %}
+      <div class="syllabus-module-body">{{ mod.content }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% elif course.syllabus_summary %}
+  <div class="mb-4">
+    <div class="detail-label">Syllabus Summary</div>
+    <div class="pre-wrap-text">{{ course.syllabus_summary }}</div>
+  </div>
+  {% endif %}
+
+  {% if course.practical_details %}
+  <div class="mb-4">
+    <div class="detail-label">Laboratory / Practical Component</div>
+    <div class="syllabus-module-card mt-1">
+      <div class="pre-wrap-text">{{ course.practical_details }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if course.assessment_pattern %}
+  <div class="mb-4">
+    <div class="detail-label">CIE / SEE Assessment Details</div>
+    <div class="syllabus-module-card mt-1">
+      <div class="pre-wrap-text">{{ course.assessment_pattern }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if course.textbooks or course.reference_books or course.web_resources %}
+  <div class="scheme-split">
+    {% if course.textbooks %}
+    <div class="scheme-box">
+      <div class="scheme-box-title">Prescribed Textbooks</div>
+      <ol class="resource-list">
+        {% for tb in course.textbooks %}
+        <li>{{ tb }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+    {% endif %}
+    {% if course.reference_books %}
+    <div class="scheme-box">
+      <div class="scheme-box-title">Reference Books</div>
+      <ol class="resource-list">
+        {% for rb in course.reference_books %}
+        <li>{{ rb }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+    {% endif %}
+    {% if course.web_resources %}
+    <div class="scheme-box">
+      <div class="scheme-box-title">Web Links &amp; e-Learning Resources</div>
+      <div class="pre-wrap-text mt-1">{{ course.web_resources }}</div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- Official Course Outcomes -->
+<div class="card mb-4">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Official Course Outcomes ({{ course_outcomes|length }})</h2>
+      <p class="card-subtitle">
+        CO statements extracted from official VTU syllabus. Institutional CO&ndash;PO/PSO mappings and attainment scores are managed separately in OBE ({{ course.scheme.po_count }}-PO framework).
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'obe:co_list' course.pk %}" class="btn btn-outline btn-sm">Manage COs</a>
+      <a href="{% url 'obe:copo_matrix' course.pk %}" class="btn btn-primary btn-sm">Open CO&ndash;PO Matrix</a>
+    </div>
+  </div>
+  {% if course_outcomes %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>CO</th>
+          <th>Course Outcome Statement</th>
+          <th>Bloom Level</th>
+          <th>Target</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for co in course_outcomes %}
+        <tr>
+          <td><span class="code-pill">{{ co.code }}</span></td>
+          <td>{{ co.statement }}</td>
+          <td><span class="badge badge-primary">{{ co.bloom_level }}</span></td>
+          <td class="text-xs nowrap">{{ co.target_percentage }}% ({{ co.target_level }})</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-title">No official CO rows imported for this slot</div>
+    <div class="empty-state-sub">Either the individual VTU syllabus PDF has not been published yet or does not tabulate CO statements separately.</div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Active Offerings -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Academic Year Offerings</h2>
+      <p class="card-subtitle">Active and historical section offerings for faculty assignment, attendance, and attainment tracking.</p>
+    </div>
+  </div>
   <div class="table-responsive">
     <table class="table">
       <thead>
         <tr>
           <th>Academic Year</th>
-          <th>Semester Stage</th>
-          <th>Class Section</th>
+          <th>Program &amp; Semester</th>
+          <th>Section</th>
           <th>Assigned Faculty</th>
-          <th>Status</th>
         </tr>
       </thead>
       <tbody>
         {% for off in offerings %}
         <tr>
-          <td><strong>{{ off.academic_year.name }}</strong></td>
-          <td>{{ off.semester.name }} ({{ off.semester.get_term_display }})</td>
-          <td>
-            {% if off.section %}
-            <span class="badge badge-neutral">Section {{ off.section.name }}</span>
-            {% else %}
-            <span class="text-muted">All Sections</span>
-            {% endif %}
-          </td>
+          <td class="font-semibold">{{ off.academic_year.name }}</td>
+          <td>{{ off.semester }}</td>
+          <td>{% if off.section %}Section {{ off.section.name }}{% else %}<span class="text-muted">All Sections</span>{% endif %}</td>
           <td>
             {% for assign in off.faculty_assignments.all %}
-            <span class="badge badge-info">
-              {{ assign.faculty.full_name }} ({{ assign.get_role_display }})
-            </span>
+            <span class="badge badge-info">{{ assign.faculty.user.get_full_name|default:assign.faculty.user.username }}</span>
             {% empty %}
-            <span class="text-muted text-sm">Unassigned</span>
+            <span class="text-xs text-muted">Unassigned</span>
             {% endfor %}
-          </td>
-          <td>
-            <span class="badge {% if off.is_active %}badge-success{% else %}badge-neutral{% endif %}">
-              {% if off.is_active %}Active Offering{% else %}Archived{% endif %}
-            </span>
           </td>
         </tr>
         {% empty %}
         <tr>
-          <td colspan="5" class="table-empty-cell">
-            No offerings currently created for this course.
-          </td>
+          <td colspan="4" class="table-empty-cell">No offerings currently created for this course.</td>
         </tr>
         {% endfor %}
       </tbody>

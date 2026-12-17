@@ -1,6 +1,7 @@
 import csv
 from decimal import Decimal
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, TemplateView, View
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -275,7 +276,16 @@ class COPOMatrixView(LoginRequiredMixin, TemplateView):
         framework = scheme.outcome_framework if scheme else OutcomeFrameworkType.FRAMEWORK_12_PO
 
         pos = ProgramOutcome.objects.filter(framework_type=framework).order_by('number')
-        psos = ProgramSpecificOutcome.objects.filter(program__department=course.department, is_active=True).order_by('order')
+        selected_prog_id = self.request.GET.get('program', '').strip()
+        if selected_prog_id:
+            psos = ProgramSpecificOutcome.objects.filter(
+                program_id=selected_prog_id, is_active=True
+            ).order_by('order')
+        else:
+            psos = ProgramSpecificOutcome.objects.filter(
+                Q(program__department=course.department) | Q(program__curriculum_courses__course=course),
+                is_active=True
+            ).distinct().order_by('program__code', 'order')
         cos = course.course_outcomes.filter(is_active=True).order_by('number')
 
         # Load existing mappings into a lookup table: (co_id, 'PO', po_id) or (co_id, 'PSO', pso_id)
